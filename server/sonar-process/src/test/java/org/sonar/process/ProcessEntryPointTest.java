@@ -210,7 +210,7 @@ public class ProcessEntryPointTest {
 
     @Override
     public void start() {
-      // no-op: test fixture, start is not exercised by this test
+      // no-op: launch() calls this, but the test only checks the "Already started" guard
     }
 
     @Override
@@ -220,7 +220,7 @@ public class ProcessEntryPointTest {
 
     @Override
     public void awaitStop() {
-      // no-op: test fixture, awaitStop is not exercised by this test
+      // no-op: launch() calls this, returning immediately is fine as the test only checks the "Already started" guard
     }
 
     @Override
