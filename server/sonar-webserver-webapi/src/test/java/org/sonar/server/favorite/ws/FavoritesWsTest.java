@@ -36,7 +36,7 @@ public class FavoritesWsTest {
 
     @Override
     public void handle(Request request, Response response) {
-
+      // no-op: this dummy action is only used to register a route for the test
     }
   }};
   private FavoritesWs underTest = new FavoritesWs(actions);

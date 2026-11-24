@@ -88,6 +88,7 @@ public class ComputeEngineImplTest {
   private static class NoOpComputeEngineContainer implements ComputeEngineContainer {
     @Override
     public void setComputeEngineStatus(ComputeEngineStatus computeEngineStatus) {
+      // no-op, this container does not need to track its status
     }
 
     @Override

@@ -210,7 +210,7 @@ public class ProcessEntryPointTest {
 
     @Override
     public void start() {
-
+      // no-op: test fixture, start is not exercised by this test
     }
 
     @Override
@@ -220,17 +220,17 @@ public class ProcessEntryPointTest {
 
     @Override
     public void awaitStop() {
-
+      // no-op: test fixture, awaitStop is not exercised by this test
     }
 
     @Override
     public void stop() {
-
+      // no-op: test fixture, stop is not exercised by this test
     }
 
     @Override
     public void hardStop() {
-
+      // no-op: test fixture, hardStop is not exercised by this test
     }
   }
 
@@ -245,7 +245,7 @@ public class ProcessEntryPointTest {
 
     @Override
     public void setUp() {
-
+      // no-op: test fixture, isUp() always returns false regardless
     }
 
     @Override
@@ -260,7 +260,7 @@ public class ProcessEntryPointTest {
 
     @Override
     public void setHttpUrl(String s) {
-
+      // no-op: test fixture, getHttpUrl() always returns null regardless
     }
 
     @Override
@@ -270,7 +270,7 @@ public class ProcessEntryPointTest {
 
     @Override
     public void askForStop() {
-
+      // no-op: test fixture, askedForStop() always returns false regardless
     }
 
     @Override
@@ -280,7 +280,7 @@ public class ProcessEntryPointTest {
 
     @Override
     public void askForHardStop() {
-
+      // no-op: test fixture, askedForHardStop() always returns false regardless
     }
 
     @Override
@@ -290,7 +290,7 @@ public class ProcessEntryPointTest {
 
     @Override
     public void askForRestart() {
-
+      // no-op: test fixture, askedForRestart() always returns false regardless
     }
 
     @Override
@@ -300,7 +300,7 @@ public class ProcessEntryPointTest {
 
     @Override
     public void acknowledgeAskForRestart() {
-
+      // no-op: test fixture, not exercised by this test
     }
 
     @Override
@@ -315,7 +315,7 @@ public class ProcessEntryPointTest {
 
     @Override
     public void endWatch() {
-
+      // no-op: test fixture, not exercised by this test
     }
   }
 }

@@ -204,7 +204,7 @@ public class EsKeyStoreCliTest {
 
     @Override
     public void destroy() {
-
+      // no-op, destroying the process is not exercised by this test
     }
   }
 

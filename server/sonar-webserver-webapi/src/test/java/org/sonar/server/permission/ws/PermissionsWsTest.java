@@ -36,7 +36,7 @@ public class PermissionsWsTest {
 
     @Override
     public void handle(Request request, Response response) {
-
+      // not used, this action is only used to test PermissionsWs#define
     }
   });
 

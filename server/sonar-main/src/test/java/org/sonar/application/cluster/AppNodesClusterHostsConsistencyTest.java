@@ -196,7 +196,7 @@ public class AppNodesClusterHostsConsistencyTest {
 
     @Override
     public void close() {
-
+      // no-op, this test double holds no resources to release
     }
   }
 }

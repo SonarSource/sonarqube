@@ -37,6 +37,6 @@ public class TestEsDbCompatibility implements EsDbCompatibility {
 
   @Override
   public void markAsCompatible() {
-
+    // no-op: this test double is driven only by setHasSameDbVendor()
   }
 }

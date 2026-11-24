@@ -301,6 +301,7 @@ public class IntegrationTest {
 
     @Override
     public void verifyCsrfState(String s) {
+      // not used by this test, only the no-arg verifyCsrfState() is exercised
     }
 
     @Override

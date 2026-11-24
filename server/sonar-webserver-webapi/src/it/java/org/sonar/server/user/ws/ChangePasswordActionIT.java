@@ -376,7 +376,7 @@ class ChangePasswordActionIT {
 
     @Override
     public void setWriteListener(WriteListener listener) {
-
+      // no-op: asynchronous writes are not exercised by this test
     }
 
     public void write(byte[] b) {

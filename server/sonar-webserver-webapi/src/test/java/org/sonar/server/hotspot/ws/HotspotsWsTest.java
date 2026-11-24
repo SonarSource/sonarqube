@@ -46,7 +46,7 @@ public class HotspotsWsTest {
 
         @Override
         public void handle(Request request, Response response) {
-
+          // no-op: this dummy action is only used to register a route for the test
         }
       })
       .toArray(HotspotsWsAction[]::new);

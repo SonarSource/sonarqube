@@ -116,7 +116,7 @@ public class TaskContainerImplTest {
   private static class DummyContainerPopulator implements ContainerPopulator<TaskContainer> {
     @Override
     public void populateContainer(TaskContainer container) {
-
+      // nothing to populate, this is a dummy populator for the test
     }
   }
 }

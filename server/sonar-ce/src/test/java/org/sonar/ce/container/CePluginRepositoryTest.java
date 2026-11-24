@@ -195,7 +195,7 @@ public class CePluginRepositoryTest {
 
     @Override
     public void unload(Collection<Plugin> plugins) {
-
+      // no-op, this dummy class loader does not manage any resources to release
     }
   }
 }

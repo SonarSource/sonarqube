@@ -163,33 +163,39 @@ public class DeprecatedHandlerTest {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @GetMapping("/get-deprecated-endpoint")
     void deprecatedGet() {
+      // no-op: only the annotations are inspected by this test
     }
 
     @GetMapping("/get-not-deprecated-endpoint")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void notDeprecatedGet() {
+      // no-op: only the annotations are inspected by this test
     }
 
     @GetMapping("/get-deprecated-param")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void deprecatedGetParam(@Deprecated(since = DEPRECATED_VERSION) @RequestParam(name = "deprecatedParam") String deprecatedParam,
       @RequestParam(name = "notDeprecatedParam") String notDeprecatedParam) {
+      // no-op: only the annotations are inspected by this test
     }
 
     @GetMapping("/get-deprecated-param-obj")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void deprecatedGetParam(@ParameterObject GetRequest request) {
+      // no-op: only the annotations are inspected by this test
     }
 
     @Deprecated(since = DEPRECATED_VERSION)
     @PostMapping("/post-deprecated-endpoint")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void deprecatedPost(@RequestBody Object request) {
+      // no-op: only the annotations are inspected by this test
     }
 
     @PostMapping("/post-not-deprecated-endpoint")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void notDeprecatedPost(@RequestBody Object request) {
+      // no-op: only the annotations are inspected by this test
     }
   }
 

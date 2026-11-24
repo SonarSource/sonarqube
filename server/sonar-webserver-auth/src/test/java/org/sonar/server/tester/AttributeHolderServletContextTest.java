@@ -190,7 +190,7 @@ public class AttributeHolderServletContextTest {
     servletContext.addServlet(SOME_STRING, new Servlet() {
       @Override
       public void init(ServletConfig servletConfig) {
-
+        // not used by this test
       }
 
       @Override
@@ -200,7 +200,7 @@ public class AttributeHolderServletContextTest {
 
       @Override
       public void service(ServletRequest servletRequest, ServletResponse servletResponse) {
-
+        // not used by this test
       }
 
       @Override
@@ -210,7 +210,7 @@ public class AttributeHolderServletContextTest {
 
       @Override
       public void destroy() {
-
+        // not used by this test
       }
     });
 
@@ -247,17 +247,17 @@ public class AttributeHolderServletContextTest {
     servletContext.addFilter(SOME_STRING, new Filter() {
       @Override
       public void init(FilterConfig filterConfig) {
-
+        // not used by this test
       }
 
       @Override
       public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain) {
-
+        // not used by this test
       }
 
       @Override
       public void destroy() {
-
+        // not used by this test
       }
     });
   }

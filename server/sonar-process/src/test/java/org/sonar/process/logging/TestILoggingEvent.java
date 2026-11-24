@@ -123,6 +123,6 @@ public class TestILoggingEvent implements ILoggingEvent {
 
   @Override
   public void prepareForDeferredProcessing() {
-
+    // no-op: test fixture, deferred processing is not needed in tests
   }
 }

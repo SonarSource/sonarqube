@@ -367,7 +367,7 @@ public class DelegatingManagedServicesTest {
 
     @Override
     public void queuePermissionSyncTask(String submitterUuid, String componentUuid, String projectUuid) {
-
+      // no-op: only interactions are verified in tests
     }
 
     @Override
@@ -435,7 +435,7 @@ public class DelegatingManagedServicesTest {
 
     @Override
     public void queuePermissionSyncTask(String submitterUuid, String componentUuid, String projectUuid) {
-
+      // no-op: only interactions are verified in tests
     }
 
     @Override

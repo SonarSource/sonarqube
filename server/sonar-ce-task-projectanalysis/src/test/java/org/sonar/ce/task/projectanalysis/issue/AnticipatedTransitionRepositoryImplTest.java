@@ -19,7 +19,6 @@
  */
 package org.sonar.ce.task.projectanalysis.issue;
 
-import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.sonar.api.utils.System2;
@@ -55,11 +54,6 @@ public class AnticipatedTransitionRepositoryImplTest {
   private final DbClient dbClient = db.getDbClient();
 
   private final AnticipatedTransitionRepository underTest = new AnticipatedTransitionRepositoryImpl(dbClient, analysisMetadataHolder);
-
-  @Before
-  public void cleanUpDb() {
-
-  }
 
   @Test
   public void giveAnticipatedTransitionsForFile_shouldBeReturnedCorrectly() {

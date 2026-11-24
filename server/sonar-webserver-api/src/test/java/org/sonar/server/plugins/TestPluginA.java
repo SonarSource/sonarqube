@@ -24,6 +24,6 @@ import org.sonar.api.Plugin;
 public class TestPluginA implements Plugin {
   @Override
   public void define(Context context) {
-
+    // no-op: test fixture, this plugin does not define any extensions
   }
 }

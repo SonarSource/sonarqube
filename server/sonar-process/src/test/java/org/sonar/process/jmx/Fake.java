@@ -22,6 +22,6 @@ package org.sonar.process.jmx;
 public class Fake implements FakeMBean {
   @Override
   public void foo() {
-
+    // no-op: test fixture for FakeMBean, the method body is not exercised
   }
 }
