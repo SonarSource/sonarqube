@@ -178,10 +178,6 @@ public class EsSettings {
       builder.put(ES_TRANSPORT_PORT_KEY, valueOf(transportPort));
     }
 
-    // see https://github.com/lmenezes/elasticsearch-kopf/issues/195
-    builder.put("http.cors.enabled", valueOf(true));
-    builder.put("http.cors.allow-origin", "*");
-
     // Elasticsearch sets the default value of TCP reuse address to true only on non-MSWindows machines, but why ?
     builder.put("network.tcp.reuse_address", valueOf(true));
   }

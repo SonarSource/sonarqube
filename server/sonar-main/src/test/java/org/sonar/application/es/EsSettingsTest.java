@@ -304,6 +304,15 @@ public class EsSettingsTest {
 
   @Test
   @UseDataProvider("clusterEnabledOrNot")
+  public void do_not_enable_cors(boolean clusterEnabled) throws Exception {
+    Props props = minProps(clusterEnabled);
+    Map<String, String> settings = new EsSettings(props, new EsInstallation(props), system).build();
+
+    assertThat(settings).doesNotContainKeys("http.cors.enabled", "http.cors.allow-origin");
+  }
+
+  @Test
+  @UseDataProvider("clusterEnabledOrNot")
   public void enable_http_connector_on_specified_port(boolean clusterEnabled) throws Exception {
     String port = "" + 49150;
     Props props = minProps(clusterEnabled, null, port);
