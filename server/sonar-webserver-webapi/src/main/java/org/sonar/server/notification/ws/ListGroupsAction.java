@@ -29,8 +29,8 @@ import org.sonar.db.DbClient;
 import org.sonar.db.DbSession;
 import org.sonar.db.user.GroupDto;
 import org.sonar.server.user.UserSession;
-import com.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsService;
-import com.sonarsource.groupnotifications.api.model.GroupNotificationSubscription;
+import org.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsService;
+import org.sonarsource.groupnotifications.api.model.GroupNotificationSubscription;
 import org.sonarqube.ws.Notifications;
 
 import static org.sonar.server.ws.WsUtils.writeProtobuf;

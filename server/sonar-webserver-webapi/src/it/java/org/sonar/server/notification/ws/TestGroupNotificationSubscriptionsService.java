@@ -24,9 +24,9 @@ import java.util.Set;
 import org.sonar.db.DbClient;
 import org.sonar.db.DbSession;
 import org.sonar.db.notification.NotificationGroupSubscriptionDto;
-import com.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsService;
-import com.sonarsource.groupnotifications.api.model.GroupNotificationSubscription;
-import com.sonarsource.groupnotifications.api.model.GroupNotificationType;
+import org.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsService;
+import org.sonarsource.groupnotifications.api.model.GroupNotificationSubscription;
+import org.sonarsource.groupnotifications.api.model.GroupNotificationType;
 
 /** Database-backed capability test double for the notification Web API integration tests. */
 public class TestGroupNotificationSubscriptionsService implements GroupNotificationSubscriptionsService {

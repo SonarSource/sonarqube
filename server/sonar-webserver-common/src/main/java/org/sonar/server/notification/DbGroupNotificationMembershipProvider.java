@@ -23,7 +23,7 @@ import java.util.Set;
 import org.sonar.db.DbClient;
 import org.sonar.db.DbSession;
 import org.jspecify.annotations.Nullable;
-import com.sonarsource.groupnotifications.api.GroupNotificationMembershipProvider;
+import org.sonarsource.groupnotifications.api.GroupNotificationMembershipProvider;
 
 /** Server adapter reading the existing {@code groups_users} association. */
 public class DbGroupNotificationMembershipProvider implements GroupNotificationMembershipProvider {

@@ -16,7 +16,7 @@ processResources {
 }
 
 dependencies {
-  implementation 'com.sonarsource.sonarqube:group-notifications-unified-app'
+  implementation 'org.sonarsource.sonarqube:group-notifications-unified-app'
 
   // please keep the list grouped by configuration and ordered by name
 

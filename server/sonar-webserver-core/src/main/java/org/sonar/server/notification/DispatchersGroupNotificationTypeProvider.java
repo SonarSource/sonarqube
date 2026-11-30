@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.stream.Stream;
 import org.sonar.server.notification.email.EmailNotificationChannel;
 import org.sonar.server.notification.ws.Dispatchers;
-import com.sonarsource.groupnotifications.api.GroupNotificationTypeProvider;
-import com.sonarsource.groupnotifications.api.model.GroupNotificationType;
+import org.sonarsource.groupnotifications.api.GroupNotificationTypeProvider;
+import org.sonarsource.groupnotifications.api.model.GroupNotificationType;
 
 /** Adapts Server's registered group-subscription dispatchers to the shared type provider. */
 public class DispatchersGroupNotificationTypeProvider implements GroupNotificationTypeProvider {

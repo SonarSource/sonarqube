@@ -25,8 +25,8 @@ import org.sonar.db.DbClient;
 import org.sonar.db.DbSession;
 import org.sonar.db.notification.NotificationGroupSubscriptionDto;
 import org.jspecify.annotations.Nullable;
-import com.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsStore;
-import com.sonarsource.groupnotifications.api.model.GroupNotificationSubscription;
+import org.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsStore;
+import org.sonarsource.groupnotifications.api.model.GroupNotificationSubscription;
 
 import static org.sonar.server.exceptions.NotFoundException.checkFound;
 

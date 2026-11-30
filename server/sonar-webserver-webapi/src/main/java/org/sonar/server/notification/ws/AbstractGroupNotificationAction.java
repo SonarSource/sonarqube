@@ -27,9 +27,9 @@ import org.sonar.api.server.ws.Response;
 import org.sonar.api.server.ws.WebService;
 import org.sonar.server.notification.email.EmailNotificationChannel;
 import org.sonar.server.user.UserSession;
-import com.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsService;
-import com.sonarsource.groupnotifications.api.model.GroupNotificationSubscription;
-import com.sonarsource.groupnotifications.api.model.GroupNotificationType;
+import org.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsService;
+import org.sonarsource.groupnotifications.api.model.GroupNotificationSubscription;
+import org.sonarsource.groupnotifications.api.model.GroupNotificationType;
 
 import static org.sonar.server.exceptions.BadRequestException.checkRequest;
 

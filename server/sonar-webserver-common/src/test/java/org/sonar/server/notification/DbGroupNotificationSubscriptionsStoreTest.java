@@ -29,7 +29,7 @@ import org.sonar.db.notification.NotificationGroupSubscriptionsDao;
 import org.sonar.db.user.GroupDao;
 import org.sonar.db.user.GroupDto;
 import org.sonar.server.exceptions.NotFoundException;
-import com.sonarsource.groupnotifications.api.model.GroupNotificationSubscription;
+import org.sonarsource.groupnotifications.api.model.GroupNotificationSubscription;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

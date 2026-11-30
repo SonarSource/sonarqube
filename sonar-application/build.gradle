@@ -110,6 +110,33 @@ tasks.register('generateLicenseReport', WriteDependencyLicensesTask) {
   outputDir = layout.buildDirectory.dir('reports/dependency-license')
 }
 
+// The Community Build cannot download from the private repository, so everything bundled in the
+// application must come from a public group.
+tasks.register('verifyNoPrivateArtifacts') {
+  def resolvedComponents = configurations.appLicenses.incoming.resolutionResult.rootComponent
+  doLast {
+    def allComponents = [] as Set
+    def pending = [resolvedComponents.get()]
+    while (!pending.isEmpty()) {
+      def component = pending.remove(0)
+      if (allComponents.add(component)) {
+        component.dependencies.findAll { it instanceof ResolvedDependencyResult }.each { pending << it.selected }
+      }
+    }
+    def offenders = allComponents
+      .collect { it.id }
+      .findAll { it instanceof ModuleComponentIdentifier && it.group.startsWith('com.sonarsource') }
+      .collect { it.displayName }
+      .sort()
+    if (!offenders.isEmpty()) {
+      throw new GradleException("appLicenses resolves private artifacts the Community Build cannot download: ${offenders}")
+    }
+  }
+}
+tasks.named('check') {
+  dependsOn 'verifyNoPrivateArtifacts'
+}
+
 // One task per JRE keeps each build cache entry small (all JREs together exceed the remote cache entry size limit).
 def jresMetadataFile = layout.projectDirectory.file('src/main/resources/jres-metadata.json').asFile
 def jresMetadataForDownload = jresMetadataFile.exists() ? new JsonSlurper().parse(jresMetadataFile) : []

@@ -34,9 +34,9 @@ import org.sonar.server.exceptions.ForbiddenException;
 import org.sonar.server.exceptions.UnauthorizedException;
 import org.sonar.server.tester.UserSessionRule;
 import org.sonar.server.ws.WsActionTester;
-import com.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsService;
-import com.sonarsource.groupnotifications.api.model.GroupNotificationSubscription;
-import com.sonarsource.groupnotifications.api.model.GroupNotificationType;
+import org.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsService;
+import org.sonarsource.groupnotifications.api.model.GroupNotificationSubscription;
+import org.sonarsource.groupnotifications.api.model.GroupNotificationType;
 import org.sonarqube.ws.Notifications;
 
 import static org.assertj.core.api.Assertions.assertThat;

@@ -23,7 +23,7 @@ import java.util.List;
 import org.junit.Test;
 import org.sonar.server.notification.email.EmailNotificationChannel;
 import org.sonar.server.notification.ws.Dispatchers;
-import com.sonarsource.groupnotifications.api.model.GroupNotificationType;
+import org.sonarsource.groupnotifications.api.model.GroupNotificationType;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;

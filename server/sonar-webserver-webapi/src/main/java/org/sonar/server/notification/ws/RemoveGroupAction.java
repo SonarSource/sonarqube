@@ -23,7 +23,7 @@ import org.sonar.api.server.ws.Request;
 import org.sonar.api.server.ws.Response;
 import org.sonar.api.server.ws.WebService;
 import org.sonar.server.user.UserSession;
-import com.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsService;
+import org.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsService;
 
 public class RemoveGroupAction extends AbstractGroupNotificationAction {
 

@@ -20,7 +20,7 @@
 package org.sonar.server.notification.ws;
 
 import java.util.Map;
-import com.sonarsource.groupnotifications.api.model.GroupNotificationSubscription;
+import org.sonarsource.groupnotifications.api.model.GroupNotificationSubscription;
 
 record GroupNotificationSubscriptionView(String groupUuid, String groupName, String notificationType, String channelKey) {
 

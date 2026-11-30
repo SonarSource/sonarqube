@@ -24,9 +24,9 @@ import org.sonar.db.DbClient;
 import org.sonar.server.notification.DbGroupNotificationMembershipProvider;
 import org.sonar.server.notification.DbGroupNotificationSubscriptionsStore;
 import org.sonar.server.notification.email.EmailNotificationChannel;
-import com.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsService;
-import com.sonarsource.groupnotifications.api.model.GroupNotificationType;
-import com.sonarsource.groupnotifications.shared.DefaultGroupNotificationSubscriptionsService;
+import org.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsService;
+import org.sonarsource.groupnotifications.api.model.GroupNotificationType;
+import org.sonarsource.groupnotifications.shared.DefaultGroupNotificationSubscriptionsService;
 
 final class GroupNotificationSubscriptionsTestSupport {
 

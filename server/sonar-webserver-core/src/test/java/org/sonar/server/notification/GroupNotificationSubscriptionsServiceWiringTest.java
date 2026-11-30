@@ -23,8 +23,8 @@ import org.junit.Test;
 import org.sonar.core.platform.SpringComponentContainer;
 import org.sonar.db.DbClient;
 import org.sonar.server.notification.ws.Dispatchers;
-import com.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsService;
-import com.sonarsource.groupnotifications.shared.DefaultGroupNotificationSubscriptionsService;
+import org.sonarsource.groupnotifications.api.GroupNotificationSubscriptionsService;
+import org.sonarsource.groupnotifications.shared.DefaultGroupNotificationSubscriptionsService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
