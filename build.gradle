@@ -478,7 +478,7 @@ subprojects {
       imports { mavenBom 'com.fasterxml.jackson:jackson-bom:2.23.0' }
       // Jackson 3 (the 'tools.jackson' coordinates) is pulled in transitively by Springdoc.
       // Pin the BOM so that jackson-core and jackson-databind stay aligned on a fixed version.
-      imports { mavenBom 'tools.jackson:jackson-bom:3.2.3' }
+      imports { mavenBom 'tools.jackson:jackson-bom:3.3.0' }
       dependencySet(group: 'com.github.scribejava', version: '8.3.3') {
         entry 'scribejava-apis'
         entry 'scribejava-core'
