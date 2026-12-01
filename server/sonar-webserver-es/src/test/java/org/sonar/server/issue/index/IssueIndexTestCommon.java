@@ -39,7 +39,6 @@ import org.sonar.server.view.index.ViewIndexer;
 import static java.util.Arrays.asList;
 import static java.util.Arrays.stream;
 import static java.util.TimeZone.getTimeZone;
-import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.sonar.db.component.ComponentQualifiers.PROJECT;
@@ -87,7 +86,7 @@ public class IssueIndexTestCommon {
 
   protected void indexIssues(IssueDoc... issues) {
     issueIndexer.index(asList(issues).iterator());
-    authorizationIndexer.allow(stream(issues).map(issue -> new IndexPermissions(issue.projectUuid(), PROJECT).allowAnyone()).collect(toList()));
+    authorizationIndexer.allow(stream(issues).map(issue -> new IndexPermissions(issue.projectUuid(), PROJECT).allowAnyone()).toList());
   }
 
 }

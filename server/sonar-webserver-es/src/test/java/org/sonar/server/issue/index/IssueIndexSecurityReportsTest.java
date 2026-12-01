@@ -42,7 +42,6 @@ import static java.lang.Integer.parseInt;
 import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
 import static java.util.Comparator.comparing;
-import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.doReturn;
@@ -440,7 +439,7 @@ class IssueIndexSecurityReportsTest extends IssueIndexTestCommon {
 
     List<SecurityStandardCategoryStatistics> pciDssReport = underTest.getPciDssReport(project.uuid(), false, PciDssVersion.V3_2).stream()
       .sorted(comparing(s -> parseInt(s.getCategory())))
-      .collect(toList());
+      .toList();
     assertThat(pciDssReport)
       .extracting(SecurityStandardCategoryStatistics::getCategory, SecurityStandardCategoryStatistics::getVulnerabilities,
         SecurityStandardCategoryStatistics::getVulnerabilityRating, SecurityStandardCategoryStatistics::getToReviewSecurityHotspots,
@@ -467,7 +466,7 @@ class IssueIndexSecurityReportsTest extends IssueIndexTestCommon {
 
     List<SecurityStandardCategoryStatistics> owaspAsvsReport = underTest.getOwaspAsvsReport(project.uuid(), false, OwaspAsvsVersion.V4_0, 3).stream()
       .sorted(comparing(s -> parseInt(s.getCategory())))
-      .collect(toList());
+      .toList();
     assertThat(owaspAsvsReport)
       .extracting(SecurityStandardCategoryStatistics::getCategory, SecurityStandardCategoryStatistics::getVulnerabilities,
         SecurityStandardCategoryStatistics::getVulnerabilityRating, SecurityStandardCategoryStatistics::getToReviewSecurityHotspots,
@@ -638,7 +637,7 @@ class IssueIndexSecurityReportsTest extends IssueIndexTestCommon {
 
     List<SecurityStandardCategoryStatistics> pciDssReport = underTest.getPciDssReport(portfolio1.uuid(), true, PciDssVersion.V3_2).stream()
       .sorted(comparing(s -> parseInt(s.getCategory())))
-      .collect(toList());
+      .toList();
     assertThat(pciDssReport)
       .extracting(SecurityStandardCategoryStatistics::getCategory, SecurityStandardCategoryStatistics::getVulnerabilities,
         SecurityStandardCategoryStatistics::getVulnerabilityRating, SecurityStandardCategoryStatistics::getToReviewSecurityHotspots,
@@ -688,7 +687,7 @@ class IssueIndexSecurityReportsTest extends IssueIndexTestCommon {
 
     List<SecurityStandardCategoryStatistics> owaspAsvsReport = underTest.getOwaspAsvsReport(portfolio1.uuid(), true, OwaspAsvsVersion.V4_0, 1).stream()
       .sorted(comparing(s -> parseInt(s.getCategory())))
-      .collect(toList());
+      .toList();
     assertThat(owaspAsvsReport)
       .extracting(SecurityStandardCategoryStatistics::getCategory, SecurityStandardCategoryStatistics::getVulnerabilities,
         SecurityStandardCategoryStatistics::getVulnerabilityRating, SecurityStandardCategoryStatistics::getToReviewSecurityHotspots,
@@ -732,7 +731,7 @@ class IssueIndexSecurityReportsTest extends IssueIndexTestCommon {
 
     List<String> listOfYears = cweTop25Reports.stream()
       .map(SecurityStandardCategoryStatistics::getCategory)
-      .collect(toList());
+      .toList();
 
     assertThat(listOfYears).contains("2021", "2022", "2023");
 
@@ -818,7 +817,7 @@ class IssueIndexSecurityReportsTest extends IssueIndexTestCommon {
 
     List<String> listOfYears = cweTop25Reports.stream()
       .map(SecurityStandardCategoryStatistics::getCategory)
-      .collect(toList());
+      .toList();
 
     assertThat(listOfYears).contains("2021", "2022", "2023");
 
