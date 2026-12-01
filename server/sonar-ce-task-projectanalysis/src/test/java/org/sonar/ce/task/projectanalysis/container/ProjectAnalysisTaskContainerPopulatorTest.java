@@ -19,7 +19,6 @@
  */
 package org.sonar.ce.task.projectanalysis.container;
 
-import com.google.common.collect.ImmutableList;
 import java.lang.reflect.Modifier;
 import java.util.List;
 import java.util.Objects;
@@ -99,7 +98,7 @@ public class ProjectAnalysisTaskContainerPopulatorTest {
     Object object = new Object();
     Class<MyClass> clazz = MyClass.class;
     ReportAnalysisComponentProvider componentProvider = mock(ReportAnalysisComponentProvider.class);
-    when(componentProvider.getComponents()).thenReturn(ImmutableList.of(object, clazz));
+    when(componentProvider.getComponents()).thenReturn(List.of(object, clazz));
 
     ProjectAnalysisTaskContainerPopulator populator = new ProjectAnalysisTaskContainerPopulator(task, new ReportAnalysisComponentProvider[] {componentProvider});
     ListTaskContainer container = new ListTaskContainer();

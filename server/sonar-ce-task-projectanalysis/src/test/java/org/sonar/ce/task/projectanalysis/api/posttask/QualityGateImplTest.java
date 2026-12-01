@@ -19,7 +19,6 @@
  */
 package org.sonar.ce.task.projectanalysis.api.posttask;
 
-import com.google.common.collect.ImmutableList;
 import java.util.Collections;
 import java.util.List;
 import org.junit.Test;
@@ -37,7 +36,7 @@ public class QualityGateImplTest {
 
 
   private QualityGate.Condition condition = mock(QualityGate.Condition.class);
-  private QualityGateImpl underTest = new QualityGateImpl(SOME_ID, SOME_NAME, SOME_STATUS, ImmutableList.of(condition));
+  private QualityGateImpl underTest = new QualityGateImpl(SOME_ID, SOME_NAME, SOME_STATUS, List.of(condition));
 
   @Test
   public void constructor_throws_NPE_if_id_argument_is_null() {
@@ -69,7 +68,7 @@ public class QualityGateImplTest {
 
   @Test
   public void verify_getters() {
-    List<QualityGate.Condition> conditions = ImmutableList.of(condition);
+    List<QualityGate.Condition> conditions = List.of(condition);
 
     QualityGateImpl underTest = new QualityGateImpl(SOME_ID, SOME_NAME, SOME_STATUS, conditions);
 

@@ -19,8 +19,8 @@
  */
 package org.sonar.ce.task.projectanalysis.measure;
 
-import com.google.common.collect.ImmutableList;
 import java.util.Collections;
+import java.util.List;
 import org.junit.Test;
 import org.sonar.ce.task.projectanalysis.api.measurecomputer.MeasureComputerWrapper;
 
@@ -50,7 +50,7 @@ public class MeasureComputersHolderImplTest {
 
   @Test
   public void set_measure_computers_supports_empty_arg_is_empty() {
-    underTest.setMeasureComputers(ImmutableList.of());
+    underTest.setMeasureComputers(List.of());
 
     assertThat(underTest.getMeasureComputers()).isEmpty();
   }

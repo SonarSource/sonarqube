@@ -19,7 +19,6 @@
  */
 package org.sonar.ce.task.projectanalysis.filemove;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import java.util.Arrays;
 import java.util.List;
@@ -62,14 +61,14 @@ public class MatchesByScoreTest {
 
     assertThat(matchesByScore.getSize()).isEqualTo(2);
     assertThat(Lists.newArrayList(matchesByScore)).isEqualTo(Arrays.asList(
-      ImmutableList.of(new Match("A", "1")), // 92
+      List.of(new Match("A", "1")), // 92
       NO_MATCH,
       NO_MATCH,
       NO_MATCH,
       NO_MATCH,
       NO_MATCH,
       NO_MATCH,
-      ImmutableList.of(new Match("C", "1")) // 85
+      List.of(new Match("C", "1")) // 85
     ));
   }
 

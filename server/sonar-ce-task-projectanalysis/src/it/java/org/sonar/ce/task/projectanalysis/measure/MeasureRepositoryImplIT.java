@@ -19,7 +19,6 @@
  */
 package org.sonar.ce.task.projectanalysis.measure;
 
-import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -276,7 +275,7 @@ class MeasureRepositoryImplIT {
 
     when(reportMetricValidator.validate(METRIC_KEY_1)).thenReturn(true);
 
-    reportReader.putMeasures(FILE_COMPONENT.getReportAttributes().getRef(), ImmutableList.of(
+    reportReader.putMeasures(FILE_COMPONENT.getReportAttributes().getRef(), List.of(
       ScannerReport.Measure.newBuilder().setMetricKey(METRIC_KEY_1).setStringValue(StringValue.newBuilder().setValue(value)).build()));
 
     Optional<Measure> res = underTest.getRawMeasure(FILE_COMPONENT, metric1);
@@ -294,7 +293,7 @@ class MeasureRepositoryImplIT {
     when(reportMetricValidator.validate(METRIC_KEY_1)).thenReturn(true);
     when(reportMetricValidator.validate(METRIC_KEY_2)).thenReturn(false);
 
-    reportReader.putMeasures(FILE_COMPONENT.getReportAttributes().getRef(), ImmutableList.of(
+    reportReader.putMeasures(FILE_COMPONENT.getReportAttributes().getRef(), List.of(
       ScannerReport.Measure.newBuilder().setMetricKey(METRIC_KEY_1).setStringValue(StringValue.newBuilder().setValue("value1")).build(),
       ScannerReport.Measure.newBuilder().setMetricKey(METRIC_KEY_2).setStringValue(StringValue.newBuilder().setValue("value2")).build()));
 
@@ -305,7 +304,7 @@ class MeasureRepositoryImplIT {
   @Test
   void getRawMeasureRetrievesAddedMeasureOverBatchMeasure() {
     when(reportMetricValidator.validate(METRIC_KEY_1)).thenReturn(true);
-    reportReader.putMeasures(FILE_COMPONENT.getReportAttributes().getRef(), ImmutableList.of(
+    reportReader.putMeasures(FILE_COMPONENT.getReportAttributes().getRef(), List.of(
       ScannerReport.Measure.newBuilder().setMetricKey(METRIC_KEY_1).setStringValue(StringValue.newBuilder().setValue("some value")).build()));
 
     Measure addedMeasure = SOME_MEASURE;
@@ -321,7 +320,7 @@ class MeasureRepositoryImplIT {
   @Test
   void getRawMeasureRetrievesMeasureFromBatchAndCachesItLocallySoThatItCanBeUpdated() {
     when(reportMetricValidator.validate(METRIC_KEY_1)).thenReturn(true);
-    reportReader.putMeasures(FILE_COMPONENT.getReportAttributes().getRef(), ImmutableList.of(
+    reportReader.putMeasures(FILE_COMPONENT.getReportAttributes().getRef(), List.of(
       ScannerReport.Measure.newBuilder().setMetricKey(METRIC_KEY_1).setStringValue(StringValue.newBuilder().setValue("some value")).build()));
 
     Optional<Measure> measure = underTest.getRawMeasure(FILE_COMPONENT, metric1);
@@ -335,7 +334,7 @@ class MeasureRepositoryImplIT {
     when(reportMetricValidator.validate(METRIC_KEY_2)).thenReturn(true);
     ScannerReport.Measure batchMeasure1 = ScannerReport.Measure.newBuilder().setMetricKey(METRIC_KEY_1).setStringValue(StringValue.newBuilder().setValue("some value")).build();
     ScannerReport.Measure batchMeasure2 = ScannerReport.Measure.newBuilder().setMetricKey(METRIC_KEY_2).setStringValue(StringValue.newBuilder().setValue("some value")).build();
-    reportReader.putMeasures(FILE_COMPONENT.getReportAttributes().getRef(), ImmutableList.of(batchMeasure1, batchMeasure2));
+    reportReader.putMeasures(FILE_COMPONENT.getReportAttributes().getRef(), List.of(batchMeasure1, batchMeasure2));
 
     Measure addedMeasure = SOME_MEASURE;
     underTest.add(FILE_COMPONENT, metric1, addedMeasure);

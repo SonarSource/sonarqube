@@ -19,7 +19,7 @@
  */
 package org.sonar.ce.task.projectanalysis.formula;
 
-import com.google.common.collect.ImmutableList;
+import java.util.List;
 import java.util.Optional;
 import org.junit.Rule;
 import org.junit.Test;
@@ -226,7 +226,7 @@ public class ReportFormulaExecutorComponentVisitorTest {
 
   private FormulaExecutorComponentVisitor formulaExecutorComponentVisitor(Formula formula) {
     return FormulaExecutorComponentVisitor.newBuilder(metricRepository, measureRepository)
-      .buildFor(ImmutableList.of(formula));
+      .buildFor(List.of(formula));
   }
 
   private void assertAddedRawMeasure(int componentRef, int expectedValue) {
