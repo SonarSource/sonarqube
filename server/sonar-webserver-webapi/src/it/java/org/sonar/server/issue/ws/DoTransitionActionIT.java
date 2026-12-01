@@ -90,6 +90,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.sonar.api.issue.Issue.RESOLUTION_FIXED;
 import static org.sonar.api.issue.Issue.STATUS_CONFIRMED;
+import static org.sonar.api.issue.Issue.STATUS_IN_SANDBOX;
 import static org.sonar.api.issue.Issue.STATUS_OPEN;
 import static org.sonar.api.rule.Severity.MAJOR;
 import static org.sonar.core.rule.RuleType.CODE_SMELL;
@@ -136,7 +137,7 @@ class DoTransitionActionIT {
 
   private WsAction underTest = new DoTransitionAction(dbClient, userSession, issueChangeEventService,
     new IssueFinder(dbClient, userSession), issueUpdater, transitionService, responseWriter, system2,
-    new IssueIngestionService(issueStatsByRuleKeyDaoImpl), issueEventsPublisher);
+    new IssueStatsUpdater(new IssueIngestionService(issueStatsByRuleKeyDaoImpl)), issueEventsPublisher);
   private WsActionTester tester = new WsActionTester(underTest);
 
   @Test
@@ -234,6 +235,83 @@ class DoTransitionActionIT {
     } else {
       assertThat(issueStats).isEmpty();
     }
+  }
+
+  @ParameterizedTest
+  @CsvSource(textBlock = """
+    0,OPEN,confirm,CONFIRMED
+    1,OPEN,confirm,CONFIRMED
+    5,OPEN,confirm,CONFIRMED
+    0,REOPENED,confirm,CONFIRMED
+    1,REOPENED,confirm,CONFIRMED
+    5,REOPENED,confirm,CONFIRMED
+    0,CONFIRMED,unconfirm,REOPENED
+    1,CONFIRMED,unconfirm,REOPENED
+    5,CONFIRMED,unconfirm,REOPENED
+    """)
+  void confirm_and_unconfirm_leave_issue_stats_unchanged(int issueCount, String status, String transition, String expectedStatus) {
+    ProjectData projectData = db.components().insertPrivateProject();
+    ComponentDto project = projectData.getMainBranchComponent();
+    ComponentDto file = db.components().insertComponent(newFileDto(project));
+    RuleDto rule = db.rules().insertIssueRule();
+    IssueDto issue = db.issues().insertIssue(rule, project, file,
+      i -> i.setStatus(status).setResolution(null).setType(CODE_SMELL));
+    userSession.logIn(db.users().insertUser())
+      .addProjectPermission(USER, projectData.getProjectDto())
+      .registerBranches(projectData.getMainBranchDto());
+    List<IssueStats> initialStats = issueCount == 0 ? List.of() : List.of(new IssueStats(rule.getKey().toString(), issueCount, 3, 5, 0, 0));
+    issueStatsByRuleKeyDaoImpl.deleteAndInsertIssueStats(project.uuid(), AggregationType.PROJECT, initialStats);
+
+    call(issue.getKey(), transition);
+
+    assertThat(issueStatsByRuleKeyDaoImpl.getIssueStats(project.uuid(), AggregationType.PROJECT)).containsExactlyElementsOf(initialStats);
+    IssueDto updatedIssue = dbClient.issueDao().selectByKey(db.getSession(), issue.getKey()).orElseThrow();
+    assertThat(updatedIssue.getStatus()).isEqualTo(expectedStatus);
+    assertThat(updatedIssue.getResolution()).isNull();
+  }
+
+  @ParameterizedTest
+  @CsvSource(textBlock = """
+    0,reopen,OPEN,,1
+    2,reopen,OPEN,,3
+    0,confirm,CONFIRMED,,1
+    2,confirm,CONFIRMED,,3
+    0,resolve,RESOLVED,FIXED,0
+    2,resolve,RESOLVED,FIXED,2
+    0,falsepositive,RESOLVED,FALSE-POSITIVE,0
+    2,falsepositive,RESOLVED,FALSE-POSITIVE,2
+    0,accept,RESOLVED,WONTFIX,0
+    2,accept,RESOLVED,WONTFIX,2
+    0,wontfix,RESOLVED,WONTFIX,0
+    2,wontfix,RESOLVED,WONTFIX,2
+    """)
+  void sandbox_transitions_only_adjust_counts_when_issue_becomes_counted(int existingCount, String transition, String expectedStatus,
+    @Nullable String expectedResolution, int expectedCount) {
+    ProjectData projectData = db.components().insertPrivateProject();
+    ComponentDto project = projectData.getMainBranchComponent();
+    ComponentDto file = db.components().insertComponent(newFileDto(project));
+    RuleDto rule = db.rules().insertIssueRule();
+    IssueDto sandboxIssue = db.issues().insertIssue(rule, project, file, issue -> issue
+      .setStatus(STATUS_IN_SANDBOX).setResolution(null).setType(CODE_SMELL).setSeverity(MAJOR)
+      .addImpact(new ImpactDto(SoftwareQuality.SECURITY, Severity.BLOCKER)));
+    IntStream.range(0, existingCount).forEach(index -> db.issues().insertIssue(rule, project, file,
+      issue -> issue.setStatus(STATUS_OPEN).setResolution(null).setType(CODE_SMELL).setSeverity(MAJOR)));
+    userSession.logIn(db.users().insertUser())
+      .addProjectPermission(USER, projectData.getProjectDto())
+      .addProjectPermission(ISSUE_ADMIN, projectData.getProjectDto())
+      .registerBranches(projectData.getMainBranchDto());
+    List<IssueStats> initialStats = existingCount == 0 ? List.of()
+      : List.of(new IssueStats(rule.getKey().toString(), existingCount, 3, 5, 0, 0));
+    issueStatsByRuleKeyDaoImpl.deleteAndInsertIssueStats(project.uuid(), AggregationType.PROJECT, initialStats);
+
+    call(sandboxIssue.getKey(), transition);
+
+    List<IssueStats> expectedStats = expectedCount == 0 ? List.of()
+      : List.of(new IssueStats(rule.getKey().toString(), expectedCount, 3, 5, 0, 0));
+    assertThat(issueStatsByRuleKeyDaoImpl.getIssueStats(project.uuid(), AggregationType.PROJECT)).containsExactlyElementsOf(expectedStats);
+    IssueDto updatedIssue = dbClient.issueDao().selectByKey(db.getSession(), sandboxIssue.getKey()).orElseThrow();
+    assertThat(updatedIssue.getStatus()).isEqualTo(expectedStatus);
+    assertThat(updatedIssue.getResolution()).isEqualTo(expectedResolution);
   }
 
   @Test

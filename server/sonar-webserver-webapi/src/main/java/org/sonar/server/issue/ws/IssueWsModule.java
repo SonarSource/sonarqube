@@ -52,6 +52,7 @@ public class IssueWsModule extends Module {
   protected void configureModule() {
     add(
       IssueUpdater.class,
+      IssueStatsUpdater.class,
       IssueFinder.class,
       TransitionService.class,
       WebIssueStorage.class,

@@ -134,11 +134,13 @@ public class BulkChangeAction implements IssuesWsAction {
   private final IssuesChangesNotificationSerializer notificationSerializer;
   private final IssueChangeEventService issueChangeEventService;
   private final IssueEventsPublisher issueEventsPublisher;
+  private final IssueStatsUpdater issueStatsUpdater;
 
+  @SuppressWarnings("java:S107")
   public BulkChangeAction(System2 system2, UserSession userSession, DbClient dbClient, WebIssueStorage issueStorage,
     NotificationManager notificationService, List<Action> actions,
     IssueChangePostProcessor issueChangePostProcessor, IssuesChangesNotificationSerializer notificationSerializer,
-    IssueChangeEventService issueChangeEventService, IssueEventsPublisher issueEventsPublisher) {
+    IssueChangeEventService issueChangeEventService, IssueEventsPublisher issueEventsPublisher, IssueStatsUpdater issueStatsUpdater) {
     this.system2 = system2;
     this.userSession = userSession;
     this.dbClient = dbClient;
@@ -149,6 +151,7 @@ public class BulkChangeAction implements IssuesWsAction {
     this.notificationSerializer = notificationSerializer;
     this.issueChangeEventService = issueChangeEventService;
     this.issueEventsPublisher = issueEventsPublisher;
+    this.issueStatsUpdater = issueStatsUpdater;
   }
 
   @Override
@@ -233,6 +236,10 @@ public class BulkChangeAction implements IssuesWsAction {
       .filter(bulkChange(issueChangeContext, bulkChangeData, result))
       .toList();
     issueStorage.save(dbSession, items);
+    issueStatsUpdater.update(items.stream()
+      .map(issue -> new IssueStatsUpdater.IssueChange(bulkChangeData.branchesByProjectUuid.get(issue.projectUuid()),
+        bulkChangeData.originalIssueByKey.get(issue.key()), issue))
+      .toList());
     publishStatusUpdatedEvents(items, bulkChangeData);
 
     refreshLiveMeasures(dbSession, bulkChangeData, result);

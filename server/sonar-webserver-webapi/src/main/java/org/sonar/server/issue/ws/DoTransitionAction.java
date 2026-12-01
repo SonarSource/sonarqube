@@ -23,12 +23,8 @@ import com.google.common.io.Resources;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
 import org.sonar.api.issue.IssueStatus;
 import org.sonar.api.issue.impact.Severity;
-import org.sonar.api.issue.impact.SoftwareQuality;
-import org.sonar.api.rule.RuleKey;
 import org.sonar.api.server.ws.Change;
 import org.sonar.api.server.ws.Request;
 import org.sonar.api.server.ws.Response;
@@ -41,14 +37,11 @@ import org.sonar.core.util.Uuids;
 import org.sonar.db.DbClient;
 import org.sonar.db.DbSession;
 import org.sonar.db.component.BranchDto;
-import org.sonar.db.component.BranchType;
 import org.sonar.db.issue.IssueDto;
-import org.sonar.db.rule.SeverityUtil;
 import org.sonar.server.issue.IssueFinder;
 import org.sonar.server.issue.TransitionService;
 import org.sonar.server.pushapi.issues.IssueChangeEventService;
 import org.sonar.server.user.UserSession;
-import org.sonarsource.compliancereports.ingestion.IssueIngestionService;
 
 import static java.lang.String.format;
 import static org.sonar.core.issue.IssueChangeContext.issueChangeContextByUserBuilder;
@@ -65,13 +58,8 @@ import static org.sonar.server.issue.workflow.securityhotspot.SecurityHotspotWor
 import static org.sonarqube.ws.client.issue.IssuesWsParameters.ACTION_DO_TRANSITION;
 import static org.sonarqube.ws.client.issue.IssuesWsParameters.PARAM_ISSUE;
 import static org.sonarqube.ws.client.issue.IssuesWsParameters.PARAM_TRANSITION;
-import static org.sonarsource.compliancereports.dao.AggregationType.PROJECT;
 
 public class DoTransitionAction implements IssuesWsAction {
-
-  private static final Set<String> REOPEN_TRANSITIONS = Set.of(
-    REOPEN.getKey()
-  );
 
   private final DbClient dbClient;
   private final UserSession userSession;
@@ -81,12 +69,13 @@ public class DoTransitionAction implements IssuesWsAction {
   private final TransitionService transitionService;
   private final OperationResponseWriter responseWriter;
   private final System2 system2;
-  private final IssueIngestionService issueIngestionService;
+  private final IssueStatsUpdater issueStatsUpdater;
   private final IssueEventsPublisher issueEventsPublisher;
 
+  @SuppressWarnings("java:S107")
   public DoTransitionAction(DbClient dbClient, UserSession userSession, IssueChangeEventService issueChangeEventService,
     IssueFinder issueFinder, IssueUpdater issueUpdater, TransitionService transitionService,
-    OperationResponseWriter responseWriter, System2 system2, IssueIngestionService issueIngestionService,
+    OperationResponseWriter responseWriter, System2 system2, IssueStatsUpdater issueStatsUpdater,
     IssueEventsPublisher issueEventsPublisher) {
     this.dbClient = dbClient;
     this.userSession = userSession;
@@ -96,7 +85,7 @@ public class DoTransitionAction implements IssuesWsAction {
     this.transitionService = transitionService;
     this.responseWriter = responseWriter;
     this.system2 = system2;
-    this.issueIngestionService = issueIngestionService;
+    this.issueStatsUpdater = issueStatsUpdater;
     this.issueEventsPublisher = issueEventsPublisher;
   }
 
@@ -174,9 +163,7 @@ public class DoTransitionAction implements IssuesWsAction {
       BranchDto branch = issueUpdater.getBranch(session, defaultIssue);
       SearchResponseData response = issueUpdater.saveIssueAndPreloadSearchResponseData(session, issueDto, defaultIssue, context, branch);
 
-      if (!branch.getBranchType().equals(BranchType.PULL_REQUEST)) {
-        updateIssueStatsByRuleKey(branch, issueDto.getRuleKey(), defaultIssue, transitionKey);
-      }
+      issueStatsUpdater.update(List.of(new IssueStatsUpdater.IssueChange(branch, issueDto, defaultIssue)));
 
       if (branch.getBranchType().equals(BRANCH) && response.getComponentByUuid(defaultIssue.projectUuid()) != null) {
         issueChangeEventService.distributeIssueChangeEvent(defaultIssue, null, Map.of(), null, transitionKey, branch,
@@ -196,21 +183,5 @@ public class DoTransitionAction implements IssuesWsAction {
     if (newIssueStatus != null && newIssueStatus != originalIssueStatus) {
       issueEventsPublisher.publishStatusUpdated(defaultIssue.key(), newIssueStatus);
     }
-  }
-
-  private void updateIssueStatsByRuleKey(BranchDto branchDto, RuleKey ruleKey, DefaultIssue issue, String transitionKey) {
-    int adjustment = REOPEN_TRANSITIONS.contains(transitionKey) ? 1 : -1;
-    issueIngestionService.adjustIssueStats(branchDto.getUuid(), PROJECT, ruleKey.toString(), getRating(issue), getMqrRating(issue), adjustment);
-  }
-
-  private static int getRating(DefaultIssue issue) {
-    return SeverityUtil.getOrdinalFromSeverity(Objects.requireNonNull(issue.severity())) + 1;
-  }
-
-  private static int getMqrRating(DefaultIssue issue) {
-    return issue.getImpacts().stream().filter(i -> i.softwareQuality().equals(SoftwareQuality.SECURITY))
-      .findFirst()
-      .map(impact -> impact.severity().ordinal() + 1)
-      .orElse(1);
   }
 }

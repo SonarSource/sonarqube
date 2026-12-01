@@ -44,6 +44,7 @@ import org.sonar.db.component.ProjectData;
 import org.sonar.db.issue.IssueChangeDto;
 import org.sonar.db.issue.IssueDto;
 import org.sonar.db.permission.ProjectPermission;
+import org.sonar.db.report.IssueStatsByRuleKeyDaoImpl;
 import org.sonar.db.rule.RuleDto;
 import org.sonar.db.user.UserDto;
 import org.sonar.server.es.EsTester;
@@ -77,6 +78,9 @@ import org.sonar.server.tester.UserSessionRule;
 import org.sonar.server.ws.TestRequest;
 import org.sonar.server.ws.WsActionTester;
 import org.sonarqube.ws.Issues.BulkChangeWsResponse;
+import org.sonarsource.compliancereports.dao.AggregationType;
+import org.sonarsource.compliancereports.dao.IssueStats;
+import org.sonarsource.compliancereports.ingestion.IssueIngestionService;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.collect.Lists.newArrayList;
@@ -89,6 +93,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.sonar.api.issue.Issue.RESOLUTION_FALSE_POSITIVE;
@@ -145,9 +150,12 @@ public class BulkChangeActionIT {
   private ArgumentCaptor<IssuesChangesNotification> issueChangeNotificationCaptor = ArgumentCaptor.forClass(IssuesChangesNotification.class);
   private List<Action> actions = new ArrayList<>();
   private IssueEventsPublisher issueEventsPublisher = mock(IssueEventsPublisher.class);
+  private IssueStatsByRuleKeyDaoImpl issueStatsDao = new IssueStatsByRuleKeyDaoImpl(dbClient);
+  private IssueIngestionService issueIngestionService = spy(new IssueIngestionService(issueStatsDao));
 
   private WsActionTester tester = new WsActionTester(new BulkChangeAction(system2, userSession, dbClient, issueStorage, notificationManager, actions,
-    issueChangePostProcessor, issuesChangesSerializer, issueChangeEventService, issueEventsPublisher));
+    issueChangePostProcessor, issuesChangesSerializer, issueChangeEventService, issueEventsPublisher,
+    new IssueStatsUpdater(issueIngestionService)));
 
   @Before
   public void setUp() {
@@ -310,6 +318,154 @@ public class BulkChangeActionIT {
 
     verifyPostProcessorCalled(file);
     verify(issueChangeEventService).distributeIssueChangeEvent(any(), any(), any());
+  }
+
+  @Test
+  public void bulk_status_changes_update_counts_for_each_branch_and_rule() {
+    UserDto user = db.users().insertUser();
+    userSession.logIn(user);
+    ProjectData firstProject = db.components().insertPrivateProject();
+    ProjectData secondProject = db.components().insertPrivateProject();
+    addUserProjectPermissions(user, firstProject, USER, ISSUE_ADMIN);
+    addUserProjectPermissions(user, secondProject, USER, ISSUE_ADMIN);
+    ComponentDto firstBranch = firstProject.getMainBranchComponent();
+    ComponentDto secondBranch = secondProject.getMainBranchComponent();
+    ComponentDto firstFile = db.components().insertComponent(newFileDto(firstBranch));
+    ComponentDto secondFile = db.components().insertComponent(newFileDto(secondBranch));
+    RuleDto firstRule = db.rules().insertIssueRule();
+    RuleDto secondRule = db.rules().insertIssueRule();
+    List<IssueDto> issues = List.of(
+      insertOpenIssue(firstRule, firstBranch, firstFile),
+      insertOpenIssue(firstRule, firstBranch, firstFile),
+      insertOpenIssue(secondRule, firstBranch, firstFile),
+      insertOpenIssue(firstRule, secondBranch, secondFile));
+    insertOpenIssue(firstRule, firstBranch, firstFile);
+    IssueStats firstRuleStats = new IssueStats(firstRule.getKey().toString(), 3, 3, 1, 0, 0);
+    issueStatsDao.deleteAndInsertIssueStats(firstBranch.uuid(), AggregationType.PROJECT, List.of(
+      firstRuleStats, new IssueStats(secondRule.getKey().toString(), 1, 3, 1, 0, 0)));
+    issueStatsDao.deleteAndInsertIssueStats(secondBranch.uuid(), AggregationType.PROJECT,
+      List.of(new IssueStats(firstRule.getKey().toString(), 1, 3, 1, 0, 0)));
+    List<String> issueKeys = issues.stream().map(IssueDto::getKey).toList();
+
+    checkResponse(call(builder().setIssues(issueKeys).setDoTransition("accept").build()), 4, 4, 0, 0);
+
+    verify(issueIngestionService).adjustIssueStats(firstBranch.uuid(), AggregationType.PROJECT, firstRule.getKey().toString(), 3, 1, -2);
+    assertThat(issueStatsDao.getIssueStats(firstBranch.uuid(), AggregationType.PROJECT))
+      .containsExactly(new IssueStats(firstRule.getKey().toString(), 1, 3, 1, 0, 0));
+    assertThat(issueStatsDao.getIssueStats(secondBranch.uuid(), AggregationType.PROJECT)).isEmpty();
+
+    checkResponse(call(builder().setIssues(issueKeys).setDoTransition("reopen").build()), 4, 4, 0, 0);
+
+    assertThat(issueStatsDao.getIssueStats(firstBranch.uuid(), AggregationType.PROJECT)).containsExactlyInAnyOrder(
+      firstRuleStats, new IssueStats(secondRule.getKey().toString(), 1, 3, 1, 0, 0));
+    assertThat(issueStatsDao.getIssueStats(secondBranch.uuid(), AggregationType.PROJECT))
+      .containsExactly(new IssueStats(firstRule.getKey().toString(), 1, 3, 1, 0, 0));
+  }
+
+  @Test
+  public void bulk_status_changes_do_not_count_unchanged_statuses_as_resolutions() {
+    UserDto user = db.users().insertUser();
+    userSession.logIn(user);
+    ProjectData projectData = db.components().insertPrivateProject();
+    addUserProjectPermissions(user, projectData, USER, ISSUE_ADMIN);
+    ComponentDto branch = projectData.getMainBranchComponent();
+    ComponentDto file = db.components().insertComponent(newFileDto(branch));
+    RuleDto rule = db.rules().insertIssueRule();
+    IssueDto openIssue = insertOpenIssue(rule, branch, file);
+    IssueDto resolvedIssue = db.issues().insertIssue(rule, branch, file,
+      issue -> issue.setType(BUG).setSeverity(MAJOR).setStatus(STATUS_RESOLVED).setResolution(RESOLUTION_FALSE_POSITIVE).setTags(List.of()));
+    issueStatsDao.deleteAndInsertIssueStats(branch.uuid(), AggregationType.PROJECT,
+      List.of(new IssueStats(rule.getKey().toString(), 1, 3, 1, 0, 0)));
+
+    BulkChangeWsResponse response = call(builder()
+      .setIssues(List.of(openIssue.getKey(), resolvedIssue.getKey()))
+      .setDoTransition("accept")
+      .setAddTags(List.of("reviewed"))
+      .build());
+
+    checkResponse(response, 2, 2, 0, 0);
+    assertThat(issueStatsDao.getIssueStats(branch.uuid(), AggregationType.PROJECT)).isEmpty();
+  }
+
+  @Test
+  public void bulk_confirm_and_unconfirm_leave_issue_stats_unchanged() {
+    UserDto user = db.users().insertUser();
+    userSession.logIn(user);
+    ProjectData projectData = db.components().insertPrivateProject();
+    addUserProjectPermissions(user, projectData, USER, ISSUE_ADMIN);
+    ComponentDto branch = projectData.getMainBranchComponent();
+    ComponentDto file = db.components().insertComponent(newFileDto(branch));
+    RuleDto rule = db.rules().insertIssueRule();
+    IssueDto issue = insertOpenIssue(rule, branch, file);
+    List<IssueStats> initialStats = List.of(new IssueStats(rule.getKey().toString(), 1, 3, 1, 0, 0));
+    issueStatsDao.deleteAndInsertIssueStats(branch.uuid(), AggregationType.PROJECT, initialStats);
+
+    for (String transition : List.of("confirm", "unconfirm", "confirm", "unconfirm")) {
+      checkResponse(call(builder().setIssues(List.of(issue.getKey())).setDoTransition(transition).build()), 1, 1, 0, 0);
+      assertThat(issueStatsDao.getIssueStats(branch.uuid(), AggregationType.PROJECT)).containsExactlyElementsOf(initialStats);
+    }
+  }
+
+  @Test
+  public void bulk_status_changes_leave_pull_request_stats_unchanged() {
+    UserDto user = db.users().insertUser();
+    userSession.logIn(user);
+    ProjectData projectData = db.components().insertPrivateProject();
+    addUserProjectPermissions(user, projectData, USER, ISSUE_ADMIN);
+    ComponentDto branch = projectData.getMainBranchComponent();
+    ComponentDto pullRequest = db.components().insertProjectBranch(branch, b -> b.setBranchType(BranchType.PULL_REQUEST));
+    userSession.addProjectBranchMapping(projectData.projectUuid(), pullRequest);
+    ComponentDto mainFile = db.components().insertComponent(newFileDto(branch));
+    ComponentDto prFile = db.components().insertComponent(newFileDto(pullRequest));
+    RuleDto rule = db.rules().insertIssueRule();
+    IssueDto mainIssue = insertOpenIssue(rule, branch, mainFile);
+    IssueDto prIssue = insertOpenIssue(rule, pullRequest, prFile);
+    List<IssueStats> initialStats = List.of(new IssueStats(rule.getKey().toString(), 1, 3, 1, 0, 0));
+    issueStatsDao.deleteAndInsertIssueStats(branch.uuid(), AggregationType.PROJECT, initialStats);
+    issueStatsDao.deleteAndInsertIssueStats(pullRequest.uuid(), AggregationType.PROJECT, initialStats);
+
+    checkResponse(call(builder().setIssues(List.of(mainIssue.getKey(), prIssue.getKey())).setDoTransition("accept").build()), 2, 2, 0, 0);
+
+    assertThat(issueStatsDao.getIssueStats(branch.uuid(), AggregationType.PROJECT)).isEmpty();
+    assertThat(issueStatsDao.getIssueStats(pullRequest.uuid(), AggregationType.PROJECT)).containsExactlyElementsOf(initialStats);
+  }
+
+  @Test
+  public void bulk_sandbox_transitions_only_adjust_counts_when_issues_become_counted() {
+    UserDto user = db.users().insertUser();
+    userSession.logIn(user);
+    for (String transition : List.of("reopen", "confirm", "resolve", "falsepositive", "accept", "wontfix")) {
+      for (int existingCount : List.of(0, 2)) {
+        ProjectData projectData = db.components().insertPrivateProject();
+        addUserProjectPermissions(user, projectData, USER, ISSUE_ADMIN);
+        ComponentDto branch = projectData.getMainBranchComponent();
+        ComponentDto file = db.components().insertComponent(newFileDto(branch));
+        RuleDto rule = db.rules().insertIssueRule();
+        IssueDto sandboxIssue = db.issues().insertIssue(rule, branch, file,
+          issue -> issue.setType(BUG).setSeverity(MAJOR).setStatus(STATUS_IN_SANDBOX).setResolution(null));
+        IntStream.range(0, existingCount).forEach(index -> insertOpenIssue(rule, branch, file));
+        List<IssueStats> initialStats = existingCount == 0 ? List.of()
+          : List.of(new IssueStats(rule.getKey().toString(), existingCount, 3, 1, 0, 0));
+        issueStatsDao.deleteAndInsertIssueStats(branch.uuid(), AggregationType.PROJECT, initialStats);
+
+        checkResponse(call(builder().setIssues(List.of(sandboxIssue.getKey())).setDoTransition(transition).build()), 1, 1, 0, 0);
+
+        int expectedCount = switch (transition) {
+          case "reopen", "confirm" -> existingCount + 1;
+          default -> existingCount;
+        };
+        List<IssueStats> expectedStats = expectedCount == 0 ? List.of()
+          : List.of(new IssueStats(rule.getKey().toString(), expectedCount, 3, 1, 0, 0));
+        assertThat(issueStatsDao.getIssueStats(branch.uuid(), AggregationType.PROJECT))
+          .as("%s with %s counted issues", transition, existingCount)
+          .containsExactlyElementsOf(expectedStats);
+      }
+    }
+  }
+
+  private IssueDto insertOpenIssue(RuleDto rule, ComponentDto branch, ComponentDto file) {
+    return db.issues().insertIssue(rule, branch, file,
+      issue -> issue.setType(BUG).setSeverity(MAJOR).setStatus(STATUS_OPEN).setResolution(null).setTags(List.of()));
   }
 
   @Test
