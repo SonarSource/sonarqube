@@ -36,7 +36,6 @@ import org.sonar.scanner.protobuf.utils.CloseableIterator;
 
 import static java.util.Arrays.asList;
 import static java.util.Arrays.stream;
-import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -101,7 +100,7 @@ public class LineReadersImplTest {
       .toArray(LineReader[]::new);
     DbFileSources.Line.Builder builder = DbFileSources.Line.newBuilder();
     SourceLineReadersFactory.LineReadersImpl underTest = new SourceLineReadersFactory.LineReadersImpl(
-      stream(lineReaders).collect(toList()), null, Collections.emptyList());
+      stream(lineReaders).toList(), null, Collections.emptyList());
     List<ReadError> readErrors = new ArrayList<>();
 
     // calls first mocked result of each Reader mock => we get first half read errors

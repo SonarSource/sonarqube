@@ -30,7 +30,6 @@ import org.sonar.api.notifications.Notification;
 import org.sonar.api.utils.System2;
 import org.sonar.db.DbTester;
 
-import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -73,12 +72,12 @@ class NotificationQueueDaoIT {
   void should_delete_notification() {
     List<NotificationQueueDto> notifs = IntStream.range(0, 30)
       .mapToObj(i -> toNotificationQueueDto(new Notification("foo_" + i)))
-      .collect(toList());
+      .toList();
     dao.insert(notifs);
 
     List<String> uuids = selectAllUuid();
 
-    dao.delete(uuids.stream().limit(10).map(uuid -> new NotificationQueueDto().setUuid(uuid)).collect(toList()));
+    dao.delete(uuids.stream().limit(10).map(uuid -> new NotificationQueueDto().setUuid(uuid)).toList());
 
     assertThat(selectAllUuid()).containsOnly(uuids.stream().skip(10).toArray(String[]::new));
   }
@@ -97,7 +96,7 @@ class NotificationQueueDaoIT {
 
     List<NotificationQueueDto> notifs = IntStream.range(0, 5)
       .mapToObj(i -> toNotificationQueueDto(new Notification("foo_" + i)))
-      .collect(toList());
+      .toList();
     dao.insert(notifs);
 
     assertThat(dao.selectOldest(3))
@@ -108,6 +107,6 @@ class NotificationQueueDaoIT {
   private List<String> selectAllUuid() {
     return db.select("select uuid as \"UUID\" from notifications order by created_at asc").stream()
       .map(t -> (String) t.get("UUID"))
-      .collect(toList());
+      .toList();
   }
 }

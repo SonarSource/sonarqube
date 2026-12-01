@@ -21,7 +21,6 @@ package org.sonar.ce.task.projectanalysis.source;
 
 import java.util.Iterator;
 import java.util.List;
-import java.util.Random;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import org.junit.Before;
@@ -38,7 +37,6 @@ import org.sonar.core.hash.SourceHashComputer;
 import org.sonar.db.protobuf.DbFileSources;
 import org.sonar.scanner.protobuf.utils.CloseableIterator;
 
-import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.same;
@@ -70,16 +68,16 @@ public class FileSourceDataComputerTest {
 
   @Test
   public void compute_calls_read_for_each_line_and_passe_read_error_to_fileSourceDataWarnings() {
-    int lineCount = 1 + new Random().nextInt(10);
-    List<String> lines = IntStream.range(0, lineCount).mapToObj(i -> "line" + i).collect(toList());
+    int lineCount = 5;
+    List<String> lines = IntStream.range(0, lineCount).mapToObj(i -> "line" + i).toList();
     when(sourceLinesRepository.readLines(FILE)).thenReturn(CloseableIterator.from(lines.iterator()));
     when(sourceLineReadersFactory.getLineReaders(FILE)).thenReturn(lineReaders);
     when(sourceLinesHashRepository.getLineHashesComputerToPersist(FILE)).thenReturn(lineHashesComputer);
     // mock an implementation that will call the ReadErrorConsumer in order to verify that the provided consumer is
     // doing what we expect: pass readError to fileSourceDataWarnings
-    int randomStartPoint = new Random().nextInt(500);
+    int startPoint = 42;
     doAnswer(new Answer() {
-      int i = randomStartPoint;
+      int i = startPoint;
 
       @Override
       public Object answer(InvocationOnMock invocation) {
@@ -103,16 +101,16 @@ public class FileSourceDataComputerTest {
     verify(fileSourceDataWarnings, times(lineCount)).addWarning(same(FILE), readErrorCaptor.capture());
     assertThat(readErrorCaptor.getAllValues())
       .extracting(LineReader.ReadError::line)
-      .containsExactly(IntStream.range(randomStartPoint, randomStartPoint + lineCount).boxed().toArray(Integer[]::new));
+      .containsExactly(IntStream.range(startPoint, startPoint + lineCount).boxed().toArray(Integer[]::new));
   }
 
   @Test
   public void compute_builds_data_object_from_lines() {
-    int lineCount = 1 + new Random().nextInt(10);
-    int randomStartPoint = new Random().nextInt(500);
-    List<String> lines = IntStream.range(0, lineCount).mapToObj(i -> "line" + i).collect(toList());
-    List<String> expectedLineHashes = IntStream.range(0, 1 + new Random().nextInt(12)).mapToObj(i -> "str_" + i).collect(toList());
-    Changeset expectedChangeset = Changeset.newChangesetBuilder().setDate((long) new Random().nextInt(9_999)).build();
+    int lineCount = 7;
+    int startPoint = 123;
+    List<String> lines = IntStream.range(0, lineCount).mapToObj(i -> "line" + i).toList();
+    List<String> expectedLineHashes = IntStream.range(0, 6).mapToObj(i -> "str_" + i).toList();
+    Changeset expectedChangeset = Changeset.newChangesetBuilder().setDate(1_234L).build();
     String expectedSrcHash = computeSrcHash(lines);
     CloseableIterator<String> lineIterator = spy(CloseableIterator.from(lines.iterator()));
     DbFileSources.Data.Builder expectedLineDataBuilder = DbFileSources.Data.newBuilder();
@@ -121,7 +119,7 @@ public class FileSourceDataComputerTest {
         .setSource(lines.get(i))
         .setLine(i + 1)
         // scmAuthor will be set with specific value by our mock implementation of LinesReaders.read()
-        .setScmAuthor("reader_called_" + (randomStartPoint + i));
+        .setScmAuthor("reader_called_" + (startPoint + i));
     }
     when(sourceLinesRepository.readLines(FILE)).thenReturn(lineIterator);
     when(sourceLineReadersFactory.getLineReaders(FILE)).thenReturn(lineReaders);
@@ -136,7 +134,7 @@ public class FileSourceDataComputerTest {
       @Override
       public Object answer(InvocationOnMock invocation) {
         DbFileSources.Line.Builder lineBuilder = invocation.getArgument(0);
-        lineBuilder.setScmAuthor("reader_called_" + (randomStartPoint + i++));
+        lineBuilder.setScmAuthor("reader_called_" + (startPoint + i++));
         return null;
       }
     }).when(lineReaders).read(any(), any());

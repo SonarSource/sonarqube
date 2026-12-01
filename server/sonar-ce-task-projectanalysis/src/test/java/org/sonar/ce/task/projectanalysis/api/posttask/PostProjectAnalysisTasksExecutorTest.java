@@ -55,7 +55,6 @@ import org.sonar.db.component.BranchType;
 import org.sonar.scanner.protocol.output.ScannerReport;
 
 import static java.util.Arrays.asList;
-import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.ThrowableAssert.catchThrowable;
 import static org.assertj.core.data.MapEntry.entry;
@@ -455,7 +454,7 @@ public class PostProjectAnalysisTasksExecutorTest {
     return taskContextCaptor.getAllValues()
       .stream()
       .map(PostProjectAnalysisTask.Context::getProjectAnalysis)
-      .collect(toList());
+      .toList();
   }
 
 }

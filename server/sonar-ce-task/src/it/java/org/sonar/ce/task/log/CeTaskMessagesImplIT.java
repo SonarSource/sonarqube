@@ -35,7 +35,6 @@ import org.sonar.core.util.UuidFactory;
 import org.sonar.db.DbClient;
 import org.sonar.db.DbTester;
 
-import static java.util.stream.Collectors.toList;
 import static org.apache.commons.lang3.RandomStringUtils.secure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -95,7 +94,7 @@ public class CeTaskMessagesImplIT {
       // some (or none) non null Message after null one
       IntStream.range(0, random.nextInt(5)).mapToObj(i -> new CeTaskMessages.Message(secure().nextAlphabetic(3) + "_i", 1_999L + i)))
       .flatMap(t -> t)
-      .collect(toList());
+      .toList();
 
     assertThatThrownBy(() -> underTest.addAll(messages))
       .isInstanceOf(NullPointerException.class)

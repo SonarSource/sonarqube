@@ -31,7 +31,6 @@ import org.sonar.db.component.ComponentDto;
 
 import static java.util.Arrays.asList;
 import static java.util.Arrays.stream;
-import static java.util.stream.Collectors.toList;
 import static org.mockito.Mockito.doReturn;
 import static org.sonar.api.issue.impact.Severity.HIGH;
 import static org.sonar.api.issue.impact.SoftwareQuality.SECURITY;
@@ -146,13 +145,13 @@ class IssueIndexSecurityCategoriesTest extends IssueIndexTestCommon {
 
   private IssueQuery.Builder queryPciDss32(String... values) {
     return IssueQuery.builder()
-      .pciDss32(stream(values).collect(toList()))
+      .pciDss32(stream(values).toList())
       .types(List.of("CODE_SMELL", "BUG", "VULNERABILITY"));
   }
 
   private IssueQuery.Builder queryPciDss40(String... values) {
     return IssueQuery.builder()
-      .pciDss40(stream(values).collect(toList()))
+      .pciDss40(stream(values).toList())
       .types(List.of("CODE_SMELL", "BUG", "VULNERABILITY"));
   }
 }

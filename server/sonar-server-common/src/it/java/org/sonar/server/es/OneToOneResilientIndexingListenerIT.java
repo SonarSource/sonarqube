@@ -31,7 +31,6 @@ import org.sonar.db.es.EsQueueDto;
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
-import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.sonar.server.issue.index.IssueIndexDefinition.TYPE_ISSUE;
 import org.junit.experimental.categories.Category;
@@ -106,7 +105,7 @@ public class OneToOneResilientIndexingListenerIT {
   private void assertThatEsTableContainsOnly(EsQueueDto... expected) {
     try (DbSession otherSession = db.getDbClient().openSession(false)) {
       List<String> uuidsInDb = db.getDbClient().esQueueDao().selectForRecovery(otherSession, Long.MAX_VALUE, 10)
-        .stream().map(EsQueueDto::getUuid).collect(toList());
+        .stream().map(EsQueueDto::getUuid).toList();
       String[] expectedUuids = Arrays.stream(expected).map(EsQueueDto::getUuid).toArray(String[]::new);
       assertThat(uuidsInDb).containsExactlyInAnyOrder(expectedUuids);
     }
