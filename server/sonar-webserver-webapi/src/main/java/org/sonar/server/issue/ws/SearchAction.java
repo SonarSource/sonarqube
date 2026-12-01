@@ -528,7 +528,7 @@ public class SearchAction implements IssuesWsAction {
       .setSince("10.1");
     action.createParam(PARAM_ISSUE_STATUSES)
       .setDescription("")
-      .setPossibleValues(IssueStatus.values())
+      .setPossibleValues(Arrays.stream(IssueStatus.values()).filter(status -> status != IssueStatus.DEFERRED).toList())
       .setExampleValue("%s,%S".formatted(IssueStatus.ACCEPTED, IssueStatus.FIXED))
       .setSince("10.4");
     action

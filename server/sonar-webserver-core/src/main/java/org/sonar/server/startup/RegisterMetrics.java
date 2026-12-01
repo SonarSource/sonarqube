@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.sonar.api.Startable;
 import org.sonar.api.measures.CoreMetrics;
 import org.sonar.api.measures.Metric;
@@ -39,11 +40,14 @@ import org.sonar.server.metric.MetricToDto;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import static com.google.common.collect.Lists.newArrayList;
+import static org.sonar.api.measures.CoreMetrics.DEFERRED_ISSUES_KEY;
+import static org.sonar.api.measures.CoreMetrics.NEW_DEFERRED_ISSUES_KEY;
 import static org.sonar.db.metric.RemovedMetricConverter.REMOVED_METRIC;
 
 public class RegisterMetrics implements Startable {
 
   private static final Logger LOG = Loggers.get(RegisterMetrics.class);
+  private static final Set<String> EXCLUDED_METRIC_KEYS = Set.of(REMOVED_METRIC, DEFERRED_ISSUES_KEY, NEW_DEFERRED_ISSUES_KEY);
 
   private final DbClient dbClient;
   private final UuidFactory uuidFactory;
@@ -69,7 +73,7 @@ public class RegisterMetrics implements Startable {
     List<Metric> metricsToRegister = new ArrayList<>();
     metricsToRegister.addAll(CoreMetrics.getMetrics());
     metricsToRegister.addAll(getPluginMetrics());
-    metricsToRegister.removeIf(m -> REMOVED_METRIC.equals(m.getKey()));
+    metricsToRegister.removeIf(m -> EXCLUDED_METRIC_KEYS.contains(m.getKey()));
     register(metricsToRegister);
   }
 

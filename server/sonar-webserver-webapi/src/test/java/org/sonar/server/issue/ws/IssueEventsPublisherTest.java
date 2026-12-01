@@ -94,6 +94,13 @@ class IssueEventsPublisherTest {
   }
 
   @Test
+  void publishStatusUpdated_withDeferredStatus_doesNotCallClient() {
+    underTest.publishStatusUpdated("ha-issue-key", IssueStatus.DEFERRED);
+
+    verifyNoInteractions(eventAsyncClient, eventSourceBuilder);
+  }
+
+  @Test
   void publishStatusUpdated_withMixOfInSandboxAndMappableStatuses_onlyPublishesTheMappableOne() {
     when(eventSourceBuilder.build(any(), any())).thenReturn(new EventSource("d", "s", null, null, null));
     when(eventAsyncClient.publishCrossDomainEvents(any())).thenReturn(CompletableFuture.completedFuture(null));

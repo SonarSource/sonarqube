@@ -97,7 +97,7 @@ public class IssueEventsPublisher {
 
   /**
    * The Workflow.IssueStatusUpdated contract only covers the 5 statuses a user-triggered transition can end in;
-   * {@link IssueStatus#IN_SANDBOX} has no wire representation and is not surfaced. Written as an exhaustive switch
+   * {@link IssueStatus#IN_SANDBOX} and {@link IssueStatus#DEFERRED} are not surfaced. Written as an exhaustive switch
    * (no {@code default}) so that a future addition to {@link IssueStatus} fails to compile here instead of throwing
    * at runtime.
    */
@@ -109,7 +109,7 @@ public class IssueEventsPublisher {
       case ACCEPTED -> org.sonarsource.issueprocessing.events.workflow.generated.IssueStatus.ACCEPTED;
       case FALSE_POSITIVE -> org.sonarsource.issueprocessing.events.workflow.generated.IssueStatus.FALSE_POSITIVE;
       case FIXED -> org.sonarsource.issueprocessing.events.workflow.generated.IssueStatus.FIXED;
-      case IN_SANDBOX -> null;
+      case IN_SANDBOX, DEFERRED -> null;
     };
   }
 }

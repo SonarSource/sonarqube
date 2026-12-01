@@ -40,6 +40,8 @@ import org.sonar.db.metric.MetricDto;
 import static java.util.Arrays.asList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.sonar.api.measures.CoreMetrics.DEFERRED_ISSUES_KEY;
+import static org.sonar.api.measures.CoreMetrics.NEW_DEFERRED_ISSUES_KEY;
 
 class RegisterMetricsIT {
 
@@ -135,14 +137,33 @@ class RegisterMetricsIT {
   }
 
   @Test
-  void insert_core_metrics_without_removed_metric() {
+  void insert_core_metrics_without_removed_and_deferred_metrics() {
     register.start();
 
     assertThat(dbTester.countRowsOfTable("metrics"))
       .isEqualTo(CoreMetrics.getMetrics().size()
         // Metric CoreMetrics.WONT_FIX_ISSUES was renamed to CoreMetrics.ACCEPTED_ISSUES in 10.3.
-        // We don't want to insert it anymore
-        - 1);
+        // We don't want to insert it anymore. The two deferred metrics are only supported on Cloud.
+        - 3);
+  }
+
+  @Test
+  void do_not_insert_deferred_metrics() {
+    register.start();
+
+    assertThat(selectAllMetrics()).doesNotContainKeys(DEFERRED_ISSUES_KEY, NEW_DEFERRED_ISSUES_KEY);
+  }
+
+  @Test
+  void disable_existing_deferred_metrics() {
+    dbTester.measures().insertMetric(m -> m.setKey(DEFERRED_ISSUES_KEY).setEnabled(true));
+    dbTester.measures().insertMetric(m -> m.setKey(NEW_DEFERRED_ISSUES_KEY).setEnabled(true));
+
+    register.start();
+
+    assertThat(selectAllMetrics())
+      .hasEntrySatisfying(DEFERRED_ISSUES_KEY, metric -> assertThat(metric.isEnabled()).isFalse())
+      .hasEntrySatisfying(NEW_DEFERRED_ISSUES_KEY, metric -> assertThat(metric.isEnabled()).isFalse());
   }
 
   @Test

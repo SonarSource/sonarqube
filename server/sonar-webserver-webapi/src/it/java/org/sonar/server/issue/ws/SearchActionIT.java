@@ -748,6 +748,27 @@ class SearchActionIT {
   }
 
   @Test
+  void search_whenFilteringByDeferredStatus_shouldFail() {
+    TestRequest request = ws.newRequest().setParam(PARAM_ISSUE_STATUSES, IssueStatus.DEFERRED.name());
+
+    assertThatThrownBy(request::execute)
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessageContaining("DEFERRED");
+  }
+
+  @Test
+  void search_whenOnlyOpenIssuesMatch_shouldReturnOnlyOpenStatusInFacet() {
+    insertIssues(issue -> issue.setStatus(STATUS_OPEN));
+    indexPermissionsAndIssues();
+
+    SearchWsResponse response = ws.newRequest()
+      .setParam(FACETS, PARAM_ISSUE_STATUSES)
+      .executeProtobuf(SearchWsResponse.class);
+
+    assertThatFacet(response, PARAM_ISSUE_STATUSES).containsExactly(tuple(IssueStatus.OPEN.name(), 1L));
+  }
+
+  @Test
   void search_whenIssueStatusesFacetRequestedWithInSandbox_shouldIncludeInSandbox() {
     RuleDto rule = newIssueRule();
     ComponentDto project = db.components().insertPublicProject().getMainBranchComponent();
@@ -2423,6 +2444,10 @@ class SearchActionIT {
     assertThat(def.isPost()).isFalse();
     assertThat(def.since()).isEqualTo("3.6");
     assertThat(def.responseExampleAsString()).isNotEmpty();
+
+    assertThat(def.param(PARAM_ISSUE_STATUSES).possibleValues()).containsExactlyInAnyOrder(
+      IssueStatus.OPEN.name(), IssueStatus.CONFIRMED.name(), IssueStatus.ACCEPTED.name(),
+      IssueStatus.FALSE_POSITIVE.name(), IssueStatus.FIXED.name(), IssueStatus.IN_SANDBOX.name());
 
     assertThat(def.params()).extracting("key").containsExactlyInAnyOrder(
       "additionalFields", "asc", "assigned", "assignees", "author", "components", "branch", "pullRequest", "createdAfter", "createdAt",
