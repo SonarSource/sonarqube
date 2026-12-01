@@ -44,10 +44,11 @@ public class TestUtilsTest {
     }
 
     private OnlyPrivateConstructors(int i) {
+      // no-op, only used to check constructor visibility via reflection
     }
 
     public static void foo() {
-
+      // no-op, a public method that must not affect the private-constructor check
     }
   }
 
@@ -56,10 +57,11 @@ public class TestUtilsTest {
     }
 
     public MixOfPublicAndPrivateConstructors(int i) {
+      // no-op, only used to check constructor visibility via reflection
     }
 
     public static void foo() {
-
+      // no-op, a public method that must not affect the private-constructor check
     }
   }
 

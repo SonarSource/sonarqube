@@ -50,7 +50,7 @@ public class AnalysisCacheWsTest {
 
     @Override
     public void handle(Request request, Response response) throws Exception {
-
+      // no-op, this action is only used to verify the controller definition
     }
   }
 }

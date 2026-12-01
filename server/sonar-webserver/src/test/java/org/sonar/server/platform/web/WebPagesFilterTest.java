@@ -118,7 +118,7 @@ public class WebPagesFilterTest {
 
     @Override
     public void setWriteListener(WriteListener listener) {
-
+      // no-op, this stream does not support async write listeners
     }
 
     public void write(byte[] b) {

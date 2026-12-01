@@ -36,7 +36,7 @@ public class UserTokensWsTest {
 
     @Override
     public void handle(Request request, Response response) {
-
+      // no-op, this action is only used to verify the controller definition
     }
   });
 

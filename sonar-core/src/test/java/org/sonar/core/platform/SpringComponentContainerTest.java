@@ -329,6 +329,7 @@ public class SpringComponentContainerTest {
     }
 
     public ClassWithMultipleConstructorsIncNoArg(A a) {
+      // no-op, its presence alongside the no-arg constructor makes bean creation fail
     }
   }
 
@@ -336,6 +337,7 @@ public class SpringComponentContainerTest {
     private boolean gotBothArgs = false;
 
     public ExtensionWithMultipleConstructorsAndNoAnnotations(A a) {
+      // no-op, used to build an instance directly and to check the greediest constructor is chosen
     }
 
     public ExtensionWithMultipleConstructorsAndNoAnnotations(A a, B b) {
@@ -348,6 +350,7 @@ public class SpringComponentContainerTest {
 
     @Override
     public void start() {
+      // no-op, only stop() is tested to throw an error
     }
 
     @Override

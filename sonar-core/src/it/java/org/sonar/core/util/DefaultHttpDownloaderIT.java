@@ -128,6 +128,7 @@ class DefaultHttpDownloaderIT {
 
         @Override
         public void describeTo(Description arg0) {
+          // no-op, this matcher is only used for its matches() behavior
         }
       });
   }

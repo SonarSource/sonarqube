@@ -36,7 +36,7 @@ public class PlatformLevelTest {
 
     @Override
     protected void configureLevel() {
-
+      // no-op, this level does not add any component for this test
     }
   };
 

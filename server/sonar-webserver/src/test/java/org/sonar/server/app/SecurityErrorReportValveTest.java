@@ -43,6 +43,7 @@ public class SecurityErrorReportValveTest {
     underTest.setNext(new ValveBase() {
       @Override
       public void invoke(Request request, Response response) {
+        // no-op, this valve is only used as a stub to end the chain
       }
     });
 
