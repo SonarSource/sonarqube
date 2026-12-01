@@ -276,7 +276,7 @@ subprojects {
     springSecurityVersion = '7.1.1'
     elasticSearchClientVersion = '7.17.29' // Old REST High Level Client (to be removed)
     // When upgrading, revisit the org.apache.httpcomponents.client5:httpclient5 pin in dependencyManagement
-    elasticSearchJavaClientVersion = '9.4.7' // New Java API Client (matches server version)
+    elasticSearchJavaClientVersion = '9.4.10' // New Java API Client (matches server version)
   }
 
   sonar {
