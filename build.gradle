@@ -271,6 +271,17 @@ subprojects {
     }
   }
 
+  // Orchestrator starts SonarQube with the JDK of the test JVM (its java.home), so the QA tasks need their own
+  // launcher to test SonarQube on another supported Java version than the toolchain, e.g. -PqaJavaVersion=25.
+  def qaJavaVersion = project.findProperty('qaJavaVersion')
+  if (qaJavaVersion) {
+    tasks.withType(Test).matching { it.name in ['integrationTest', 'blackBoxTest'] }.configureEach {
+      javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(qaJavaVersion.toString())
+      }
+    }
+  }
+
   ext {
     protobufVersion = '4.36.2'
     springSecurityVersion = '7.1.1'
