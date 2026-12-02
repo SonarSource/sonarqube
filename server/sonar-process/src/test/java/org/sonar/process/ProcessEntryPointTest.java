@@ -91,8 +91,9 @@ public class ProcessEntryPointTest {
     ProcessEntryPoint entryPoint = new ProcessEntryPoint(props, exit, commands, runtime);
 
     entryPoint.launch(new NoopProcess());
+    NoopProcess process = new NoopProcess();
     try {
-      entryPoint.launch(new NoopProcess());
+      entryPoint.launch(process);
       fail();
     } catch (IllegalStateException e) {
       assertThat(e).hasMessage("Already started");

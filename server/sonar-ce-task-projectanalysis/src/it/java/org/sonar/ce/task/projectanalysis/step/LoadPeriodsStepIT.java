@@ -442,8 +442,9 @@ public class LoadPeriodsStepIT extends BaseStepTest {
   }
 
   private void verifyFailWithInvalidValueMessageException(String propertyValue, String debugLog, String... otherDebugLogs) {
+    TestComputationStepContext context = new TestComputationStepContext();
     try {
-      underTest.execute(new TestComputationStepContext());
+      underTest.execute(context);
       fail("a Message Exception should have been thrown");
     } catch (MessageException e) {
       verifyInvalidValueMessage(e, propertyValue);

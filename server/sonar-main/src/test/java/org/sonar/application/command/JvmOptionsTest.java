@@ -275,9 +275,10 @@ public class JvmOptionsTest {
     JvmOptions underTest = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
 
     for (String optionOverride : optionOverrides) {
+      properties.put(randomPropertyName, optionOverride);
+      Props props = new Props(properties);
       try {
-        properties.put(randomPropertyName, optionOverride);
-        underTest.addFromMandatoryProperty(new Props(properties), randomPropertyName);
+        underTest.addFromMandatoryProperty(props, randomPropertyName);
         fail("an MessageException should have been thrown");
       } catch (MessageException e) {
         assertThat(e.getMessage())

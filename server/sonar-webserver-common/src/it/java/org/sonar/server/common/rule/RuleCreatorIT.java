@@ -575,8 +575,9 @@ public class RuleCreatorIT {
       .setSeverity(Severity.MAJOR)
       .setStatus(RuleStatus.READY)
       .setParameters(Map.of("regex", "a.*")));
+    NewCustomRule anotherCustomRule = newRule.get();
 
-    assertThatThrownBy(() -> underTest.create(dbSession, newRule.get()))
+    assertThatThrownBy(() -> underTest.create(dbSession, anotherCustomRule))
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessage("A rule with the key 'CUSTOM_RULE' already exists");
   }

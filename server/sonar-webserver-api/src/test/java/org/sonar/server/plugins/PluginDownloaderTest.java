@@ -229,8 +229,9 @@ public class PluginDownloaderTest {
     when(updateCenter.findInstallablePlugins("foo", create("1.0"))).thenReturn(newArrayList(test10));
 
     pluginDownloader.start();
+    Version version = create("1.0");
     try {
-      pluginDownloader.download("foo", create("1.0"));
+      pluginDownloader.download("foo", version);
       fail();
     } catch (IllegalStateException e) {
       // ok
@@ -247,8 +248,9 @@ public class PluginDownloaderTest {
     doThrow(new RuntimeException()).when(httpDownloader).download(any(URI.class), any(File.class));
 
     pluginDownloader.start();
+    Version version = create("1.0");
     try {
-      pluginDownloader.download("foo", create("1.0"));
+      pluginDownloader.download("foo", version);
       fail();
     } catch (IllegalStateException e) {
       // ok

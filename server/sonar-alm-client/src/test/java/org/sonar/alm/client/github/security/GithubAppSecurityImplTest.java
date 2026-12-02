@@ -42,8 +42,10 @@ public class GithubAppSecurityImplTest {
   public void createAppToken_fails_with_IAE_if_privateKey_content_is_garbage() {
     String garbage = secure().nextAlphanumeric(555);
     GithubAppConfiguration githubAppConfiguration = createAppConfigurationForPrivateKey(garbage);
+    long appId = githubAppConfiguration.getId();
+    String privateKey = githubAppConfiguration.getPrivateKey();
 
-    assertThatThrownBy(() -> underTest.createAppToken(githubAppConfiguration.getId(), githubAppConfiguration.getPrivateKey()))
+    assertThatThrownBy(() -> underTest.createAppToken(appId, privateKey))
       .isInstanceOf(IllegalArgumentException.class)
       .hasRootCauseMessage("Failed to decode Github Application private key");
 
@@ -79,8 +81,10 @@ public class GithubAppSecurityImplTest {
       ZXNIacuhWmko6YejMrWNhE57sX812MhXGZq6y0sYZGKtp7oDv8G3rWD6bpZywpcV
       kTtMJxm8J64u6bAkpWG3BocJP9qbXeAbILo1wuXgYqABBrpA9nnc""";
     GithubAppConfiguration githubAppConfiguration = createAppConfigurationForPrivateKey(incompletePrivateKey);
+    long appId = githubAppConfiguration.getId();
+    String privateKey = githubAppConfiguration.getPrivateKey();
 
-    assertThatThrownBy(() -> underTest.createAppToken(githubAppConfiguration.getId(), githubAppConfiguration.getPrivateKey()))
+    assertThatThrownBy(() -> underTest.createAppToken(appId, privateKey))
       .isInstanceOf(IllegalArgumentException.class)
       .hasRootCauseInstanceOf(IOException.class)
       .hasRootCauseMessage("-----END RSA PRIVATE KEY----- not found");
@@ -110,8 +114,10 @@ public class GithubAppSecurityImplTest {
       kTtMJxm8J64u6bAkpWG3BocJP9qbXeAbILo1wuXgYqABBrpA9nnc
       -----END RSA PRIVATE KEY-----""";
     GithubAppConfiguration githubAppConfiguration = createAppConfigurationForPrivateKey(corruptedPrivateKey);
+    long appId = githubAppConfiguration.getId();
+    String privateKey = githubAppConfiguration.getPrivateKey();
 
-    assertThatThrownBy(() -> underTest.createAppToken(githubAppConfiguration.getId(), githubAppConfiguration.getPrivateKey()))
+    assertThatThrownBy(() -> underTest.createAppToken(appId, privateKey))
       .isInstanceOf(IllegalArgumentException.class)
       .hasCauseInstanceOf(InvalidKeySpecException.class);
   }
@@ -119,7 +125,8 @@ public class GithubAppSecurityImplTest {
   @Test
   public void getApplicationJWTToken_throws_ISE_if_conf_is_not_complete() {
     GithubAppConfiguration githubAppConfiguration = createAppConfiguration(false);
-    assertThatThrownBy(() -> underTest.createAppToken(githubAppConfiguration.getId(), githubAppConfiguration.getPrivateKey()))
+
+    assertThatThrownBy(githubAppConfiguration::getId)
       .isInstanceOf(IllegalStateException.class);
   }
 

@@ -20,6 +20,7 @@
 package org.sonar.server.common.avatar;
 
 import org.junit.Test;
+import org.sonar.db.user.UserDto;
 import org.sonar.db.user.UserTesting;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -50,14 +51,16 @@ public class AvatarResolverImplTest {
 
   @Test
   public void fail_with_NP_when_email_is_null() {
-    assertThatThrownBy(() -> underTest.create(UserTesting.newUserDto("john", "John", null)))
+    UserDto user = UserTesting.newUserDto("john", "John", null);
+    assertThatThrownBy(() -> underTest.create(user))
       .isInstanceOf(NullPointerException.class)
       .hasMessage("Email cannot be null");
   }
 
   @Test
   public void fail_when_email_is_empty() {
-    assertThatThrownBy(() -> underTest.create(UserTesting.newUserDto("john", "John", "")))
+    UserDto user = UserTesting.newUserDto("john", "John", "");
+    assertThatThrownBy(() -> underTest.create(user))
       .isInstanceOf(NullPointerException.class)
       .hasMessage("Email cannot be null");
   }

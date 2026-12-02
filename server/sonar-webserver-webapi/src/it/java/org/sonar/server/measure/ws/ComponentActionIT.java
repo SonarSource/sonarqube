@@ -473,7 +473,8 @@ public class ComponentActionIT {
     db.measures().insertMetric(m -> m.setKey("ncloc").setValueType("INT"));
     db.measures().insertMetric(m -> m.setKey("complexity").setValueType("INT"));
 
-    assertThatThrownBy(() -> newRequest(mainBranch.getKey(), "ncloc, complexity, unknown-metric, another-unknown-metric"))
+    String mainBranchKey = mainBranch.getKey();
+    assertThatThrownBy(() -> newRequest(mainBranchKey, "ncloc, complexity, unknown-metric, another-unknown-metric"))
       .isInstanceOf(NotFoundException.class)
       .hasMessage("The following metric keys are not found: unknown-metric, another-unknown-metric");
   }
@@ -485,7 +486,8 @@ public class ComponentActionIT {
     userSession.addProjectPermission(USER, projectData.getProjectDto());
     db.components().insertSnapshot(mainBranch);
 
-    assertThatThrownBy(() -> newRequest(mainBranch.getKey(), ""))
+    String mainBranchKey = mainBranch.getKey();
+    assertThatThrownBy(() -> newRequest(mainBranchKey, ""))
       .isInstanceOf(BadRequestException.class)
       .hasMessage("At least one metric key must be provided");
   }
@@ -497,9 +499,11 @@ public class ComponentActionIT {
     db.components().insertSnapshot(mainBranch);
     MetricDto metric = db.measures().insertMetric(m -> m.setValueType("INT"));
 
-    assertThatThrownBy(() -> newRequest(mainBranch.getKey(), metric.getKey()))
+    String mainBranchKey = mainBranch.getKey();
+    String metricKey = metric.getKey();
+    assertThatThrownBy(() -> newRequest(mainBranchKey, metricKey))
       .isInstanceOf(NotFoundException.class)
-      .hasMessage("Component key '%s' not found", mainBranch.getKey());
+      .hasMessage("Component key '%s' not found", mainBranchKey);
   }
 
   @Test

@@ -59,12 +59,13 @@ public class ConfigurationUtilsTest {
   public void loadPropsFromCommandLineArgs_file_does_not_exist() throws Exception {
     File propsFile = temp.newFile();
     FileUtils.deleteQuietly(propsFile);
+    String absolutePath = propsFile.getAbsolutePath();
 
     try {
-      ConfigurationUtils.loadPropsFromCommandLineArgs(new String[] {propsFile.getAbsolutePath()});
+      ConfigurationUtils.loadPropsFromCommandLineArgs(new String[] {absolutePath});
       fail();
     } catch (IllegalStateException e) {
-      assertThat(e).hasMessage("Could not read properties from file: " + propsFile.getAbsolutePath());
+      assertThat(e).hasMessage("Could not read properties from file: " + absolutePath);
     }
   }
 

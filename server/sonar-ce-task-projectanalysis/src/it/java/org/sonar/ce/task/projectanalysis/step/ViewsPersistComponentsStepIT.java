@@ -168,7 +168,9 @@ public class ViewsPersistComponentsStepIT extends BaseStepTest {
         .addChildren(createProjectView1Builder(project, null).build())
         .build());
 
-    assertThatThrownBy(() -> underTest.execute(new TestComputationStepContext()))
+    TestComputationStepContext context = new TestComputationStepContext();
+
+    assertThatThrownBy(() -> underTest.execute(context))
       .isInstanceOf(VisitException.class);
   }
 

@@ -19,8 +19,8 @@
  */
 package org.sonar.process;
 
-import com.google.common.collect.ImmutableMap;
 import java.io.File;
+import java.util.Map;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -39,9 +39,10 @@ public class MinimumViableSystemTest {
   public void checkRequiredJavaOptions() {
     String key = "MinimumViableEnvironmentTest.test.prop";
 
+    System.setProperty(key, "false");
+    Map<String, String> requiredOptions = Map.of(key, "true");
     try {
-      System.setProperty(key, "false");
-      underTest.checkRequiredJavaOptions(ImmutableMap.of(key, "true"));
+      underTest.checkRequiredJavaOptions(requiredOptions);
       fail();
     } catch (MessageException e) {
       assertThat(e).hasMessage("JVM option '" + key + "' must be set to 'true'. Got 'false'");
@@ -49,7 +50,7 @@ public class MinimumViableSystemTest {
 
     System.setProperty(key, "true");
     // do not fail
-    underTest.checkRequiredJavaOptions(ImmutableMap.of(key, "true"));
+    underTest.checkRequiredJavaOptions(requiredOptions);
   }
 
   @Test
@@ -59,11 +60,12 @@ public class MinimumViableSystemTest {
     underTest.checkWritableDir(dir.getAbsolutePath());
 
     dir.delete();
+    String absolutePath = dir.getAbsolutePath();
     try {
-      underTest.checkWritableDir(dir.getAbsolutePath());
+      underTest.checkWritableDir(absolutePath);
       fail();
     } catch (IllegalStateException e) {
-      assertThat(e).hasMessage("Temp directory is not writable: " + dir.getAbsolutePath());
+      assertThat(e).hasMessage("Temp directory is not writable: " + absolutePath);
     }
   }
 }

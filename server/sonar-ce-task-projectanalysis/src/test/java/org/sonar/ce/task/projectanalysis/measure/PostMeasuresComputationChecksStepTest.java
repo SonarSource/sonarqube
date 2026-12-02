@@ -131,9 +131,11 @@ public class PostMeasuresComputationChecksStepTest {
     PostMeasuresComputationCheck check2 = mock(PostMeasuresComputationCheck.class);
     doThrow(new IllegalStateException("BOOM")).when(check2).onCheck(any(Context.class));
     PostMeasuresComputationCheck check3 = mock(PostMeasuresComputationCheck.class);
+    PostMeasuresComputationChecksStep step = newStep(check1, check2, check3);
+    TestComputationStepContext context = new TestComputationStepContext();
 
     try {
-      newStep(check1, check2, check3).execute(new TestComputationStepContext());
+      step.execute(context);
       fail();
     } catch (IllegalStateException e) {
       assertThat(e).hasMessage("BOOM");

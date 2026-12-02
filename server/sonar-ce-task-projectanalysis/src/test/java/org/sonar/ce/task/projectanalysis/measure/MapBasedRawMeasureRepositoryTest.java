@@ -170,9 +170,9 @@ public class MapBasedRawMeasureRepositoryTest {
         continue;
       }
 
+      final MetricImpl metric = new MetricImpl("1", "key" + metricType, "name" + metricType, metricType);
+      underTest.add(FILE_COMPONENT, metric, getSomeMeasureByValueType(metricType));
       try {
-        final MetricImpl metric = new MetricImpl("1", "key" + metricType, "name" + metricType, metricType);
-        underTest.add(FILE_COMPONENT, metric, getSomeMeasureByValueType(metricType));
         underTest.update(FILE_COMPONENT, metric, measure);
         fail("An IllegalArgumentException should have been raised");
       } catch (IllegalArgumentException e) {

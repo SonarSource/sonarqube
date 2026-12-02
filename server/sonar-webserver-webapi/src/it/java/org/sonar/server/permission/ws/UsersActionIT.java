@@ -42,6 +42,7 @@ import org.sonar.server.management.ManagedInstanceService;
 import org.sonar.server.permission.PermissionService;
 import org.sonar.server.permission.PermissionServiceImpl;
 import org.sonar.server.permission.RequestValidator;
+import org.sonar.server.ws.TestRequest;
 
 import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toMap;
@@ -313,11 +314,11 @@ public class UsersActionIT extends BasePermissionWsIT<UsersAction> {
     ComponentDto project = db.components().insertPrivateProject().getMainBranchComponent();
     loginAsAdmin();
 
-    assertThatThrownBy(() -> newRequest()
+    TestRequest request = newRequest()
       .setParam(PARAM_PERMISSION, GlobalPermission.ADMINISTER.getKey())
       .setParam(PARAM_PROJECT_ID, project.uuid())
-      .setParam(PARAM_PROJECT_KEY, project.getKey())
-      .execute())
+      .setParam(PARAM_PROJECT_KEY, project.getKey());
+    assertThatThrownBy(request::execute)
         .isInstanceOf(BadRequestException.class)
         .hasMessage("Project id or project key can be provided, not both.");
   }

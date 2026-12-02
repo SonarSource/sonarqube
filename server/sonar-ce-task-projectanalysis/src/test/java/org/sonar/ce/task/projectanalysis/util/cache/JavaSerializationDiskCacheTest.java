@@ -19,6 +19,7 @@
  */
 package org.sonar.ce.task.projectanalysis.util.cache;
 
+import java.io.File;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import org.junit.Rule;
@@ -53,8 +54,9 @@ public class JavaSerializationDiskCacheTest {
 
   @Test
   public void fail_if_file_is_not_writable() throws Exception {
+    File folder = temp.newFolder();
     try {
-      new JavaSerializationDiskCache<>(temp.newFolder(), System2.INSTANCE);
+      new JavaSerializationDiskCache<>(folder, System2.INSTANCE);
       fail();
     } catch (IllegalStateException e) {
       assertThat(e).hasMessageContaining("Fail to write into file");
@@ -69,8 +71,10 @@ public class JavaSerializationDiskCacheTest {
       }
     }
     DiskCache<Serializable> cache = new JavaSerializationDiskCache<>(temp.newFile(), System2.INSTANCE);
+    DiskCache.CacheAppender<Serializable> appender = cache.newAppender();
+    Unserializable unserializable = new Unserializable();
     try {
-      cache.newAppender().append(new Unserializable());
+      appender.append(unserializable);
       fail();
     } catch (UnsupportedOperationException e) {
       assertThat(e).hasMessage("expected error");

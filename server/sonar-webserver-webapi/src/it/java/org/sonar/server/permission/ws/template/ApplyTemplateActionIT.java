@@ -212,7 +212,9 @@ public class ApplyTemplateActionIT extends BasePermissionWsIT<ApplyTemplateActio
   public void fail_when_not_admin() {
     userSession.logIn().addPermission(SCAN);
 
-    assertThatThrownBy(() -> newRequest(template1.getUuid(), project.getUuid(), null))
+    String templateUuid = template1.getUuid();
+    String projectUuid = project.getUuid();
+    assertThatThrownBy(() -> newRequest(templateUuid, projectUuid, null))
       .isInstanceOf(ForbiddenException.class);
   }
 

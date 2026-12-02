@@ -84,9 +84,11 @@ public class QProfileCopierIT {
   @Test
   public void fail_to_copy_on_self() {
     QProfileDto source = db.qualityProfiles().insert();
+    DbSession session = db.getSession();
+    String sourceName = source.getName();
 
     try {
-      underTest.copyToName(db.getSession(), source, source.getName());
+      underTest.copyToName(session, source, sourceName);
       fail();
     } catch (IllegalArgumentException e) {
       assertThat(e).hasMessage("Source and target profiles are equal: " + source.getName());

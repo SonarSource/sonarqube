@@ -161,8 +161,9 @@ public class ComputationStepExecutorTest {
       ChangeLogLevel logLevel2 = new ChangeLogLevel(step2.getClass(), LoggerLevel.INFO);
       ChangeLogLevel logLevel3 = new ChangeLogLevel(step3.getClass(), LoggerLevel.INFO)) {
 
+      ComputationStepExecutor underTest = new ComputationStepExecutor(mockComputationSteps(step1, step2, step3), taskInterrupter);
       try {
-        new ComputationStepExecutor(mockComputationSteps(step1, step2, step3), taskInterrupter).execute();
+        underTest.execute();
         fail("a RuntimeException should have been thrown");
       } catch (RuntimeException e) {
         List<String> infoLogs = logTester.logs(Level.INFO);
@@ -234,9 +235,10 @@ public class ComputationStepExecutorTest {
       .when(computationStep1)
       .execute(any());
 
+    ComputationStepExecutor underTest = new ComputationStepExecutor(mockComputationSteps(computationStep1, computationStep2), taskInterrupter,
+      stepsTelemetryHolder, listener);
     try {
-      new ComputationStepExecutor(mockComputationSteps(computationStep1, computationStep2), taskInterrupter, stepsTelemetryHolder, listener)
-        .execute();
+      underTest.execute();
       fail("exception toBeThrown should have been raised");
     } catch (RuntimeException e) {
       assertThat(e).isSameAs(toBeThrown);

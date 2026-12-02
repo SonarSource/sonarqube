@@ -72,8 +72,9 @@ public class ExecuteStatelessInitExtensionsStepTest {
     ExecuteStatelessInitExtensionsStep underTest = new ExecuteStatelessInitExtensionsStep(
       new StatelessInitExtension[] {ext1, ext2, ext3});
 
+    TestComputationStepContext context = new TestComputationStepContext();
     try {
-      underTest.execute(new TestComputationStepContext());
+      underTest.execute(context);
       fail();
     } catch (IllegalStateException e) {
       assertThat(e).hasMessage("BOOM");

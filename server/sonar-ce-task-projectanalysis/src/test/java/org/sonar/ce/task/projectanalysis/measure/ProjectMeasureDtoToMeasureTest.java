@@ -140,8 +140,9 @@ public class ProjectMeasureDtoToMeasureTest {
     Optional<Measure> measure = toMeasure(projectMeasureDto, SOME_LEVEL_METRIC);
 
     assertThat(measure).isPresent();
+    Measure actualMeasure = measure.get();
 
-    assertThatThrownBy(() ->measure.get().getStringValue())
+    assertThatThrownBy(actualMeasure::getStringValue)
       .isInstanceOf(IllegalStateException.class);
   }
 

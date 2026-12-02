@@ -1547,9 +1547,10 @@ class RuleIndexIT {
 
   @Test
   void fail_sort_by_language() {
+    RuleQuery query = new RuleQuery();
     try {
       // Sorting on a field not tagged as sortable
-      new RuleQuery().setSortField(RuleIndexDefinition.FIELD_RULE_LANGUAGE);
+      query.setSortField(RuleIndexDefinition.FIELD_RULE_LANGUAGE);
       fail();
     } catch (IllegalStateException e) {
       assertThat(e).hasMessage("Field 'lang' is not sortable");

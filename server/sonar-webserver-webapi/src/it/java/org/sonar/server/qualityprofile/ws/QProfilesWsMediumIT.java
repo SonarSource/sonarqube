@@ -60,6 +60,7 @@ import org.sonar.server.rule.index.RuleQuery;
 import org.sonar.server.rule.ws.RuleQueryFactory;
 import org.sonar.server.tester.UserSessionRule;
 import org.sonar.server.util.TypeValidations;
+import org.sonar.server.ws.TestRequest;
 import org.sonar.server.ws.WsActionTester;
 import org.sonarsource.compliancereports.reports.MetadataLoader;
 import org.sonarsource.compliancereports.reports.MetadataRules;
@@ -245,17 +246,17 @@ class QProfilesWsMediumIT {
     // 0. Assert No Active Rule for profile
     assertThat(dbClient.activeRuleDao().selectByProfileUuid(dbSession, profile.getKee())).isEmpty();
 
+    // 1. Activate Rule
+    TestRequest request = wsActivateRule.newRequest().setMethod("POST")
+      .setParam(PARAM_KEY, profile.getKee())
+      .setParam(PARAM_RULE, rule.getKey().toString());
     try {
-      // 1. Activate Rule
-      wsActivateRule.newRequest().setMethod("POST")
-        .setParam(PARAM_KEY, profile.getKee())
-        .setParam(PARAM_RULE, rule.getKey().toString())
-        .execute();
-      dbSession.clearCache();
+      request.execute();
       fail();
     } catch (BadRequestException e) {
       assertThat(e.getMessage()).isEqualTo("php rule blah:toto cannot be activated on java profile Pjava");
     }
+    dbSession.clearCache();
   }
 
   @Test

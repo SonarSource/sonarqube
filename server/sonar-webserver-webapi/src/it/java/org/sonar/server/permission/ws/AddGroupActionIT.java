@@ -164,11 +164,11 @@ public class AddGroupActionIT extends BasePermissionWsIT<AddGroupAction> {
     GroupDto group = db.users().insertGroup("sonar-administrators");
     loginAsAdmin();
 
-    assertThatThrownBy(() -> newRequest()
+    TestRequest request = newRequest()
       .setParam(PARAM_GROUP_NAME, group.getName())
       .setParam(PARAM_PROJECT_ID, "not-found")
-      .setParam(PARAM_PERMISSION, GlobalPermission.ADMINISTER.getKey())
-      .execute())
+      .setParam(PARAM_PERMISSION, GlobalPermission.ADMINISTER.getKey());
+    assertThatThrownBy(request::execute)
       .isInstanceOf(NotFoundException.class);
   }
 

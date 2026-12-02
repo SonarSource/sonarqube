@@ -182,8 +182,9 @@ public class UpdateVisibilityActionIT {
 
     Stream.of("PUBLIC", "pUBliC", "PRIVATE", "PrIVAtE")
       .forEach(visibility -> {
+        request.setParam(PARAM_VISIBILITY, visibility);
         try {
-          request.setParam(PARAM_VISIBILITY, visibility).execute();
+          request.execute();
           fail("An exception should have been raised");
         } catch (IllegalArgumentException e) {
           assertThat(e.getMessage()).isEqualTo(format("Value of parameter '%s' (%s) must be one of: [private, public]", PARAM_VISIBILITY, visibility));

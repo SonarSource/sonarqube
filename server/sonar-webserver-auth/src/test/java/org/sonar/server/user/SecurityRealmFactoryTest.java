@@ -20,6 +20,7 @@
 package org.sonar.server.user;
 
 import org.junit.Test;
+import org.sonar.api.config.Configuration;
 import org.sonar.api.config.internal.MapSettings;
 import org.sonar.api.security.Authenticator;
 import org.sonar.api.security.SecurityRealm;
@@ -72,9 +73,10 @@ public class SecurityRealmFactoryTest {
   @Test
   public void realm_not_found() {
     settings.setProperty("sonar.security.realm", "Fake");
+    Configuration config = settings.asConfig();
 
     try {
-      new SecurityRealmFactory(settings.asConfig());
+      new SecurityRealmFactory(config);
       fail();
     } catch (SonarException e) {
       assertThat(e.getMessage()).contains("Realm 'Fake' not found.");
@@ -95,9 +97,10 @@ public class SecurityRealmFactoryTest {
   public void should_fail() {
     SecurityRealm realm = spy(new AlwaysFailsRealm());
     settings.setProperty("sonar.security.realm", realm.getName());
+    SecurityRealmFactory factory = new SecurityRealmFactory(settings.asConfig(), new SecurityRealm[] {realm});
 
     try {
-      new SecurityRealmFactory(settings.asConfig(), new SecurityRealm[] {realm}).start();
+      factory.start();
       fail();
     } catch (SonarException e) {
       assertThat(e.getCause()).isInstanceOf(IllegalStateException.class);

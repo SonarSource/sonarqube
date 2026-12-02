@@ -223,9 +223,8 @@ public class ValidateActionIT {
     doThrow(IllegalArgumentException.class)
       .when(azureDevOpsHttpClient).checkPAT(any(), any());
 
-    assertThatThrownBy(() -> ws.newRequest()
-      .setParam("key", almSetting.getKey())
-      .execute()).isInstanceOf(IllegalArgumentException.class).hasMessage("Invalid Azure URL or Personal Access Token");
+    TestRequest request = ws.newRequest().setParam("key", almSetting.getKey());
+    assertThatThrownBy(request::execute).isInstanceOf(IllegalArgumentException.class).hasMessage("Invalid Azure URL or Personal Access Token");
   }
 
   @Test
