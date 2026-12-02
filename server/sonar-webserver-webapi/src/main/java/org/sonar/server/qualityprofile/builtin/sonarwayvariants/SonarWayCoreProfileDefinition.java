@@ -19,8 +19,10 @@
  */
 package org.sonar.server.qualityprofile.builtin.sonarwayvariants;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.sonar.api.issue.impact.Severity;
 import org.sonar.api.issue.impact.SoftwareQuality;
 import org.sonar.api.rule.RuleKey;
@@ -48,7 +50,7 @@ public final class SonarWayCoreProfileDefinition {
    * Rule keys forced into "Sonar way core" regardless of {@link #MIN_IMPACT_SEVERITY}. A key only has an
    * effect if the rule is already active in "Sonar way" for that language.
    */
-  public static final Set<RuleKey> FORCE_INCLUDED_RULE_KEYS = Set.of();
+  public static final Set<RuleKey> FORCE_INCLUDED_RULE_KEYS = Set.copyOf(architectureRuleKeys());
 
   /**
    * Rule keys always dropped from "Sonar way core", even if they meet {@link #MIN_IMPACT_SEVERITY}.
@@ -57,5 +59,16 @@ public final class SonarWayCoreProfileDefinition {
 
   private SonarWayCoreProfileDefinition() {
     // constants only
+  }
+
+  private static Set<RuleKey> architectureRuleKeys() {
+    // Sonar Architecture rules (organization assertion, forbidden relationship, interface violation, misplaced class
+    // or file, unimplemented component, move/rename/dependency-removal directives), forced in for every language
+    // supporting them regardless of their impact severity. Lists are local because of static initialization order.
+    List<String> rules = List.of("S9463", "S7788", "S8487", "S7789", "S8464", "S8484", "S8483", "S8134");
+    List<String> repositories = List.of("javaarchitecture", "jsarchitecture", "tsarchitecture", "csharparchitecture", "pythonarchitecture");
+    return repositories.stream()
+      .flatMap(repository -> rules.stream().map(rule -> RuleKey.of(repository, rule)))
+      .collect(Collectors.toUnmodifiableSet());
   }
 }

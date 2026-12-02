@@ -49,7 +49,7 @@ public final class SonarWayExtendedProfileDefinition {
    * Rule keys forced into "Sonar way extended" regardless of {@link #MIN_IMPACT_SEVERITY}. A key only has an
    * effect if the rule is already active in "Sonar way" for that language.
    */
-  public static final Set<RuleKey> FORCE_INCLUDED_RULE_KEYS = Set.of();
+  public static final Set<RuleKey> FORCE_INCLUDED_RULE_KEYS = Set.copyOf(SonarWayCoreProfileDefinition.FORCE_INCLUDED_RULE_KEYS);
 
   /**
    * Rule keys always dropped from "Sonar way extended", even if they meet {@link #MIN_IMPACT_SEVERITY}.

@@ -116,9 +116,10 @@ final class SonarWayVariants {
   }
 
   /**
-   * Logs a warning for any force-included/force-excluded rule key configured on a {@link Spec} that doesn't match
-   * any rule active in the base profile (typo, wrong repo key, or a rule renamed/removed upstream) — such a key
-   * has no effect on the derived variant, so this is the only signal that it's stale.
+   * Logs a warning for any force-excluded rule key configured on a {@link Spec} that doesn't match any rule active
+   * in the base profile (typo, wrong repo key, or a rule renamed/removed upstream) — such a key has no effect on the
+   * derived variant, so this is the only signal that it's stale. Force-included keys are deliberately not checked:
+   * they include rules of analyzers that are not installed in every edition (e.g. architecture rules in Community Build).
    */
   private static void logUnmatchedForceRuleKeys(List<BuiltInQProfile> baseProfiles) {
     Set<RuleKey> activeRuleKeys = baseProfiles.stream()
@@ -126,7 +127,6 @@ final class SonarWayVariants {
       .map(BuiltInQProfile.ActiveRule::getRuleKey)
       .collect(Collectors.toSet());
     for (Spec spec : SPECS) {
-      warnIfUnmatched(spec.name(), "force-included", spec.forceIncludedRuleKeys(), activeRuleKeys);
       warnIfUnmatched(spec.name(), "force-excluded", spec.forceExcludedRuleKeys(), activeRuleKeys);
     }
   }
