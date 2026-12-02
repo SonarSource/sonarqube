@@ -200,7 +200,6 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
     Random random = new Random();
     Integer[] efforts = IntStream.range(0, 1 + random.nextInt(10)).mapToObj(i -> 10_000 * i).toArray(Integer[]::new);
     Integer[] backDatedEfforts = IntStream.range(0, 1 + random.nextInt(10)).mapToObj(i -> 10 + random.nextInt(100)).toArray(Integer[]::new);
-    Duration expectedEffort = Duration.create(stream(efforts).mapToInt(i -> i).sum());
     List<DefaultIssue> issues = concat(stream(efforts)
         .map(effort -> createIssue().setType(randomRuleType).setEffort(Duration.create(effort))
           .setCreationDate(new Date(ANALYSE_DATE))),
@@ -269,7 +268,7 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
   @Test
   public void do_not_send_global_new_issues_notification_on_pull_request() {
     ComponentDto project = newPrivateProjectDto();
-    ComponentDto branch = setUpBranch(project, PULL_REQUEST);
+    setUpBranch(project, PULL_REQUEST);
     protoIssueCache.newAppender().append(
       createIssue().setType(randomRuleType).setEffort(ISSUE_DURATION).setCreationDate(new Date(ANALYSE_DATE))).close();
     when(notificationService.hasProjectSubscribersForTypes(project.uuid(), NOTIF_TYPES)).thenReturn(true);
@@ -334,7 +333,6 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
   public void send_new_issues_notification_to_user_only_for_those_assigned_to_her() throws IOException {
     UserDto perceval = db.users().insertUser(u -> u.setLogin("perceval"));
     Integer[] assigned = IntStream.range(0, 5).mapToObj(i -> 10_000 * i).toArray(Integer[]::new);
-    Duration expectedEffort = Duration.create(stream(assigned).mapToInt(i -> i).sum());
 
     UserDto arthur = db.users().insertUser(u -> u.setLogin("arthur"));
     Integer[] assignedToOther = IntStream.range(0, 3).mapToObj(i -> 10).toArray(Integer[]::new);
@@ -409,7 +407,6 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
     Random random = new Random();
     Integer[] efforts = IntStream.range(0, 1 + random.nextInt(10)).mapToObj(i -> 10_000 * i).toArray(Integer[]::new);
     Integer[] backDatedEfforts = IntStream.range(0, 1 + random.nextInt(10)).mapToObj(i -> 10 + random.nextInt(100)).toArray(Integer[]::new);
-    Duration expectedEffort = Duration.create(stream(efforts).mapToInt(i -> i).sum());
     List<DefaultIssue> issues = concat(stream(efforts)
         .map(effort -> createIssue().setType(randomRuleType).setEffort(Duration.create(effort))
           .setAssigneeUuid(user.getUuid())
