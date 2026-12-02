@@ -1,0 +1,1396 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://sonarsource.com/vex/sonarqube-community-zip-@BUILD@",
+  "author": "SonarSource",
+  "role": "Vendor",
+  "timestamp": "2026-12-01T15:09:38Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2023-35887",
+        "description": "Exposure of Sensitive Information to an Unauthorized Actor vulnerability in Apache Software Foundation Apache MINA.\n\nIn SFTP servers implemented using Apache MINA SSHD that use a RootedFileSystem, logged users may be able to discover \"exists/does not exist\" information about items outside the rooted tree via paths including parent navigation (\"..\") beyond the root, or involving symlinks.\n\nThis issue affects Apache MINA: from 1.0 before 2.10. Users are recommended to upgrade to 2.10\n",
+        "aliases": [
+          "GHSA-mjmq-gwgm-5qhm"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.apache.sshd/sshd-common@2.9.2",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.apache.sshd/sshd-common@2.9.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "This information-disclosure issue affects only SFTP servers built with Apache MINA SSHD that use a RootedFileSystem. The bundled MINA SSHD 2.9.2 ships only inside the scanner engine that runs on the analysis machine, and only its common and core modules are present: RootedFileSystem (part of sshd-common) is bundled, but the SFTP module (org.apache.sshd:sshd-sftp) that contains the SFTP server is not. In the scanner engine MINA SSHD serves only as an optional SSH client backend for Subversion svn+ssh:// connections, no SSH or SFTP server is ever created, and no code outside MINA SSHD uses RootedFileSystem, so it never serves files to anyone. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-41909",
+        "description": "Like many other SSH implementations, Apache MINA SSHD suffered from the issue that is more widely known as CVE-2023-48795. An attacker that can intercept traffic between client and server could drop certain packets from the stream, potentially causing client and server to consequently end up with a connection for which \nsome security features have been downgraded or disabled, aka a Terrapin \nattack\n\nThe mitigations to prevent this type of attack were implemented in Apache MINA SSHD 2.12.0, both client and server side. Users are recommended to upgrade to at least this version. Note that both the client and the server implementation must have mitigations applied against this issue, otherwise the connection may still be affected.",
+        "aliases": [
+          "GHSA-2326-hx7g-3m9r"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.apache.sshd/sshd-common@2.9.2",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.apache.sshd/sshd-common@2.9.2"
+        }
+      ],
+      "status": "affected",
+      "status_notes": "CVE-2024-41909 is Apache MINA SSHD's instance of the Terrapin SSH handshake weakness (CVE-2023-48795): an attacker who can intercept and modify traffic between an SSH client and server can drop handshake messages and silently downgrade some connection security features when ChaCha20-Poly1305 or CBC with encrypt-then-MAC is negotiated. The fix is strict key exchange, which both the SSH client and the SSH server must support; MINA SSHD adds it in 2.12.0. The bundled MINA SSHD 2.9.2 is not part of the SonarQube server runtime; it ships only in the scanner engine that runs on the analysis machine, where it serves solely as an optional SSH client backend for Subversion SCM operations (blame and changed-file detection) over svn+ssh:// and is used only when the scanner JVM is started with -Dsvnkit.ssh.client=apache. When that option is used, exploitation still requires an active man-in-the-middle position between the analysis machine and the customer's Subversion server, so the risk is reduced but not eliminated.",
+      "action_statement": "Apache MINA SSHD versions before 2.12.0 are affected (2.12.0 adds strict key exchange on the client side). SonarQube Community Build 26.11 bundles 2.9.2 and Community Build 26.12 bundles 2.9.2, both inside the scanner engine. Releases from 2026.4 onward bundle 2.9.2, while the 2026.1 LTA bundles 2.16.0. Customers using svn+ssh:// with -Dsvnkit.ssh.client=apache can mitigate by disabling chacha20-poly1305@openssh.com and either the CBC ciphers or the -etm@openssh.com MACs on their Subversion SSH server (connections continue to work, since the client also offers AES-CTR and AES-GCM), or by using an HTTPS Subversion URL. Customers not analyzing Subversion projects over svn+ssh:// with that option are not using this component."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-49844",
+        "description": "Improper encoding of non-finite floating-point values during MapMessage JSON serialization in Apache Log4j API produces output that is not valid JSON. This issue affects Apache Log4j API versions 2.13.1 through 2.25.4 and version 2.26.0.\n\nThe fix for CVE-2026-34481 did not cover all code paths: when a MapMessage contains a non-finite IEEE 754 value (NaN, Infinity, or -Infinity), MapMessage.asJson() emits the corresponding bare token. RFC 8259 does not permit these tokens, so a conformant parser rejects the resulting document.\n\nThe defect is reachable only when both of the following conditions hold:\n\n  *  The application uses the  message resolver https://logging.apache.org/log4j/2.x/manual/json-template-layout.html#event-template-resolver-message  of JsonTemplateLayout or any other layout that relies on MapMessage.asJson() or MapMessage.getFormattedMessage(new String[]{\"JSON\"}).\n  *  The application logs a MapMessage that contains an attacker-controlled floating-point value.\n\n\nAn attacker who can supply a non-finite value can cause the affected layout to emit malformed JSON, which may corrupt the enclosing log record or disrupt downstream log ingestion and parsing.\n\nUsers are advised to upgrade to Apache Log4j API 2.25.5 or 2.26.1, both of which emit RFC 8259-compliant JSON for non-finite values.",
+        "aliases": [
+          "GHSA-qv9r-c865-cp47"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.apache.logging.log4j/log4j-api@2.25.4",
+              "status_notes": "Bundled via sonarqube-@BUILD@/elasticsearch/modules/apm/elastic-apm-agent-java8-1.55.6.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.apache.logging.log4j/log4j-api@2.25.4"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-49844 makes Log4j emit invalid JSON when a layout serializes a MapMessage (MapMessage.asJson() or its JSON format) that contains an attacker-controlled non-finite floating-point value. This copy is the private Log4j packaged inside the Elastic APM Java agent in the telemetry module of the bundled Elasticsearch 9.4.10 (elasticsearch/modules/apm/elastic-apm-agent-java8-1.55.6.jar). The Elasticsearch launcher attaches the agent to the search process with instrumentation turned off, and the agent's Log4j is isolated from Elasticsearch's own logging. The agent uses it only to write its own diagnostic messages, through either a plain pattern layout or the ECS JSON layout, and no agent class outside Log4j creates a MapMessage. No MapMessage, attacker-controlled or otherwise, is ever serialized by this copy. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-102554",
+        "description": "Allocation of resources without limits or throttling (CWE-770) during Java object deserialization in Google Guava versions 4.0 through 33.7.1 allows an attacker to cause a Denial of Service via OutOfMemoryError. When deserializing CompactHashMap, CompactHashSet, or MapMakerInternalMap instances, Guava eagerly allocates an array based on a caller-specified size parameter without throttling, permitting memory exhaustion from crafted serialization streams.",
+        "aliases": [
+          "GHSA-xxph-c9ww-hj94"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/com.google.guava/guava@32.0.1-jre",
+              "status_notes": "Bundled via sonarqube-@BUILD@/elasticsearch/modules/x-pack-security/guava-32.0.1-jre.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/com.google.guava/guava@32.0.1-jre"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "This issue affects Java deserialization of certain Guava collection classes, so it needs an ObjectInputStream reading attacker-supplied bytes. In the bundled Elasticsearch search engine no Elasticsearch class creates an ObjectInputStream or reads serialized objects, and the library helpers that could (for example commons-lang3 SerializationUtils, the Google HTTP client data stores and Netty's object decoder) are not called by any Elasticsearch code. Serialized data therefore never reaches these Guava classes. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-59171",
+        "description": "JSON-java is a reference implementation of a JSON package in Java. From version 20150729 through 20260522, JSONTokener.nextSimpleValue can accumulate unbounded numeric tokens before JSONObject.stringToNumber passes them to BigInteger or BigDecimal conversion without a length limit. An application that parses attacker-controlled JSON or XML through JSONObject, JSONArray, or XML.toJSONObject can spend super-linear CPU time converting a sufficiently long numeric literal, blocking request-handling threads and causing denial of service. Strict mode and keep-strings settings in JSONParserConfiguration do not prevent the affected conversion path. Version 20260719 limits numeric conversion length.",
+        "aliases": [
+          "GHSA-ghc9-756g-vrcv"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.json/json@20250107",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/sonar-application-@BUILD@.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.json/json@20250107"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-59171 is excessive CPU use when org.json converts a very long numeric literal while parsing JSON or XML through JSONObject, JSONArray or XML.toJSONObject. In the SonarQube Community Build application jar, the only class that references org.json is SamlAuthStatusPageGenerator, which writes JSON from an internal status object, and no class there uses org.json's XML classes or its String parsing constructor. Hazelcast carries its own relocated org.json copy, which its YAML configuration reader uses, and SonarQube builds its Hazelcast configuration in code. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-7962",
+        "description": "In Jakarta Mail versions prior to 2.0.2 it is possible to perform an SMTP Injection by utilizing the\u00a0\\r and \\n UTF-8 characters to separate different messages.",
+        "aliases": [
+          "GHSA-9342-92gg-6v29"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/com.sun.mail/jakarta.mail@2.0.1",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/sonar-application-@BUILD@.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/com.sun.mail/jakarta.mail@2.0.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "status_notes": "This issue is SMTP injection in Jakarta Mail before 2.0.2: carriage-return or line-feed characters can end one SMTP command and start another, so it needs attacker-controlled text containing those characters to reach the library's SMTP commands. SonarQube sends every e-mail through Apache Commons Email, which parses each address with Jakarta Mail and rejects any address that contains a carriage return or line feed, including quoted forms. The sender address and SMTP server settings can only be set by an administrator. The older Jakarta Mail 1.6.8 jar in Elasticsearch's security module (elasticsearch/modules/x-pack-security) is a separate copy that SonarQube never uses to send mail. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-113730",
+        "description": "OGNL is an Object Graph Navigation Library for Java. Prior to 3.4.13, the optional stricter-invocation mode in OgnlRuntime.invokeMethod checks the declaring class of the method that OGNL invokes but does not block java.lang.reflect.Method, java.lang.reflect.Constructor, or java.lang.reflect.Field. An attacker-controlled expression can invoke one of these reflection objects as a proxy for a method on a blocked class, causing the real operation to execute inside JDK reflection without passing through the stricter-invocation check again. Exploitation requires an application to evaluate untrusted OGNL expressions, use the default or an equivalently permissive MemberAccess that permits reflection, and rely on stricter invocation as a sandbox. Applications using a restrictive MemberAccess, including Apache Struts with SecurityMemberAccess, are not affected by this bypass. This issue is fixed in 3.4.13.",
+        "aliases": [
+          "GHSA-crwc-vw2r-qr6m"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/ognl/ognl@3.4.4",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/sonar-application-@BUILD@.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/ognl/ognl@3.4.4"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "status_notes": "CVE-2026-113730 is a bypass of OGNL's optional stricter-invocation mode that requires the application to evaluate an attacker-controlled OGNL expression. In this SonarQube Community Build, OGNL is the copy repackaged inside MyBatis 3.5.19 (org.apache.ibatis.ognl) in the application jar loaded by the web server and Compute Engine. The only code that evaluates OGNL is MyBatis's dynamic-SQL engine, which evaluates the test conditions and substitution placeholders written statically in SonarQube's own mapper XML files; every such expression is a fixed name or condition. Request data only supplies the values those fixed expressions are evaluated against, and substituted values are never parsed as expressions. No SonarQube class or bundled plugin builds MyBatis statements from runtime strings or calls OGNL directly. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-77420",
+        "description": "JLine is a Java library for handling console input. From 3.0.0 until 3.30.15 and 4.3.1, DefaultHistory.matchPatterns(String patterns, String line) in reader/src/main/java/org/jline/reader/impl/history/DefaultHistory.java converts the HISTORY_IGNORE configuration value into a Java regular expression while escaping only part of its syntax, allowing other regex metacharacters to reach the backtracking engine. An attacker who can control application or user configuration can supply a nested-quantifier expression that is reevaluated whenever a command is added to history, consuming excessive CPU and indefinitely blocking the reader thread. This issue is fixed in versions 3.30.15 and 4.3.1.",
+        "aliases": [
+          "GHSA-5q95-hrpc-m3w3"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.jline/jline-reader@3.21.0",
+              "status_notes": "Bundled via sonarqube-@BUILD@/elasticsearch/bin/elasticsearch-sql-cli-9.4.10.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.jline/jline-reader@3.21.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-77420 is a regular-expression denial of service in JLine's DefaultHistory.matchPatterns(): the HISTORY_IGNORE configuration value is turned into a Java regex with incomplete escaping, so an attacker who controls that interactive-console setting can make each history addition consume excessive CPU. Exploitation requires an interactive JLine console session whose HISTORY_IGNORE value the attacker controls. In SonarQube, jline-reader is present only inside the embedded Elasticsearch distribution's standalone SQL command-line client (elasticsearch/bin/elasticsearch-sql-cli-*.jar), an interactive tool for a human operator. SonarQube never launches it. It starts Elasticsearch only through its server launcher, the Elasticsearch server loads its classes only from elasticsearch/lib and elasticsearch/modules (not bin), and no Linux launcher script for the SQL client is shipped. No SonarQube or Elasticsearch process loads JLine, so the vulnerable history-matching code never runs. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2020-36843",
+        "description": "The implementation of EdDSA in EdDSA-Java (aka ed25519-java) through 0.3.0 exhibits signature malleability and does not satisfy the SUF-CMA (Strong Existential Unforgeability under Chosen Message Attacks) property. This allows attackers to create new valid signatures different from previous signatures for a known message.",
+        "aliases": [
+          "GHSA-p53j-g8pw-4w5f"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/net.i2p.crypto/eddsa@0.3.0",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/net.i2p.crypto/eddsa@0.3.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "status_notes": "This is a signature-malleability issue: given an already-valid signature over a message, an attacker can derive a second, different signature that also verifies for that same message. It does not let anyone forge a first valid signature without the private key. The bundled eddsa 0.3.0 ships only inside the scanner engine that runs on the analysis machine, where Apache MINA SSHD uses it to verify Ed25519 host-key signatures when the optional MINA SSH client backend is used for Subversion svn+ssh:// connections (scanner JVM started with -Dsvnkit.ssh.client=apache). SSH host authentication only requires one valid signature from the holder of the private key and does not rely on signature uniqueness, so a second valid signature for the same handshake gives an attacker nothing. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97040",
+        "description": "Building a package containing a crafted \".syso\" file could bypass cgo flag validation and inject arbitrary linker flags when linking. When loading \".syso\" entries from a package archive, the linker only checked for recognized host object headers (ELF, Mach-O, PE, and XCOFF) before falling through to Go object parsing. A \".syso\" file beginning with a \"go object\" header was parsed as a Go compiler object, allowing untrusted cgo metadata directives (such as \"cgo_ldflag\" or \"cgo_dynamic_linker\") embedded in the \".syso\" file to be passed to the external linker without validation. Additionally, \".syso\" filenames longer than 16 bytes lost their \".syso\" extension when truncated in archive headers, and unrecognized \".syso\" formats forced external linking in pure-Go builds. The linker now rejects \".syso\" files that are not recognized host object formats, and \"cmd/go\" and \"cmd/pack\" preserve the \".syso\" suffix when truncating long archive member names."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "github.com/golang/go@1.27.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-go-plugin-1.49.0.9582.jar; sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "CVE-2026-97040 affects the Go toolchain (the go command, cgo, compiler and linker) when it builds a malicious package that uses .syso files disguised as Go object files; it does not affect programs built with that toolchain. The Go analyzer helper (Go plugin) and the Helm template renderer (IaC plugin) are command line programs that the scanner starts on the analysis machine to process the analyzed project's Go source files and Helm charts; neither runs inside the SonarQube server. They are prebuilt programs compiled without cgo; an analysis of the bundled binaries for every platform (Linux, macOS and Windows) found no code from the go command, cgo, the compiler or the linker, and the helpers neither bundle a Go toolchain nor build or link the analyzed code. The vulnerable code is not part of the shipped binaries. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119078",
+        "description": "Apache Commons Codec's Blake3 class documented the output of its doFinalize methods as depending on any previously finalized bytes, so that consecutive calls would return different output. In fact, doFinalize does not change the hash state: calling it again without supplying more input returns the same bytes. The key-derivation example in the class Javadoc, shipped since 1.16.0, derives two keys with two consecutive doFinalize calls. Code that follows it gets identical keys, so the separation between the derived keys is lost. The same applies to any application that calls doFinalize more than once on one instance and expects new output each time.\n\n\n\nThis issue affects Apache Commons Codec from 1.16.0 before 1.23.0.\n\n\n\nVersion 1.23.0 corrects the documentation, but the behavior of doFinalize is unchanged. Upgrading alone does not fix affected code. Users should check their applications for repeated doFinalize calls on the same Blake3 instance and derive multiple keys by requesting the combined length in one call and splitting the output, as the updated Javadoc shows."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/commons-codec/commons-codec@1.22.1",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-text-plugin-2.56.0.14025.jar; sonarqube-@BUILD@/lib/sonar-application-@BUILD@.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/commons-codec/commons-codec@1.22.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-119078 is a documentation error in the commons-codec Blake3 class: calling doFinalize more than once on one instance returns the same bytes, so code that derives several keys that way gets identical keys. It affects only application code that calls Blake3.doFinalize repeatedly. Where the full commons-codec library is bundled, the Blake3 class is present but no class outside commons-codec calls it; the plugins that ship a reduced copy of commons-codec contain only a few encoder classes and no Blake3 class. Either way the affected code never runs. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119078",
+        "description": "Apache Commons Codec's Blake3 class documented the output of its doFinalize methods as depending on any previously finalized bytes, so that consecutive calls would return different output. In fact, doFinalize does not change the hash state: calling it again without supplying more input returns the same bytes. The key-derivation example in the class Javadoc, shipped since 1.16.0, derives two keys with two consecutive doFinalize calls. Code that follows it gets identical keys, so the separation between the derived keys is lost. The same applies to any application that calls doFinalize more than once on one instance and expects new output each time.\n\n\n\nThis issue affects Apache Commons Codec from 1.16.0 before 1.23.0.\n\n\n\nVersion 1.23.0 corrects the documentation, but the behavior of doFinalize is unchanged. Upgrading alone does not fix affected code. Users should check their applications for repeated doFinalize calls on the same Blake3 instance and derive multiple keys by requesting the combined length in one call and splitting the output, as the updated Javadoc shows."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/commons-codec/commons-codec@1.19.0",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-javascript-plugin-14.6.0.46571-multi.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/commons-codec/commons-codec@1.19.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-119078 is a documentation error in the commons-codec Blake3 class: calling doFinalize more than once on one instance returns the same bytes, so code that derives several keys that way gets identical keys. It affects only application code that calls Blake3.doFinalize repeatedly. Where the full commons-codec library is bundled, the Blake3 class is present but no class outside commons-codec calls it; the plugins that ship a reduced copy of commons-codec contain only a few encoder classes and no Blake3 class. Either way the affected code never runs. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-110879",
+        "description": "jackson-databind validates the outer class of a class-name type ID but accepts attacker-selected classes inside its generic arguments, even when those classes violate the declared type or would be rejected as direct type IDs. This bypasses the generic-argument validation added for CVE-2026-54512 (GHSA-j3rv-43j4-c7qm), of which this is an incomplete fix.\n\n\n\nDatabindContext._resolveAndValidateGeneric() checks the outer class against the declared base type and then passes each argument from the type ID to _validateTypeParameter(), which validates the argument against the outer base type rather than enforcing its corresponding declared generic binding. It also invokes validators with arguments that have not passed the subtype check those validators expect. Under the default DefaultBaseTypeLimitingValidator this accepts an unrelated class inside a generic subtype even when the same class is rejected as a direct type ID. Where an allowIfBaseType(...) rule approves the outer type, Jackson substitutes LaissezFaireSubTypeValidator, so the configured validator no longer restricts the embedded arguments. The element type of a plain array type ID such as [Lpkg.Gadget; is likewise left unvalidated once the array's base type is approved.\n\n\n\nAffected paths include annotation-based class-name polymorphism with a default Jackson 3.x JsonMapper, configured default typing in both Jackson 2.x and 3.x, and integrations that expose that default typing. The default-validator case requires no application-authored validator: with @JsonTypeInfo(use = Id.CLASS), a direct gadget type ID is rejected as \"Not a subtype\", while a type ID naming a generic wrapper around the same gadget is accepted and deserialized, including attacker-supplied bean properties. Where class-name default typing permits Map, a property declared as Map<String,String> accepts HashMap<FileSystemXmlApplicationContext,String>; map-key discovery then passes the attacker-controlled JSON property name to the selected class's one-string constructor. With Spring on the classpath and attacker-controlled XML the application can load, that constructor loads the XML and invokes ProcessBuilder.start() under the application account, giving arbitrary command execution.\n\n\n\nThis issue affects com.fasterxml.jackson.core:jackson-databind from 2.10.0 and tools.jackson.core:jackson-databind from 3.0.0. Releases before 2.10.0 are not affected, because PolymorphicTypeValidator was introduced in jackson-databind 2.10.0."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/tools.jackson.core/jackson-databind@3.2.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-text-plugin-2.56.0.14025.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/tools.jackson.core/jackson-databind@3.2.3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-110879 is a bypass of jackson-databind's polymorphic type validator through generic type arguments and array element types, so it only matters when class-name polymorphic typing is used: default typing enabled on a mapper, or a deserialized model annotated with @JsonTypeInfo(use = Id.CLASS). In the SonarQube application jar (web server and Compute Engine) classes outside Jackson that enable default typing on a Jackson 3 mapper or declare a class-name @JsonTypeInfo are Spring Security's: SecurityJacksonModules enables default typing, and its Jackson 3 mixins declare class-name type information. Both take effect when Spring Security's Jackson modules are registered, and classes outside Spring Security do not reference SecurityJacksonModules. Nothing outside those modules registers them, and the only Jackson 3 module discovered automatically (JsonNullable) adds no type handling, so the type validator is never consulted on request data. Not exploitable. CVE-2026-110879 is a bypass of jackson-databind's polymorphic type validator through generic type arguments and array element types, so it only matters when class-name polymorphic typing is used: default typing enabled on a mapper, or a deserialized model annotated with @JsonTypeInfo(use = Id.CLASS). The scanner engine, including the SARIF importer that reads report files named by sonar.sarifReportPaths, has no model annotated with @JsonTypeInfo and no code enabling default typing, so the type validator is never involved. Not exploitable. CVE-2026-110879 is a bypass of jackson-databind's polymorphic type validator through generic type arguments and array element types, so it only matters when class-name polymorphic typing is used: default typing enabled on a mapper, or a deserialized model annotated with @JsonTypeInfo(use = Id.CLASS). The text and secrets analyzer has no model annotated with @JsonTypeInfo and no code enabling default typing, so the type validator is never involved. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-77185",
+        "description": "Authentication bypass in sshd-core in Apache MINA SSHD versions 2.0.0 to 2.19.0 and 3.0.0-M1 to 3.0.0-M5 for a certain (presumed rare) way to implement an SSH server.\n\n\n\n\nApache MINA SSHD is a Java library for client- and server-side SSH. In the server part of the library, a mechanism to perform \"asynchronous authentication\" exists. A server implemented with Apache MINA SSHD must contain explicit code to make use of this feature. The implementation of this feature was flawed and could potentially lead to skipping checking the signature in public-key or hostbased authentication, or returning a wrong result.\n\n\n\n\nUsers are recommended to upgrade to\u00a0Apache MINA SSHD 2.20.0 or 3.0.0-M6, which fix the logic error and which additionally forbid the use of this \"asynchronous authentication\" mechanism with the public-key or hostbased authentication schemes: if used, the SSH session will be closed and the server will log an entry indicating that asynchronous authentication may be used only with password or keyboard-interactive authentication."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.apache.sshd/sshd-core@2.9.2",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.apache.sshd/sshd-core@2.9.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "This flaw is an authentication bypass in Apache MINA SSHD's server-side asynchronous authentication mechanism, which applies only to an SSH server that explicitly opts into that feature. The bundled Apache MINA SSHD 2.9.2 is not part of the SonarQube server runtime: it ships only inside the scanner engine, which the server provides as a download to scanners, and runs on the analysis machine. There it is used only as an optional SSH client for Subversion svn+ssh:// connections; no code in the scanner engine references the library's SSH server classes, so no SSH server is ever created and the vulnerable server-side code is never executed. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97036",
+        "description": "On Darwin, building a malicious package that uses cgo could cause arbitrary code execution when using the Apple linker due to passing \"-l to_library <path>\" in a \"#cgo LDFLAGS\" directive. The Apple linker recombines the separated arguments \"-l\" and \"to_library\" into \"-lto_library\", which loads an arbitrary LTO plugin dynamic library at link time. The go command now disallows \"-l\" followed by \"to_library\" in \"#cgo LDFLAGS\", rejects \"-lazy_library\", \"-lazy_framework\", \"-load_hidden\", \"-library\", and \"-library-path\", and checks recombined \"-l\" arguments against disallowed linker flags and patterns."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "github.com/golang/go@1.27.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-go-plugin-1.49.0.9582.jar; sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "CVE-2026-97036 affects the Go toolchain (the go command, cgo, compiler and linker) when it builds a malicious package that uses the \"-l to_library\" linker argument in cgo directives on macOS; it does not affect programs built with that toolchain. The Go analyzer helper (Go plugin) and the Helm template renderer (IaC plugin) are command line programs that the scanner starts on the analysis machine to process the analyzed project's Go source files and Helm charts; neither runs inside the SonarQube server. They are prebuilt programs compiled without cgo; an analysis of the bundled binaries for every platform (Linux, macOS and Windows) found no code from the go command, cgo, the compiler or the linker, and the helpers neither bundle a Go toolchain nor build or link the analyzed code. The vulnerable code is not part of the shipped binaries. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97035",
+        "description": "When using Clang or GCC, building a malicious package that uses cgo could cause unexpected code execution at build time or write files to arbitrary directories via \"-gen-*\" or \"-gnat*\" flags in \"#cgo\" directives. The \"-g*\" wildcard in the compiler and linker flag allowlists previously matched Clang's two-argument \"-gen-cdb-fragment-path <dir>\" flag and GCC's two-argument \"-gnatO <file>\" flag, permitting compilation database fragments and sidecar output files to be written to arbitrary directories and desynchronizing flag argument parsing between the go command and the compiler driver so that subsequent arguments could be passed as unvalidated positional inputs to the linker. \"-gen-*\" and \"-gnat*\" flags are now disallowed in \"#cgo\" compiler and linker flags."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "github.com/golang/go@1.27.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-go-plugin-1.49.0.9582.jar; sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "CVE-2026-97035 affects the Go toolchain (the go command, cgo, compiler and linker) when it builds a malicious package that uses the Clang -gen-* and GCC -gnat* flags in cgo directives; it does not affect programs built with that toolchain. The Go analyzer helper (Go plugin) and the Helm template renderer (IaC plugin) are command line programs that the scanner starts on the analysis machine to process the analyzed project's Go source files and Helm charts; neither runs inside the SonarQube server. They are prebuilt programs compiled without cgo; an analysis of the bundled binaries for every platform (Linux, macOS and Windows) found no code from the go command, cgo, the compiler or the linker, and the helpers neither bundle a Go toolchain nor build or link the analyzed code. The vulnerable code is not part of the shipped binaries. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97034",
+        "description": "When using GCC, building a malicious package that uses cgo could cause arbitrary command execution at link time via untrusted GCC spec files (\"specs\" or \"*.spec\"). When linking with \"-fopenmp\", \"-fopenacc\", or \"-fsanitize=\" in \"#cgo LDFLAGS\", GCC's built-in link spec evaluates \"%:include(libgomp.spec)\" or \"%:include(libsanitizer.spec)\" and searches for spec files in \"-L\" and sysroot directories (including subdirectories and multilib sibling directories such as \"../lib64\"), as well as the working directory when \"-fopenmp\" or \"-fopenacc\" is used or when \"-fsanitize=\" is combined with \"-static\" or \"-static-lib*\". The go command now rejects \"-L\", \"-isysroot\", and \"-Wl,-syslibroot\" directories (and the working and package directories when applicable) that contain GCC spec files, and disallows \"@\" and \"-\" prefixes in \"-fsanitize=\" compiler flag values."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "github.com/golang/go@1.27.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-go-plugin-1.49.0.9582.jar; sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "CVE-2026-97034 affects the Go toolchain (the go command, cgo, compiler and linker) when it builds a malicious package that uses GCC spec files found through cgo linker search directories; it does not affect programs built with that toolchain. The Go analyzer helper (Go plugin) and the Helm template renderer (IaC plugin) are command line programs that the scanner starts on the analysis machine to process the analyzed project's Go source files and Helm charts; neither runs inside the SonarQube server. They are prebuilt programs compiled without cgo; an analysis of the bundled binaries for every platform (Linux, macOS and Windows) found no code from the go command, cgo, the compiler or the linker, and the helpers neither bundle a Go toolchain nor build or link the analyzed code. The vulnerable code is not part of the shipped binaries. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97033",
+        "description": "Building a malicious package that uses cgo could cause arbitrary code execution at build time through several compiler and linker flags permitted in \"#cgo\" directives. Specifically, \"--sysroot\" in GCC and Clang relocates compiler subprograms, spec files, and CRT startup objects to an attacker-controlled directory; \"-target\" in Clang falls back to executing target helper tools from the current working directory when not found in PATH; \"-isysroot\" and \"-Wl,-syslibroot\" can pass a regular file on disk to GNU ld.bfd, which interprets it as a positional linker script; and \"-x\" permitted specifying arbitrary compiler input languages beyond those supported by cgo. \"--sysroot\" and \"-target\" are now disallowed in \"#cgo\" flags, \"-isysroot\" and \"-Wl,-syslibroot\" are verified not to point to regular files, and \"-x\" is restricted to the C, C++, Objective-C, and assembler languages supported by cgo."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "github.com/golang/go@1.27.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-go-plugin-1.49.0.9582.jar; sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "CVE-2026-97033 affects the Go toolchain (the go command, cgo, compiler and linker) when it builds a malicious package that uses cgo flags such as --sysroot, -target, -isysroot and -x; it does not affect programs built with that toolchain. The Go analyzer helper (Go plugin) and the Helm template renderer (IaC plugin) are command line programs that the scanner starts on the analysis machine to process the analyzed project's Go source files and Helm charts; neither runs inside the SonarQube server. They are prebuilt programs compiled without cgo; an analysis of the bundled binaries for every platform (Linux, macOS and Windows) found no code from the go command, cgo, the compiler or the linker, and the helpers neither bundle a Go toolchain nor build or link the analyzed code. The vulnerable code is not part of the shipped binaries. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97043",
+        "description": "Building a malicious package that uses cgo could bypass \"#cgo LDFLAGS\" validation and cause unexpected code execution at build time, or cause the go command to panic, via crafted quoting in \"//go:cgo_ldflag\" directives. When \"cmd/cgo\" generates \"_cgo_gotypes.go\", it quotes each \"#cgo LDFLAGS\" argument with strconv.Quote in a \"//go:cgo_ldflag\" directive, but \"cmd/compile\" and \"cmd/go\" parsed those directives by splitting on raw quote characters without handling backslash escapes or unquoting the string. This mismatch allowed disallowed linker flags or unvalidated linker search paths to be smuggled past the go command's flag checks and passed to the external linker. In addition, deduplicating LDFLAGS in the go command could panic with an out-of-bounds slice index when a prefix of the flag list matched near the end of the slice. \"cmd/compile\" and \"cmd/go\" now properly handle backslash-escaped quotes and unquote \"//go:cgo_*\" pragma strings with strconv.Unquote, and the slice bounds check in processCgoOutputs has been fixed."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "github.com/golang/go@1.27.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-go-plugin-1.49.0.9582.jar; sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "CVE-2026-97043 affects the Go toolchain (the go command, cgo, compiler and linker) when it builds a malicious package that uses escaped quotes in //go:cgo_ldflag directives; it does not affect programs built with that toolchain. The Go analyzer helper (Go plugin) and the Helm template renderer (IaC plugin) are command line programs that the scanner starts on the analysis machine to process the analyzed project's Go source files and Helm charts; neither runs inside the SonarQube server. They are prebuilt programs compiled without cgo; an analysis of the bundled binaries for every platform (Linux, macOS and Windows) found no code from the go command, cgo, the compiler or the linker, and the helpers neither bundle a Go toolchain nor build or link the analyzed code. The vulnerable code is not part of the shipped binaries. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97042",
+        "description": "Building a malicious package that uses \"//go:cgo_import_dynamic\" or links against a crafted PE object on Windows could pass unsafe library arguments to the external linker. The compiler only checked the first character of the library name in \"//go:cgo_import_dynamic\" directives and skipped validation in cgo-generated files. In addition, on Windows, \"cmd/cgo\" and \"cmd/link\" did not validate imported DLL names extracted from PE object files before emitting \"-l<name>\" flags for the external linker, allowing a crafted DLL name containing \"..\" path traversal or special characters to reference arbitrary files on disk. The compiler now validates every character of the library name in \"//go:cgo_import_dynamic\" directives (including in cgo-generated files on Windows) and rejects \"..\" path traversal, and \"cmd/cgo\" and \"cmd/link\" reject PE imported DLL names containing path separators, \"..\", \":\", or leading \"-\" or \"@\"."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "github.com/golang/go@1.27.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-go-plugin-1.49.0.9582.jar; sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "CVE-2026-97042 affects the Go toolchain (the go command, cgo, compiler and linker) when it builds a malicious package that uses //go:cgo_import_dynamic directives and PE DLL names; it does not affect programs built with that toolchain. The Go analyzer helper (Go plugin) and the Helm template renderer (IaC plugin) are command line programs that the scanner starts on the analysis machine to process the analyzed project's Go source files and Helm charts; neither runs inside the SonarQube server. They are prebuilt programs compiled without cgo; an analysis of the bundled binaries for every platform (Linux, macOS and Windows) found no code from the go command, cgo, the compiler or the linker, and the helpers neither bundle a Go toolchain nor build or link the analyzed code. The vulnerable code is not part of the shipped binaries. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97041",
+        "description": "Building a malicious package containing \"//go:cgo_*\" compiler directives could inject arbitrary flags into the external linker invocation on ELF platforms. The compiler and linker did not reject commas in \"//go:cgo_import_dynamic\", \"//go:cgo_export_dynamic\", \"//go:cgo_export_static\", \"//go:cgo_import_static\", and \"//go:cgo_dynamic_linker\" directives, and the linker passed the dynamic linker path using \"-Wl,--dynamic-linker,<path>\". Furthermore, the two-argument form of \"//go:cgo_import_dynamic\" (which is permitted in non-cgo Go source files) could overwrite the external symbol name of a symbol already marked for cgo export. A symbol name or dynamic linker path containing a comma or leading \"@\" could split \"-Wl,--export-dynamic-symbol=\" or \"-Wl,--dynamic-linker,\" into arbitrary host linker flags or response file arguments. The compiler and linker now reject commas in \"//go:cgo_*\" symbol and dynamic linker directives, the linker passes \"-Wl,--dynamic-linker=<path>\", and \"cgo_import_dynamic\" no longer overwrites symbols exported via \"cgo_export_dynamic\" or \"cgo_export_static\"."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "github.com/golang/go@1.27.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-go-plugin-1.49.0.9582.jar; sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "CVE-2026-97041 affects the Go toolchain (the go command, cgo, compiler and linker) when it builds a malicious package that uses //go:cgo_* compiler directives; it does not affect programs built with that toolchain. The Go analyzer helper (Go plugin) and the Helm template renderer (IaC plugin) are command line programs that the scanner starts on the analysis machine to process the analyzed project's Go source files and Helm charts; neither runs inside the SonarQube server. They are prebuilt programs compiled without cgo; an analysis of the bundled binaries for every platform (Linux, macOS and Windows) found no code from the go command, cgo, the compiler or the linker, and the helpers neither bundle a Go toolchain nor build or link the analyzed code. The vulnerable code is not part of the shipped binaries. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97039",
+        "description": "Building a malicious package that uses \"#cgo pkg-config:\" directives could load untrusted pkg-config \".pc\" files or inject unvalidated compiler and linker flags. The pkg-config flag allowlist previously permitted \"--with-path=\" and \"--personality=\", allowed \"--define-variable=\" values beginning with \"=\" or \"$\" (which can rewrite paths in system \".pc\" files into sysroot-prefixed \"-L=\" or \"-L$SYSROOT\" linker search paths), and allowed package arguments ending in \".pc\" or containing path separators or \"..\", which caused pkg-config to load local \".pc\" files directly from the package directory. In addition, flags returned by \"pkg-config --cflags\" in cgoCPPFLAGS were not checked when determining whether internal linking is safe. The go command now disallows \"--with-path=\", \"--personality=\", leading \"=\" or \"$\" characters in \"--define-variable=\" values, and local \".pc\" paths in \"#cgo pkg-config:\" directives, and inspects cgoCPPFLAGS when checking internal linking compatibility."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "github.com/golang/go@1.27.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-go-plugin-1.49.0.9582.jar; sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "CVE-2026-97039 affects the Go toolchain (the go command, cgo, compiler and linker) when it builds a malicious package that uses \"#cgo pkg-config:\" directives; it does not affect programs built with that toolchain. The Go analyzer helper (Go plugin) and the Helm template renderer (IaC plugin) are command line programs that the scanner starts on the analysis machine to process the analyzed project's Go source files and Helm charts; neither runs inside the SonarQube server. They are prebuilt programs compiled without cgo; an analysis of the bundled binaries for every platform (Linux, macOS and Windows) found no code from the go command, cgo, the compiler or the linker, and the helpers neither bundle a Go toolchain nor build or link the analyzed code. The vulnerable code is not part of the shipped binaries. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97038",
+        "description": "Building a malicious package containing \".syso\" files or cgo linker inputs could inject arbitrary linker flags or execute arbitrary code at link time. Linker input files\u2014including \".syso\" files, direct object or library inputs in \"#cgo LDFLAGS\", and libraries in \"-L\" directories\u2014were passed to the external linker without validating their format or checking for embedded linker options. Across platforms, this allowed executing GNU ld implicit linker scripts disguised as libraries or \".syso\" files (or loaded via \"-l:<filename>\" or \"-l\" containing path separators), injecting unallowlisted linker flags via PE/COFF \".drectve\" sections on Windows or Mach-O \"LC_LINKER_OPTION\" load commands on Darwin, or invoking LTO plugins via GCC or LLVM LTO intermediate representation sections in ELF, PE/COFF, or Mach-O objects. The go command now verifies that \".syso\" files, direct linker inputs, and libraries in \"-L\" directories are valid binary objects or archives that do not contain unallowlisted \".drectve\" directives, \"LC_LINKER_OPTION\" load commands, or LTO IR sections, and disallows \"-l:<filename>\" and \":\", \"=\", or path separators in \"-l\" flags."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "github.com/golang/go@1.27.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-go-plugin-1.49.0.9582.jar; sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "CVE-2026-97038 affects the Go toolchain (the go command, cgo, compiler and linker) when it builds a malicious package that uses crafted .syso files and cgo linker input files; it does not affect programs built with that toolchain. The Go analyzer helper (Go plugin) and the Helm template renderer (IaC plugin) are command line programs that the scanner starts on the analysis machine to process the analyzed project's Go source files and Helm charts; neither runs inside the SonarQube server. They are prebuilt programs compiled without cgo; an analysis of the bundled binaries for every platform (Linux, macOS and Windows) found no code from the go command, cgo, the compiler or the linker, and the helpers neither bundle a Go toolchain nor build or link the analyzed code. The vulnerable code is not part of the shipped binaries. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97037",
+        "description": "Building a malicious package that uses cgo could cause arbitrary code execution at link time by passing linker script files to the host linker via \"#cgo LDFLAGS\". Split \"-Wl,\" flags that consume a following argument (such as \"-Wl,-rpath\", \"-Wl,--just-symbols\", and \"-Wl,-undefined\") previously accepted a bare second argument without a \"-Wl,\" prefix, which the compiler driver passes directly to the linker as a positional input file. Additionally, when using GNU ld.bfd, flags such as \"-framework\", \"-Wl,-framework\", \"-Wl,-undefined\", \"-Wl,--just-symbols\", \"-Wl,-R\", \"-Wl,-subsystem\", and (on non-Darwin platforms) \"-Wl,-sectcreate\" could cause ld.bfd to interpret their arguments as linker scripts if they named a regular file on disk. The go command now requires a \"-Wl,\" prefix on the second token of split \"-Wl,\" flags (except \"-Wl,-R\"), verifies that these flags do not reference linker script files, and disallows bare \"-Wl,--warn-backrefs-exclude\"."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "github.com/golang/go@1.27.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-go-plugin-1.49.0.9582.jar; sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "CVE-2026-97037 affects the Go toolchain (the go command, cgo, compiler and linker) when it builds a malicious package that uses split -Wl, linker flags and linker script files in cgo directives; it does not affect programs built with that toolchain. The Go analyzer helper (Go plugin) and the Helm template renderer (IaC plugin) are command line programs that the scanner starts on the analysis machine to process the analyzed project's Go source files and Helm charts; neither runs inside the SonarQube server. They are prebuilt programs compiled without cgo; an analysis of the bundled binaries for every platform (Linux, macOS and Windows) found no code from the go command, cgo, the compiler or the linker, and the helpers neither bundle a Go toolchain nor build or link the analyzed code. The vulnerable code is not part of the shipped binaries. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-104895",
+        "description": "The asynchronous Smile parser (NonBlockingByteArrayParser) uses a raw-binary length prefix taken from untrusted input to allocate a byte[] before the body is read, with no upper bound and no overflow check. On the raw-binary marker 0xFD, _decodeVInt() computes (value << 6) + (i & 0x3F) without the (value >>> 25) != 0 overflow guard present in the blocking SmileParser._readUnsignedVInt, and _startRawBinary then allocates the declared length immediately.\n\n\n\nA Smile feed of roughly ten bytes can therefore force an eager allocation of approximately 2 GB, producing an OutOfMemoryError on reactive or asynchronous Smile endpoints. A VInt crafted to overflow int yields a negative length and a NegativeArraySizeException, a RuntimeException that is not a JacksonException and so escapes the parser contract. Either outcome crashes the request or processing thread.\n\n\n\nThis is the same class of issue as CVE-2020-28491 in the CBOR parser of this library, which was fixed with a LONGEST_NON_CHUNKED_BINARY guard; the asynchronous Smile parser never received the equivalent guard. No privileges or user interaction beyond the ability to submit data for parsing are required.",
+        "aliases": [
+          "GHSA-h3c2-2m49-r49w"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/tools.jackson.dataformat/jackson-dataformat-smile@3.2.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-text-plugin-2.56.0.14025.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/tools.jackson.dataformat/jackson-dataformat-smile@3.2.3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-104895 is an unbounded allocation in jackson-dataformat-smile's asynchronous (non-blocking) parser, NonBlockingByteArrayParser, which is created only through SmileFactory.createNonBlockingByteArrayParser(). The text and secrets analyzer uses Smile only through the blocking parser, and no class outside Jackson in the plugin creates a non-blocking parser. The asynchronous parser is never instantiated. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-93994",
+        "description": "Apache MINA SSHD is a Java library for client-side and server-side SSH. SSH servers can be configured to require multi-authentication schemes, for instance two different public keys, not just one. In OpenSSH, this would be done by setting in sshd_config AuthenticationMethods \"publickey,publickey\". Apache MINA SSHD provides an equivalent configuration mechanism.\n\n\n\n\nIn Apache MINA SSHD versions up to 2.19.0 and 3.0.0-M1 to 3.0.0-M5 the server code in component sshd-core does not enforce that the two public keys presented are different. A user can thus successfully authenticate with only one of the two key pairs required by presenting this single key twice. This is a partial authentication bypass.\n\n\n\n\n\n\nUsers are recommended to upgrade to version 2.20.0 or 3.0.0-M6, which fix this issue."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.apache.sshd/sshd-core@2.9.2",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.apache.sshd/sshd-core@2.9.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "This flaw is a partial authentication bypass in Apache MINA SSHD's server-side multi-step authentication, where one public key can satisfy a two-key requirement; it needs an SSH server configured with that policy. The bundled Apache MINA SSHD 2.9.2 is not part of the SonarQube server runtime: it ships only inside the scanner engine, which the server provides as a download to scanners, and runs on the analysis machine. There it is used only as an optional SSH client for Subversion svn+ssh:// connections; no code in the scanner engine references the library's SSH server classes, so no SSH server is ever created and the vulnerable server-side code is never executed. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56855",
+        "description": "Previously, after a channel has been established, a malicious peer could send crafted messages that would deadlock the entire connection. Now, we handle all RFC 4254 channel messages; global requests are handled explicitly. Then, treat all other messages as a protocol error and tear the connection down instead of buffering and blocking."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "golang.org/x/crypto@0.52.0",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "The vulnerability is in the golang.org/x/crypto/ssh package (handling of SSH channel messages on an established channel). The Helm template renderer bundled with the IaC analyzer links only the bcrypt, blowfish, pbkdf2 and scrypt packages of golang.org/x/crypto, pulled in by its template function library; an analysis of the bundled binaries for every platform (Linux, macOS and Windows) found no function from the ssh package and no SSH client, server or agent functionality. The vulnerable code is not part of the shipped binaries, which run on the analysis machine, not in the SonarQube server, and only render the Helm chart files of the analyzed project. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78662",
+        "description": "Previously, a channel registered in the mux's chanList is not usable until it is established. A malicious peer was able flood the channel's incomingRequests, deadlocking the entire connection. Now, we add an atomic established state, set when a channel becomes usable. Until such a time, handlePacket drops every packet other than the open confirmation/failure, without blocking and without tearing down the connection."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "golang.org/x/crypto@0.52.0",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "The vulnerability is in the golang.org/x/crypto/ssh package (handling of SSH channel requests before a channel is established). The Helm template renderer bundled with the IaC analyzer links only the bcrypt, blowfish, pbkdf2 and scrypt packages of golang.org/x/crypto, pulled in by its template function library; an analysis of the bundled binaries for every platform (Linux, macOS and Windows) found no function from the ssh package and no SSH client, server or agent functionality. The vulnerable code is not part of the shipped binaries, which run on the analysis machine, not in the SonarQube server, and only render the Helm chart files of the analyzed project. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56854",
+        "description": "The source-address critical option in the Permissions returned by an authentication callback was only enforced for the PublicKeyCallback and VerifiedPublicKeyCallback paths, extending the fix for CVE-2026-46595. Permissions returned by the PasswordCallback, KeyboardInteractiveCallback, NoClientAuthCallback, and GSSAPIWithMICConfig.AllowLogin callbacks were not validated against the client's remote address, so a source-address restriction set by those callbacks was silently ignored. The check is now applied to the Permissions returned by any authentication callback."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "golang.org/x/crypto@0.52.0",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "The vulnerability is in the golang.org/x/crypto/ssh package (source-address enforcement for SSH server authentication callbacks). The Helm template renderer bundled with the IaC analyzer links only the bcrypt, blowfish, pbkdf2 and scrypt packages of golang.org/x/crypto, pulled in by its template function library; an analysis of the bundled binaries for every platform (Linux, macOS and Windows) found no function from the ssh package and no SSH client, server or agent functionality. The vulnerable code is not part of the shipped binaries, which run on the analysis machine, not in the SonarQube server, and only render the Helm chart files of the analyzed project. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56624",
+        "description": "Improper certificate validation in Apache MINA SSHD (server-side).\u00a0Apache MINA SSHD is a Java library for client-side and server-side SSH.\n\n\n\n\nServer-side OpenSSH user certificate validation during user authentication in an Apache MINA SSHD server did not check for the unsupported force-command or verify-required options that could be embedded in the certificate, nor did it validate these options. As a result it was possible that a user could authenticate with such a certificate that included a force-command option but still was able to execute other commands. What other command exactly would be available to the user depends on the implementation of the server.\n\n\n\n\nThis issue is fixed in Apache MINA SSHD 2.19.0 and 3.0.0-M5. Applications are advised to upgrade to these versions.\n\n\n\n\nThe fix rejects OpenSSH user certificates that include these options, since Apache MINA SSHD implements neither force-command nor sk-*-cert-v01@openssh.com user certificates (which are the only ones for which verify-required would make sense)."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.apache.sshd/sshd-core@2.9.2",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.apache.sshd/sshd-core@2.9.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "This flaw is in Apache MINA SSHD's server-side validation of OpenSSH user certificates during user authentication (force-command and verify-required options are not rejected) and needs an SSH server built on the library. The bundled Apache MINA SSHD 2.9.2 is not part of the SonarQube server runtime: it ships only inside the scanner engine, which the server provides as a download to scanners, and runs on the analysis machine. There it is used only as an optional SSH client for Subversion svn+ssh:// connections; no code in the scanner engine references the library's SSH server classes, so no SSH server is ever created and the vulnerable server-side code is never executed. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-48795",
+        "description": "The SSH transport protocol with certain OpenSSH extensions, found in OpenSSH before 9.6 and other products, allows remote attackers to bypass integrity checks such that some packets are omitted (from the extension negotiation message), and a client and server may consequently end up with a connection for which some security features have been downgraded or disabled, aka a Terrapin attack. This occurs because the SSH Binary Packet Protocol (BPP), implemented by these extensions, mishandles the handshake phase and mishandles use of sequence numbers. For example, there is an effective attack against SSH's use of ChaCha20-Poly1305 (and CBC with Encrypt-then-MAC). The bypass occurs in chacha20-poly1305@openssh.com and (if CBC is used) the -etm@openssh.com MAC algorithms. This also affects Maverick Synergy Java SSH API before 3.1.0-SNAPSHOT, Dropbear through 2022.83, Ssh before 5.1.1 in Erlang/OTP, PuTTY before 0.80, AsyncSSH before 2.14.2, golang.org/x/crypto before 0.17.0, libssh before 0.10.6, libssh2 through 1.11.0, Thorn Tech SFTP Gateway before 3.4.6, Tera Term before 5.1, Paramiko before 3.4.0, jsch before 0.2.15, SFTPGo before 2.5.6, Netgate pfSense Plus through 23.09.1, Netgate pfSense CE through 2.7.2, HPN-SSH through 18.2.0, ProFTPD before 1.3.8b (and before 1.3.9rc2), ORYX CycloneSSH before 2.3.4, NetSarang XShell 7 before Build 0144, CrushFTP before 10.6.0, ConnectBot SSH library before 2.2.22, Apache MINA sshd through 2.11.0, sshj through 0.37.0, TinySSH through 20230101, trilead-ssh2 6401, LANCOM LCOS and LANconfig, FileZilla before 3.66.4, Nova before 11.8, PKIX-SSH before 14.4, SecureCRT before 9.4.3, Transmit5 before 5.10.4, Win32-OpenSSH before 9.5.0.0p1-Beta, WinSCP before 6.2.2, Bitvise SSH Server before 9.32, Bitvise SSH Client before 9.33, KiTTY through 0.76.1.13, the net-ssh gem 7.2.0 for Ruby, the mscdex ssh2 module before 1.15.0 for Node.js, the thrussh library before 0.35.1 for Rust, and the Russh crate before 0.40.2 for Rust.",
+        "aliases": [
+          "GHSA-45x7-px36-x8w8"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.apache.sshd/sshd-core@2.9.2",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.apache.sshd/sshd-core@2.9.2"
+        }
+      ],
+      "status": "affected",
+      "status_notes": "This is the Terrapin SSH handshake weakness: an attacker who can intercept and modify traffic between an SSH client and server can drop handshake messages and silently downgrade some connection security features when ChaCha20-Poly1305 or CBC with encrypt-then-MAC is negotiated. The bundled Apache MINA SSHD 2.9.2 is not part of the SonarQube server runtime; it ships only in the scanner engine that runs on the analysis machine, where it serves solely as an optional SSH client backend for Subversion SCM operations (blame and changed-file detection) over svn+ssh:// and is used only when the scanner JVM is started with -Dsvnkit.ssh.client=apache. When that option is used, exploitation still requires an active man-in-the-middle position between the analysis machine and the customer's Subversion server, so the risk is reduced but not eliminated.",
+      "action_statement": "Apache MINA SSHD versions before 2.12.0 are affected (2.12.0 adds strict key exchange on the client side). SonarQube Community Build 26.11 bundles 2.9.2 and Community Build 26.12 bundles 2.9.2, both inside the scanner engine. Releases from 2026.4 onward bundle 2.9.2, while the 2026.1 LTA bundles 2.16.0. Customers using svn+ssh:// with -Dsvnkit.ssh.client=apache can mitigate by disabling chacha20-poly1305@openssh.com and either the CBC ciphers or the -etm@openssh.com MACs on their Subversion SSH server (connections continue to work, since the client also offers AES-CTR and AES-GCM), or by using an HTTPS Subversion URL. Customers not analyzing Subversion projects over svn+ssh:// with that option are not using this component."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-48795",
+        "description": "The SSH transport protocol with certain OpenSSH extensions, found in OpenSSH before 9.6 and other products, allows remote attackers to bypass integrity checks such that some packets are omitted (from the extension negotiation message), and a client and server may consequently end up with a connection for which some security features have been downgraded or disabled, aka a Terrapin attack. This occurs because the SSH Binary Packet Protocol (BPP), implemented by these extensions, mishandles the handshake phase and mishandles use of sequence numbers. For example, there is an effective attack against SSH's use of ChaCha20-Poly1305 (and CBC with Encrypt-then-MAC). The bypass occurs in chacha20-poly1305@openssh.com and (if CBC is used) the -etm@openssh.com MAC algorithms. This also affects Maverick Synergy Java SSH API before 3.1.0-SNAPSHOT, Dropbear through 2022.83, Ssh before 5.1.1 in Erlang/OTP, PuTTY before 0.80, AsyncSSH before 2.14.2, golang.org/x/crypto before 0.17.0, libssh before 0.10.6, libssh2 through 1.11.0, Thorn Tech SFTP Gateway before 3.4.6, Tera Term before 5.1, Paramiko before 3.4.0, jsch before 0.2.15, SFTPGo before 2.5.6, Netgate pfSense Plus through 23.09.1, Netgate pfSense CE through 2.7.2, HPN-SSH through 18.2.0, ProFTPD before 1.3.8b (and before 1.3.9rc2), ORYX CycloneSSH before 2.3.4, NetSarang XShell 7 before Build 0144, CrushFTP before 10.6.0, ConnectBot SSH library before 2.2.22, Apache MINA sshd through 2.11.0, sshj through 0.37.0, TinySSH through 20230101, trilead-ssh2 6401, LANCOM LCOS and LANconfig, FileZilla before 3.66.4, Nova before 11.8, PKIX-SSH before 14.4, SecureCRT before 9.4.3, Transmit5 before 5.10.4, Win32-OpenSSH before 9.5.0.0p1-Beta, WinSCP before 6.2.2, Bitvise SSH Server before 9.32, Bitvise SSH Client before 9.33, KiTTY through 0.76.1.13, the net-ssh gem 7.2.0 for Ruby, the mscdex ssh2 module before 1.15.0 for Node.js, the thrussh library before 0.35.1 for Rust, and the Russh crate before 0.40.2 for Rust.",
+        "aliases": [
+          "GHSA-45x7-px36-x8w8"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.apache.sshd/sshd-common@2.9.2",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.apache.sshd/sshd-common@2.9.2"
+        }
+      ],
+      "status": "affected",
+      "status_notes": "This is the Terrapin SSH handshake weakness: an attacker who can intercept and modify traffic between an SSH client and server can drop handshake messages and silently downgrade some connection security features when ChaCha20-Poly1305 or CBC with encrypt-then-MAC is negotiated. The bundled Apache MINA SSHD 2.9.2 is not part of the SonarQube server runtime; it ships only in the scanner engine that runs on the analysis machine, where it serves solely as an optional SSH client backend for Subversion SCM operations (blame and changed-file detection) over svn+ssh:// and is used only when the scanner JVM is started with -Dsvnkit.ssh.client=apache. When that option is used, exploitation still requires an active man-in-the-middle position between the analysis machine and the customer's Subversion server, so the risk is reduced but not eliminated.",
+      "action_statement": "Apache MINA SSHD versions before 2.12.0 are affected (2.12.0 adds strict key exchange on the client side). SonarQube Community Build 26.11 bundles 2.9.2 and Community Build 26.12 bundles 2.9.2, both inside the scanner engine. Releases from 2026.4 onward bundle 2.9.2, while the 2026.1 LTA bundles 2.16.0. Customers using svn+ssh:// with -Dsvnkit.ssh.client=apache can mitigate by disabling chacha20-poly1305@openssh.com and either the CBC ciphers or the -etm@openssh.com MACs on their Subversion SSH server (connections continue to work, since the client also offers AES-CTR and AES-GCM), or by using an HTTPS Subversion URL. Customers not analyzing Subversion projects over svn+ssh:// with that option are not using this component."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97054",
+        "description": "For HTTP/1 servers, when MaxBytesReader's limit is exceeded, \"Connection: close\" header is automatically set without synchronization, which might race with another header being set explicitly in the server handler. As a result, an HTTP/1 server that utilizes MaxBytesReader or MaxBytesHandler can crash due to runtime panic if its handler reads the request body concurrently with writing the response header."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "github.com/golang/go@1.27.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-go-plugin-1.49.0.9582.jar; sonarqube-@BUILD@/lib/extensions/sonar-iac-plugin-2.28.0.24820.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "The vulnerability is in the net/http HTTP/1 server, where MaxBytesReader sets a response header without synchronization and can crash a handler that reads the body concurrently with writing headers. The Go analyzer helper (Go plugin) and the Helm template renderer (IaC plugin) are command line programs that the scanner starts on the analysis machine to process the analyzed project's Go source files and Helm charts; neither runs inside the SonarQube server. An analysis of both bundled helpers for every platform (Linux, macOS and Windows) found no code from the net/http package or its HTTP/2 implementation: neither helper contains an HTTP client or HTTP server, and neither ever listens for or sends HTTP requests. The vulnerable code is not part of the shipped binaries. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124077",
+        "description": "The GitIdentifiers class in Apache Commons Codec did not reject NUL bytes in tree entry names. Because Git uses a NUL byte to mark the end of each entry name in a tree object, a crafted name could make one tree serialize to the same bytes as a different tree. Two different directory trees could then receive the same Git tree identifier or SWHID.\n\n\n\nThe impact is limited: common file systems do not allow NUL bytes in file names, so trees built by walking a file system are not affected. Only applications that build trees from names supplied by other sources, such as entries of archive formats that permit NUL bytes in names (e.g. ZIP) or names passed directly to the API, are exposed.\n\n\n\nThis issue affects Apache Commons Codec: from 1.22.0 before 1.23.0.\n\n\n\nUsers are recommended to upgrade to version 1.23.0, which fixes the issue."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/commons-codec/commons-codec@1.22.1",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-text-plugin-2.56.0.14025.jar; sonarqube-@BUILD@/lib/sonar-application-@BUILD@.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/commons-codec/commons-codec@1.22.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-124077 is a flaw in which the commons-codec Git identifier class does not reject NUL bytes in tree entry names, so two different trees built from crafted names can receive the same Git tree identifier. It affects only code that builds trees with that class from untrusted names. Where the full commons-codec library is bundled, the Git identifier class is present but no class outside commons-codec calls it; the plugins that ship a reduced copy of commons-codec contain only a few encoder classes and no Git identifier class. Either way the affected code never runs. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-113602",
+        "description": "json-smart through 2.6.0 contains an input validation bypass vulnerability that allows attackers to evade strict-mode trailing-data checks by inserting a literal 0x1A character. Attackers can append 0x1A and malformed content to pass JSONValue.parseStrict or isValidJsonStrict validation, creating parser differentials with downstream parsers like Jackson or Gson."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/net.minidev/json-smart@2.5.2",
+              "status_notes": "Bundled via sonarqube-@BUILD@/elasticsearch/modules/x-pack-security/json-smart-2.5.2.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/net.minidev/json-smart@2.5.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-113602 lets a literal 0x1A character hide trailing data from json-smart strict-mode checks, creating a difference between what json-smart accepts and what another parser reads. The bundled Elasticsearch carries this version once, in its security module (elasticsearch/modules/x-pack-security), where it is used by the OAuth 2.0 and OpenID Connect library and Elasticsearch's OpenID Connect realm. Elasticsearch reads realm definitions from its node configuration file at startup, and the configuration SonarQube generates defines no realm. Nothing uses json-smart's validation result to decide whether other JSON is trusted, so the parsing difference has no security effect. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-118259",
+        "description": "opentelemetry-java is the Java implementation of the OpenTelemetry API for recording telemetry, and SDK for managing telemetry recorded by the API. Prior to 1.67.0, W3CTraceContextPropagator.extract() uses regex delimiter processing that can exhibit quadratic backtracking while parsing tracestate headers containing long runs of spaces or tabs without a following comma. An unauthenticated attacker whose headers reach extraction can repeatedly block request or event-loop threads and cause excessive CPU consumption, with practical impact bounded by ingress header-size limits, proxy configuration, and threading. This issue is fixed in version 1.67.0.",
+        "aliases": [
+          "GHSA-ccrj-gw8r-854m"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/io.opentelemetry/opentelemetry-api@1.62.0",
+              "status_notes": "Bundled via sonarqube-@BUILD@/elasticsearch/modules/apm/opentelemetry-api-1.62.0.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/io.opentelemetry/opentelemetry-api@1.62.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "This issue is slow regular expression processing in OpenTelemetry's W3CTraceContextPropagator.extract() when it parses an incoming tracestate header. In the bundled Elasticsearch this library ships in the APM telemetry module (elasticsearch/modules/apm). That module extracts trace headers when tracing is enabled. A request to the Elasticsearch HTTP API can enable tracing at run time. Without the APM agent, the module's tracer is the OpenTelemetry API's no-op implementation. Its propagator does not parse trace headers. No class in the bundled search engine other than the Elasticsearch APM agent installs this library's W3CTraceContextPropagator as a propagator (the library's only own reference is an unused SQL commenter helper inside OpenTelemetry itself). The agent builds its propagator from the private copy of the OpenTelemetry API bundled inside its own jar, not from this one. Elasticsearch's launcher attaches the agent with a -javaagent option when it starts the search JVM. The apm module does not reference the JDK's agent attach API. The search JVM that SonarQube starts has no -javaagent option. Telemetry settings changed through the Elasticsearch HTTP API do not attach the agent, at run time or after a restart. The vulnerable parser therefore does not run. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-118042",
+        "description": "HashBiMap and the per-key value sets of LinkedHashMultimap in Google Guava use chained hash tables with no fallback when one bucket gets long. If the keys or values share a hashCode(), every put walks the whole bucket, so building the map takes quadratic time. Fixed in Guava 33.8.0."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/com.google.guava/guava@32.0.1-jre",
+              "status_notes": "Bundled via sonarqube-@BUILD@/elasticsearch/modules/x-pack-security/guava-32.0.1-jre.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/com.google.guava/guava@32.0.1-jre"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-118042 describes quadratic construction time in Guava's HashBiMap and LinkedHashMultimap when many keys or values share the same hash code. Guava 32.0.1 is in the bundled Elasticsearch security module, and Guava 33.7.2 is in the scanner engine and the JavaScript analyzer. The JavaScript analyzer's embedded copy does not include either affected class. No bundled code in the Elasticsearch module or the scanner engine calls HashBiMap or LinkedHashMultimap, either directly or through Guava's own graph network classes that use HashBiMap internally. The vulnerable code is therefore not executed through these components. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-118042",
+        "description": "HashBiMap and the per-key value sets of LinkedHashMultimap in Google Guava use chained hash tables with no fallback when one bucket gets long. If the keys or values share a hashCode(), every put walks the whole bucket, so building the map takes quadratic time. Fixed in Guava 33.8.0."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/com.google.guava/guava@33.7.2-jre",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-javascript-plugin-14.6.0.46571-multi.jar; sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/com.google.guava/guava@33.7.2-jre"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-118042 describes quadratic construction time in Guava's HashBiMap and LinkedHashMultimap when many keys or values share the same hash code. Guava 32.0.1 is in the bundled Elasticsearch security module, and Guava 33.7.2 is in the scanner engine and the JavaScript analyzer. The JavaScript analyzer's embedded copy does not include either affected class. No bundled code in the Elasticsearch module or the scanner engine calls HashBiMap or LinkedHashMultimap, either directly or through Guava's own graph network classes that use HashBiMap internally. The vulnerable code is therefore not executed through these components. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-110729",
+        "description": "The fix for GHSA-72hv-8253-57qq missed the hexadecimal digit state of the jackson-core 3.x asynchronous parser. When JsonReadFeature.ALLOW_HEXADECIMAL_NUMBERS is enabled and a hexadecimal literal spans several input chunks, the accumulator is not validated, so the number can overshoot maxNumberLength by roughly 10 to 15 percent before the final check fires."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/tools.jackson.core/jackson-core@3.2.3",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-text-plugin-2.56.0.14025.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/tools.jackson.core/jackson-core@3.2.3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-110729 is a maxNumberLength overshoot in Jackson 3 jackson-core's asynchronous (non-blocking) parser for hexadecimal number literals, which requires both a non-blocking parser and the non-default JsonReadFeature.ALLOW_HEXADECIMAL_NUMBERS. In the SonarQube application jar no class outside Jackson enables hexadecimal numbers, and the only classes that create a Jackson 3 non-blocking parser are Spring's reactive codec classes, which need Spring WebFlux and Project Reactor; neither is part of SonarQube Community Build, whose web server uses Tomcat with blocking Spring MVC. Not exploitable. CVE-2026-110729 is a maxNumberLength overshoot in Jackson 3 jackson-core's asynchronous (non-blocking) parser for hexadecimal number literals, which requires both a non-blocking parser and the non-default JsonReadFeature.ALLOW_HEXADECIMAL_NUMBERS. No class in the scanner engine outside Jackson creates a non-blocking parser or enables hexadecimal numbers, so the affected code is never reached. Not exploitable. CVE-2026-110729 is a maxNumberLength overshoot in Jackson 3 jackson-core's asynchronous (non-blocking) parser for hexadecimal number literals, which requires both a non-blocking parser and the non-default JsonReadFeature.ALLOW_HEXADECIMAL_NUMBERS. No class in the text and secrets analyzer outside Jackson creates a non-blocking parser or enables hexadecimal numbers, so the affected code is never reached. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-52999",
+        "description": "jackson-core contains core low-level incremental (\"streaming\") parser and generator abstractions used by Jackson Data Processor. In versions prior to 2.15.0, if a user parses an input file and it has deeply nested data, Jackson could end up throwing a StackoverflowError if the depth is particularly large. jackson-core 2.15.0 contains a configurable limit for how deep Jackson will traverse in an input document, defaulting to an allowable depth of 1000. jackson-core will throw a StreamConstraintsException if the limit is reached. jackson-databind also benefits from this change because it uses jackson-core to parse JSON inputs. As a workaround, users should avoid parsing input files from untrusted sources.",
+        "aliases": [
+          "GHSA-h46c-h94j-95f3"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.13.2",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/jdbc/mssql/azure-json-1.4.0.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.13.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "inline_mitigations_already_exist",
+      "status_notes": "CVE-2025-52999 is a stack overflow in jackson-core versions before 2.15.0 when parsing JSON with extremely deep nesting. The flagged copy is a Jackson 2.13.2 fork relocated inside Microsoft's azure-json 1.4.0 in the SQL Server driver folder (lib/jdbc/mssql), which Microsoft's msal4j library uses only when the database connection is configured for Microsoft Entra ID authentication, to read responses from Microsoft's identity endpoints. azure-json's only recursive JSON reader stops with an error at a nesting depth of 1000, so deeply nested input cannot exhaust the stack. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-129482",
+        "description": "OkHttp through 5.5.1 does not apply a configured certificate pin when the request uses the trailing-dot form of the pinned host name, so certificate pinning can be bypassed."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/com.squareup.okhttp3/okhttp@5.5.0",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/sonar-application-@BUILD@.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/com.squareup.okhttp3/okhttp@5.5.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-129482 is a certificate pinning bypass in OkHttp CertificatePinner: a pin configured for a host is not applied when the request uses the trailing-dot form of that host name. The flaw affects HTTP clients that have certificate pins configured. No class in the application jar outside OkHttp references OkHttp's CertificatePinner, so the clients use OkHttp's default pinner, which holds no pins. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-102554",
+        "description": "Allocation of resources without limits or throttling (CWE-770) during Java object deserialization in Google Guava versions 4.0 through 33.7.1 allows an attacker to cause a Denial of Service via OutOfMemoryError. When deserializing CompactHashMap, CompactHashSet, or MapMakerInternalMap instances, Guava eagerly allocates an array based on a caller-specified size parameter without throttling, permitting memory exhaustion from crafted serialization streams.",
+        "aliases": [
+          "GHSA-xxph-c9ww-hj94"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/com.google.guava/guava@33.3.1-jre",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-kotlin-plugin-3.14.0.11245.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/com.google.guava/guava@33.3.1-jre"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "This issue affects Java deserialization of certain Guava collection classes, so it needs an ObjectInputStream reading attacker-supplied bytes. In the Kotlin analyzer plugin the Guava classes come from the embedded Kotlin compiler, and analysis found no code in the plugin that constructs an ObjectInputStream. Nothing can feed serialized data into them. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-118042",
+        "description": "HashBiMap and the per-key value sets of LinkedHashMultimap in Google Guava use chained hash tables with no fallback when one bucket gets long. If the keys or values share a hashCode(), every put walks the whole bucket, so building the map takes quadratic time. Fixed in Guava 33.8.0."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/com.google.guava/guava@33.3.1-jre",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-kotlin-plugin-3.14.0.11245.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/com.google.guava/guava@33.3.1-jre"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-118042 describes quadratic construction time in Guava's HashBiMap and LinkedHashMultimap when many keys or values share the same hash code. The Kotlin analyzer embeds Guava 33.3.1 as part of the Kotlin compiler, and this copy does not include HashBiMap. LinkedHashMultimap is created by the compiler's older K1 resolution engine, which the analyzer does not run because it analyzes code through the K2 Analysis API, and by the K2 records of compiler plugin annotations, which stay empty because the analyzer loads no compiler plugins. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-45292",
+        "description": "opentelemetry-java is the Java implementation of the OpenTelemetry API for recording telemetry, and SDK for managing telemetry recorded by the API. Prior to 1.62.0, a vulnerability affects the baggage propagation implementation in opentelemetry-api and opentelemetry-extension-trace-propagators. Parsing oversized baggage causes unbounded memory allocation and CPU consumption. Because baggage is automatically re-injected into every outgoing request, the effect can fan out to downstream services that never received the original malicious request. This vulnerability is fixed in 1.62.0.",
+        "aliases": [
+          "GHSA-rcgg-9c38-7xpx"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/io.opentelemetry/opentelemetry-api@1.41.0",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-kotlin-plugin-3.14.0.11245.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/io.opentelemetry/opentelemetry-api@1.41.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "CVE-2026-45292 is unbounded memory allocation in OpenTelemetry's W3C baggage propagator (W3CBaggagePropagator) when it parses an oversized baggage header. The Kotlin analyzer in SonarQube Community Build 26.12 bundles a partial copy of opentelemetry-api 1.41.0 made of the metrics, logs and tracer provider interfaces that the embedded Kotlin compiler uses for its statistics. The baggage and context propagation packages are not part of this copy, so the vulnerable propagator is absent. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-118259",
+        "description": "opentelemetry-java: Quadratic CPU consumption in W3C tracestate parsing. OpenTelemetry Java's W3C trace-context propagator permits excessive CPU consumption when extracting crafted `tracestate` headers, potentially leading to denial of service. Regex backtracking causes quadratic parsing time for headers containing long runs of spaces or tabs without a following comma.",
+        "aliases": [
+          "GHSA-ccrj-gw8r-854m"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/io.opentelemetry/opentelemetry-api@1.41.0",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-kotlin-plugin-3.14.0.11245.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/io.opentelemetry/opentelemetry-api@1.41.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "CVE-2026-118259 is quadratic CPU consumption in OpenTelemetry's W3CTraceContextPropagator when it parses a crafted tracestate header. The Kotlin analyzer in SonarQube Community Build 26.12 bundles a partial copy of opentelemetry-api 1.41.0 made of the metrics, logs and tracer provider interfaces that the embedded Kotlin compiler uses for its statistics. The trace propagation package is not part of this copy, so the vulnerable propagator is absent. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2021-22570",
+        "description": "Withdrawn Advisory: NULL Pointer Dereference in Protocol Buffers. This advisory has been withdrawn because the protobuf vulnerability comes from the compiler rather that the code. This link is maintained to preserve external references.",
+        "aliases": [
+          "GHSA-77rm-9x9h-xj3g"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "Google.Protobuf@3.6.1",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-csharp-plugin-10.37.0.15768.jar; sonarqube-@BUILD@/lib/extensions/sonar-vbnet-plugin-10.37.0.15768.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "[sonarqube-@BUILD@/lib/extensions/sonar-csharp-plugin-10.37.0.15768.jar] CVE-2021-22570 is a null pointer dereference in the Protocol Buffers C++ compiler and parser (protoc) when a .proto definition contains a null character in a symbol name. The C# analyzer in SonarQube Community Build 26.12 merges the managed .NET runtime of Google.Protobuf 3.6.1 into SonarAnalyzer.CSharp.dll, and the protoc compiler is not bundled. The upstream GitHub advisory (GHSA-77rm-9x9h-xj3g) was withdrawn because the flaw is in the compiler rather than the library code. Not exploitable. [sonarqube-@BUILD@/lib/extensions/sonar-vbnet-plugin-10.37.0.15768.jar] CVE-2021-22570 is a null pointer dereference in the Protocol Buffers C++ compiler and parser (protoc) when a .proto definition contains a null character in a symbol name. The VB.NET analyzer in SonarQube Community Build 26.12 merges the managed .NET runtime of Google.Protobuf 3.6.1 into SonarAnalyzer.VisualBasic.dll, and the protoc compiler is not bundled. The upstream GitHub advisory (GHSA-77rm-9x9h-xj3g) was withdrawn because the flaw is in the compiler rather than the library code. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-12183",
+        "description": "Out-of-bounds memory operations in org.lz4:lz4-java 1.8.0 and earlier allow remote attackers to cause denial of service and read adjacent memory via untrusted compressed input.",
+        "aliases": [
+          "GHSA-vqf4-7m7x-wgfc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.lz4/lz4-java@1.4.1",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.lz4/lz4-java@1.4.1"
+        }
+      ],
+      "status": "affected",
+      "status_notes": "CVE-2025-12183 is an out-of-bounds read in lz4-java's native and unsafe fast decompressors (lz4-java 1.8.0 and earlier): a malformed compressed block makes the decompressor read past the end of its input, which can crash the process or copy adjacent memory into its output. In SonarQube Community Build 26.12 the scanner engine bundles lz4-java 1.4.1, which the Subversion library SVNKit uses when the scanner analyses a Subversion working copy. The scanner selects its Subversion support when the project directory or one of its parents contains a .svn directory, or when sonar.scm.provider is svn, to compute blame and, for branch and pull request analysis, changed files and lines. SVNKit decodes LZ4-compressed deltas (svndiff version 2) read from the Subversion repository recorded in the working copy with LZ4Factory.fastestInstance().fastDecompressor(), the affected decompressor, so a malformed delta from that repository can crash or hang the analysis or copy adjacent scanner memory into the decoded data.",
+      "action_statement": "In SonarQube Community Build 26.12 the scanner engine bundles org.lz4:lz4-java 1.4.1, which is affected when a Subversion project is analysed; the fix is in lz4-java 1.8.1. The scanner selects its Subversion support when the project directory or a parent contains a .svn directory, or when sonar.scm.provider is svn, which a contributor can also set in the repository's sonar-project.properties. For a project that does not use Subversion, set sonar.scm.provider to its real SCM (for example -Dsonar.scm.provider=git) on the scanner command line, which takes precedence over sonar-project.properties. For a Subversion project, setting -Dsonar.scm.disabled=true on the scanner command line removes the exposure and also turns off blame and changed-line detection. Analyse Subversion working copies checked out from Subversion servers you trust."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-66566",
+        "description": "yawkat LZ4 Java provides LZ4 compression for Java. Insufficient clearing of the output buffer in Java-based decompressor implementations in lz4-java 1.10.0 and earlier allows remote attackers to read previous buffer contents via crafted compressed input. In applications where the output buffer is reused without being cleared, this may lead to disclosure of sensitive data. JNI-based implementations are not affected. This vulnerability is fixed in 1.10.1.",
+        "aliases": [
+          "GHSA-cmp6-m4wj-q63q"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.lz4/lz4-java@1.4.1",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.lz4/lz4-java@1.4.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "status_notes": "CVE-2025-66566 is an information leak in lz4-java's Java decompressors, which do not clear the parts of a reused output buffer that a crafted block leaves unwritten, so earlier buffer contents can be returned; callers that allocate a new output buffer for each call are not affected. In SonarQube Community Build 26.12 the scanner engine bundles lz4-java 1.4.1, which the Subversion library SVNKit uses when the scanner analyses a Subversion working copy. SVNKit's delta reader and delta combiner allocate a new output array for each block they decompress, so the decoded output holds data from the current call. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-59949",
+        "description": "yawkat LZ4 Java provides LZ4 compression for Java. Prior to 1.11.1, JNI-backed XXHash implementations fail to validate the byte array object and the off and len arguments in XXHashFactory.nativeInstance().hash32().hash(), XXHashFactory.nativeInstance().hash64().hash(), XXHashFactory.nativeInstance().newStreamingHash32().update(), and XXHashFactory.nativeInstance().newStreamingHash64().update(), allowing null arrays or oversized ranges to reach native code, read outside the Java array, and fatally terminate the JVM. This issue is fixed in version 1.11.1.",
+        "aliases": [
+          "GHSA-xx22-p4ch-683r"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.lz4/lz4-java@1.4.1",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.lz4/lz4-java@1.4.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-59949 is a JVM crash in lz4-java's native XXHash functions when they are called with invalid array ranges. In SonarQube Community Build 26.12 the scanner engine bundles lz4-java 1.4.1, which the Subversion library SVNKit uses when the scanner analyses a Subversion working copy. The scanner engine calls lz4-java from three SVNKit classes (SVNDeltaReader, SVNDeltaCombiner and SVNDiffWindow), which use LZ4Factory, its fast decompressor and its compressor; in lz4-java the XXHash functions are called by the block and frame stream classes, which those SVNKit classes do not use, so an analysis does not run the vulnerable functions. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-106449",
+        "description": "yawkat LZ4 Java provides LZ4 compression for Java. Prior to 1.11.4, net.jpountz.lz4.LZ4BlockInputStream configured with stopOnEmptyBlock set to false handles each well-formed empty LZ4Block by recursively calling refill(), allowing a long sequence of empty blocks in an attacker-controlled compressed stream to exhaust the decoding thread's stack and throw StackOverflowError. The default stopOnEmptyBlock setting is true and is not affected, and the issue does not cause memory corruption. This issue is fixed in version 1.11.4.",
+        "aliases": [
+          "GHSA-343h-94h5-c4wr"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.lz4/lz4-java@1.4.1",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.lz4/lz4-java@1.4.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-106449 is unbounded recursion in lz4-java's LZ4BlockInputStream when it reads a crafted stream with stopOnEmptyBlock disabled. In SonarQube Community Build 26.12 the scanner engine bundles lz4-java 1.4.1, which the Subversion library SVNKit uses when the scanner analyses a Subversion working copy. The scanner engine calls lz4-java from three SVNKit classes (SVNDeltaReader, SVNDeltaCombiner and SVNDiffWindow), which use LZ4Factory, its fast decompressor and its compressor directly and do not use LZ4BlockInputStream, so an analysis does not run that code. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-106450",
+        "description": "yawkat LZ4 Java provides LZ4 compression for Java. Prior to 1.11.4, net.jpountz.lz4.LZ4FrameInputStream readHeader() allocates two new 4 MiB block buffers whenever a maximum-block-size frame header is read, and the default concatenated-frame mode allows attacker-controlled streams containing many minimal empty frames to trigger roughly 8 MiB of allocation for every 11 input bytes. The stream produces no decompressed output while consuming CPU and garbage-collection time, so decompressed-size limits do not mitigate the issue; readSingleFrame mode is not affected. This issue is fixed in version 1.11.4.",
+        "aliases": [
+          "GHSA-gm45-99xc-r7wv"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.lz4/lz4-java@1.4.1",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.lz4/lz4-java@1.4.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-106450 is repeated buffer reallocation in lz4-java's LZ4FrameInputStream when it reads a crafted frame stream. In SonarQube Community Build 26.12 the scanner engine bundles lz4-java 1.4.1, which the Subversion library SVNKit uses when the scanner analyses a Subversion working copy. The scanner engine calls lz4-java from three SVNKit classes (SVNDeltaReader, SVNDeltaCombiner and SVNDiffWindow), which use LZ4Factory, its fast decompressor and its compressor directly and do not use LZ4FrameInputStream, so an analysis does not run that code. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-106452",
+        "description": "yawkat LZ4 Java provides LZ4 compression for Java. Prior to 1.11.2, net.jpountz.lz4.LZ4BlockInputStream refill() validates that the compressedLen field in a legacy LZ4Block header is nonnegative but allocates a compressed-input buffer of that attacker-controlled size before reading payload data, allowing a header-only stream to request a near-2 GiB allocation and exhaust the JVM heap. Canonical writers emit raw blocks when compression is not smaller than the original block, but vulnerable readers accept non-canonical oversized compressed blocks. This issue is fixed in version 1.11.2.",
+        "aliases": [
+          "GHSA-4v53-57pg-c464"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.lz4/lz4-java@1.4.1",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.lz4/lz4-java@1.4.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "CVE-2026-106452 is a heap-exhaustion denial of service in lz4-java's LZ4BlockInputStream, which allocates a buffer sized by the compressed length field of a block header before reading the payload. In SonarQube Community Build 26.12 the scanner engine bundles lz4-java 1.4.1, which the Subversion library SVNKit uses when the scanner analyses a Subversion working copy. The scanner engine calls lz4-java from three SVNKit classes (SVNDeltaReader, SVNDeltaCombiner and SVNDiffWindow), which use LZ4Factory, its fast decompressor and its compressor directly and do not use LZ4BlockInputStream, so an analysis does not run that code. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-106453",
+        "description": "yawkat LZ4 Java provides LZ4 compression for Java. Prior to 1.11.2, LZ4DecompressorWithLength uses getDecompressedLength to trust the four-byte decompressed-length header before validating the compressed input, allowing a five-byte attacker-supplied input whose header declares a large output size to request up to approximately 2 GiB and exhaust the JVM heap. Convenience overloads backed by LZ4FastDecompressor or LZ4SafeDecompressor allocate the untrusted size, while overloads that write to a caller-provided destination buffer are not affected because the caller controls the destination size. This issue is fixed in version 1.11.2.",
+        "aliases": [
+          "GHSA-6cx8-rjf8-pr8g"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.lz4/lz4-java@1.4.1",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/scanner/sonar-scanner-engine-community-13.23.0.7057.jar"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:maven/org.lz4/lz4-java@1.4.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "CVE-2026-106453 is an allocation of up to about 2 GiB in lz4-java's LZ4DecompressorWithLength, driven by the length header of the compressed input. In SonarQube Community Build 26.12 the scanner engine bundles lz4-java 1.4.1, which the Subversion library SVNKit uses when the scanner analyses a Subversion working copy. Version 1.4.1 does not contain the LZ4DecompressorWithLength class. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-112366",
+        "description": "Picomatch through 4.0.7 contains a regular expression denial of service vulnerability that allows attackers to block the event loop by supplying single-branch repeated extglob patterns. Attackers can provide globs like +(*) or +(*a), which analyzeRepeatedExtglob in lib/parse.js skips, causing exponential backtracking against short crafted strings and denying service to Node.js applications."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "picomatch@4.0.7",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-javascript-plugin-14.6.0.46571-multi.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "status_notes": "This issue is slow regular expression matching in picomatch when it compiles certain repeated extglob patterns such as +(*), so it needs an application to compile glob patterns supplied by an attacker. In the JavaScript/TypeScript analyzer, picomatch is reached through the bundled stylelint CSS linter, the TypeScript ESLint parser and a bundled lint plugin, and the patterns they compile come from the analyzer's built-in configuration and the rule parameters of the quality profile, not from files in the analyzed project. File paths from the analyzed project are matched against these patterns but are not compiled as patterns. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-103387",
+        "description": "A weakness has been identified in garycourt uri-js up to 4.4.1. This affects the function URI.parse of the file src/schemes/mailto.ts of the component Mailto Header Handler. This manipulation of the argument to causes uncaught exception. The attack may be initiated remotely. The exploit has been made available to the public and could be used for attacks. The project was informed of the problem early through an issue report but has not responded yet."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "uri-js@4.4.1",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-javascript-plugin-14.6.0.46571-multi.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "status_notes": "This issue affects URI parsing and normalization in uri-js, so it needs an attacker-supplied URI string to be parsed by that library. In the JavaScript/TypeScript analyzer, uri-js is used by the Ajv 6 schema validator inside the bundled ESLint to resolve the identifiers of fixed, built-in rule option schemas. Values from the analyzed project are checked against those schemas without being parsed by uri-js. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-93690",
+        "description": "uri-js through 4.4.1 contains a denial of service vulnerability in the removeDotSegments function that loops infinitely when a path segment begins with Unicode line or paragraph separators. Attackers can trigger this by calling removeDotSegments directly or through normalize/resolve functions with IRI handling enabled, causing the Node.js event loop to block indefinitely until heap exhaustion."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "uri-js@4.4.1",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-javascript-plugin-14.6.0.46571-multi.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "status_notes": "This issue affects URI parsing and normalization in uri-js, so it needs an attacker-supplied URI string to be parsed by that library. In the JavaScript/TypeScript analyzer, uri-js is used by the Ajv 6 schema validator inside the bundled ESLint to resolve the identifiers of fixed, built-in rule option schemas. Values from the analyzed project are checked against those schemas without being parsed by uri-js. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-93751",
+        "description": "uri-js through 4.4.1 contains an improper UTF-8 decoding vulnerability in pctDecChars() that decodes invalid and overlong percent-encoded sequences into ASCII metacharacters. Attackers can craft percent-encoded payloads to bypass platform decoder validation and inject path traversal or CRLF sequences that downstream consumers process without filtering."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "uri-js@4.4.1",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-javascript-plugin-14.6.0.46571-multi.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "status_notes": "This issue affects URI parsing and normalization in uri-js, so it needs an attacker-supplied URI string to be parsed by that library. In the JavaScript/TypeScript analyzer, uri-js is used by the Ajv 6 schema validator inside the bundled ESLint to resolve the identifiers of fixed, built-in rule option schemas. Values from the analyzed project are checked against those schemas without being parsed by uri-js. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-118764",
+        "description": "minimatch is a minimal matching utility for converting glob expressions into JavaScript RegExp objects. Starting in 7.0.0 and prior to 11.0.1, src/index.ts implements firstPhasePreProcess() so that, at optimizationLevel 2 or higher, it repeatedly expands attacker-controlled **/.. pattern segments inside a fixpoint loop, allowing generated globParts entries to be processed and expanded again. secondPhasePreProcess() then compares the expanded entries pairwise, so a short malicious glob can cause excessive CPU and memory consumption during pattern compilation. This issue is fixed in version 11.0.1."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "minimatch@10.2.6",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-javascript-plugin-14.6.0.46571-multi.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "This issue affects the optional level 2 pattern optimization in minimatch, so it needs an application to enable that optimization and compile glob patterns supplied by an attacker. In the JavaScript/TypeScript analyzer, minimatch 10.2.6 is used by the TypeScript ESLint parser with the default optimization level, which does not run the affected preprocessing step. The other minimatch copies in the analyzer are versions outside the affected range. Not exploitable."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-138148",
+        "description": "picomatch through 4.0.7 contains a glob filter bypass vulnerability because globstar (**) patterns are compiled without the dotAll flag and fail to match line terminators. Attackers who control file, object key or archive entry names containing newline characters can evade ** deny patterns, causing excluded resources to be included and exposed."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "picomatch@4.0.7",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-javascript-plugin-14.6.0.46571-multi.jar"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "status_notes": "This issue lets a file name that contains a line break escape a ** glob pattern, so it matters when an application relies on such a pattern to exclude files. In the JavaScript/TypeScript analyzer, picomatch decides which CSS syntax and rule set the bundled stylelint linter applies to a stylesheet, and skips stylesheets under node_modules. A user who can add files to the analyzed repository can therefore change which CSS checks run on those files by putting a line break in their names. The effect is on the analysis results of that repository; it does not give code execution or access to data.",
+      "action_statement": "SonarQube Community Build @BUILD@ bundles picomatch 4.0.7 in the JavaScript/TypeScript analyzer, which is affected (picomatch through 4.0.7); upstream has merged a fix but has not published a picomatch release containing it. The effect is limited to the CSS checks applied to files whose names contain line breaks in the analyzed repository. Upgrade to a later SonarQube release once it bundles a fixed picomatch."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140006",
+        "description": "minimatch is a minimal matching utility for converting glob expressions into JavaScript RegExp objects. From 7.4.0 until 11.0.8, minimatch.escape() can produce patterns that do not exclusively match the supplied literal input: leading ! can become negation, leading # can become a comment, braceExpand() can collapse an escaped backslash and reactivate a following magic character when an expanded brace group is present and the installed brace-expansion release has the affected behavior (2.x or 5.0.4 through 5.0.12), and windowsPathsNoEscape combined with magicalBraces can leave braces active. Applications that escape attacker-controlled text and then use the result as an authorization, filtering, or path-selection pattern may match unintended strings or fail to match the intended literal. This issue is fixed in version 11.0.8."
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/sonarsource/sonarqube-community-zip@@BUILD@",
+          "subcomponents": [
+            {
+              "@id": "minimatch@10.2.6",
+              "status_notes": "Bundled via sonarqube-@BUILD@/lib/extensions/sonar-javascript-plugin-14.6.0.46571-multi.jar"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status_notes": "This issue affects the minimatch.escape() helper, so it needs an application to build a glob pattern by escaping attacker-supplied text with that function. In the JavaScript/TypeScript analyzer, minimatch 10.2.6 is used by the TypeScript ESLint parser to match file paths against patterns, and that code does not call minimatch.escape(). The other minimatch copies in the analyzer are versions outside the affected range. Not exploitable."
+    }
+  ]
+}

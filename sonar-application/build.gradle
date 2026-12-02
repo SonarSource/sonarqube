@@ -279,6 +279,8 @@ task zip(type: ParallelZip, dependsOn: [configurations.compileClasspath]) {
   into("${archiveDir}/security/") {
     from vexFiles
     rename { "sonarqube-community-zip-${version}-vex.json" }
+    filteringCharset = 'UTF-8'
+    filter { String line -> line.replace('@BUILD@', version.toString()) }
   }
 
   into("${archiveDir}/licenses") {
