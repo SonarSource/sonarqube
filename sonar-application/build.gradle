@@ -265,23 +265,8 @@ task zip(type: ParallelZip, dependsOn: [configurations.compileClasspath]) {
       exclude 'bin/macosx-universal-64/sonar.sh'
       exclude 'security/report-metadata.json'
       exclude 'security/*vex.json'
-      rename { fileName ->
-        if (fileName == 'CVE-review-and-treatment-status-sqcb.csv') {
-          return "CVE-review-and-treatment-status-sqcb-${version}.csv"
-        } else if (fileName == 'CVE-review-and-treatment-status-sqcb.json') {
-          return "CVE-review-and-treatment-status-sqcb-${version}.json"
-        }
-        return fileName
-      }
+      exclude 'security/CVE-review-and-treatment-status-*'
     }
-  }
-
-  into("${archiveDir}/security/") {
-    from file('src/main/assembly/security/report-metadata.json')
-    filter(ReplaceTokens, tokens: [
-            'generated_at': new Date().format("yyyy-MM-dd'T'HH:mm:ss'Z'", TimeZone.getTimeZone("UTC")),
-            'sqcbVersion': version
-    ])
   }
 
   def vexReports = fileTree(file('src/main/assembly/security')) {
