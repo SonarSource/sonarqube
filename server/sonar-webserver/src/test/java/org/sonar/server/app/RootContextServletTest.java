@@ -161,7 +161,18 @@ class RootContextServletTest {
     "/.well-known/oauth-authorization-server/sonarqube;jsessionid=1",
     "/.well-known/oauth-authorization-server/sonar%2Fqube",
     "/.well-known/oauth-authorization-server//sonarqube",
-    "/.well-known/oauth-protected-resource/sonarqube/mcp"
+    "/.well-known/oauth-protected-resource",
+    "/.well-known/oauth-protected-resource/mcp",
+    "/.well-known/oauth-protected-resource/sonarqube",
+    "/.well-known/oauth-protected-resource/sonarqube/mcp/",
+    "/.well-known/oauth-protected-resource/sonarqube/mcp/extra",
+    "/.well-known/oauth-protected-resource//sonarqube/mcp",
+    "/.well-known/oauth-protected-resource/../../robots.txt/mcp",
+    "/.well-known/oauth-protected-resource/sonarqube/../../../api/system/status/mcp",
+    "/.well-known/oauth-protected-resource/%2e%2e/%2e%2e/api/system/status/mcp",
+    "/.well-known/oauth-protected-resource/./sonarqube/mcp",
+    "/.well-known/oauth-protected-resource/sonarqube;jsessionid=1/mcp",
+    "/.well-known/oauth-protected-resource/sonar%2Fqube/mcp"
   })
   void doGet_whenOtherWellKnownResourceIsRequested_shouldReturn404Status(String path) throws IOException {
     when(config.getInitParameter("webContext")).thenReturn("/sonarqube");
@@ -172,6 +183,41 @@ class RootContextServletTest {
 
     verify(response).setStatus(HttpServletResponse.SC_NOT_FOUND);
     verify(response, never()).sendRedirect(anyString());
+    verify(request, never()).getServletContext();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {
+    "/.well-known/oauth-protected-resource/sonarqube/mcp",
+    "/.well-known/oauth-protected-resource/tools/sonar.qube-1/mcp",
+    "/.well-known/oauth-protected-resource/public-path/mcp"
+  })
+  void doGet_whenProtectedResourceMetadataIsRequested_shouldForwardToWebapp(String path) throws Exception {
+    RequestDispatcher dispatcher = mockWebapp(path);
+
+    underTest.doGet(request, response);
+
+    verify(dispatcher).forward(request, response);
+    verify(response, never()).sendRedirect(anyString());
+  }
+
+  @Test
+  void doHead_whenProtectedResourceMetadataOfWebContextIsRequested_shouldForwardToWebapp() throws Exception {
+    RequestDispatcher dispatcher = mockWebapp("/.well-known/oauth-protected-resource/sonarqube/mcp");
+
+    underTest.doHead(request, response);
+
+    verify(dispatcher).forward(request, response);
+  }
+
+  @Test
+  void doGet_whenProtectedResourceMetadataIsRequestedWithoutWebContext_shouldReturn404Status() {
+    underTest.init(config);
+    when(request.getRequestURI()).thenReturn("/.well-known/oauth-protected-resource/sonarqube/mcp");
+
+    underTest.doGet(request, response);
+
+    verify(response).setStatus(HttpServletResponse.SC_NOT_FOUND);
     verify(request, never()).getServletContext();
   }
 

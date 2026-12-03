@@ -160,7 +160,7 @@ public class PlatformImpl implements Platform {
         + "or the ServletContext is already initialized. Requests to /mcp will not be handled.");
       return;
     }
-    mcp.addMapping("/mcp/*", McpOAuthDiscovery.MCP_PATH, McpOAuthDiscovery.RESOURCE_METADATA_PATH,
+    mcp.addMapping("/mcp/*", McpOAuthDiscovery.MCP_PATH, McpOAuthDiscovery.RESOURCE_METADATA_BASE_PATH + "/*",
       McpOAuthDiscovery.AUTHORIZATION_METADATA_PATH, McpOAuthDiscovery.AUTHORIZATION_METADATA_PATH + "/*");
     mcp.addMapping(McpOAuthDiscovery.AUTHORIZATION_SERVER_PATHS.toArray(String[]::new));
     mcp.setLoadOnStartup(2);

@@ -85,13 +85,16 @@ public class WebPagesFilterTest {
 
   @Test
   public void oauth_metadata_is_not_served_as_html() throws Exception {
-    for (String path : java.util.List.of("/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server",
-      "/.well-known/oauth-authorization-server/sonarqube")) {
+    java.util.List<String> paths = java.util.List.of("/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server",
+      "/.well-known/oauth-authorization-server/sonarqube", "/.well-known/oauth-protected-resource/sonarqube/mcp",
+      "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/sonarqube",
+      "/.well-known/oauth-authorization-server/", "/.well-known/oauth-authorization-server//sonarqube");
+    for (String path : paths) {
       when(request.getRequestURI()).thenReturn(TEST_CONTEXT + path);
       when(request.getContextPath()).thenReturn(TEST_CONTEXT);
       underTest.doFilter(request, response, chain);
     }
-    verify(chain, times(3)).doFilter(request, response);
+    verify(chain, times(paths.size())).doFilter(request, response);
     verifyNoInteractions(webPagesCache, response);
   }
 
@@ -108,7 +111,8 @@ public class WebPagesFilterTest {
 
   @Test
   public void unknown_oauth_paths_return_not_found_without_html_body() throws Exception {
-    for (String path : java.util.List.of("/.well-known/openid-configuration", "/.well-known/unknown", "/oauth2/register", "/oauth2/unknown")) {
+    for (String path : java.util.List.of("/.well-known/openid-configuration", "/.well-known/unknown", "/oauth2/register", "/oauth2/unknown",
+      "/.well-known/oauth-protected-resourcefoo", "/.well-known/oauth-authorization-serverfoo")) {
       HttpServletRequest unknownPathRequest = mock(HttpServletRequest.class);
       HttpServletResponse unknownPathResponse = mock(HttpServletResponse.class);
       when(unknownPathRequest.getRequestURI()).thenReturn(TEST_CONTEXT + path);

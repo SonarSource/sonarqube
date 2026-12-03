@@ -33,6 +33,7 @@ import org.sonar.server.user.UserSession;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -59,11 +60,32 @@ class UserSessionInitializerMcpTest {
   @Test
   void discovery_is_public_even_with_invalid_credentials_and_forced_authentication() {
     for (String path : List.of(McpOAuthDiscovery.RESOURCE_METADATA_PATH, McpOAuthDiscovery.AUTHORIZATION_METADATA_PATH,
-      McpOAuthDiscovery.AUTHORIZATION_METADATA_PATH + "/sonar.v1")) {
+      McpOAuthDiscovery.AUTHORIZATION_METADATA_PATH + "/sonar.v1", McpOAuthDiscovery.RESOURCE_METADATA_BASE_PATH + "/sonar.v1/mcp")) {
       when(request.getRequestURI()).thenReturn("/sonar.v1" + path);
       assertThat(underTest.initUserSession(request, response)).isTrue();
     }
     verifyNoInteractions(authenticator, response);
+  }
+
+  @Test
+  void metadata_lookalike_paths_that_could_resolve_elsewhere_load_the_user_session() {
+    UserSession userSession = mock(UserSession.class);
+    when(userSession.isLoggedIn()).thenReturn(true);
+    when(authenticator.authenticate(request, response)).thenReturn(userSession);
+    List<String> paths = List.of(
+      McpOAuthDiscovery.RESOURCE_METADATA_BASE_PATH,
+      McpOAuthDiscovery.RESOURCE_METADATA_BASE_PATH + "/../../api/system/info",
+      McpOAuthDiscovery.RESOURCE_METADATA_BASE_PATH + "/sonar.v1/../../../api/system/info/mcp",
+      McpOAuthDiscovery.RESOURCE_METADATA_BASE_PATH + "/%2e%2e/api/system/info/mcp",
+      McpOAuthDiscovery.RESOURCE_METADATA_BASE_PATH + "/sonar.v1;jsessionid=1/mcp",
+      McpOAuthDiscovery.AUTHORIZATION_METADATA_PATH + "/../api/system/info",
+      McpOAuthDiscovery.AUTHORIZATION_METADATA_PATH + "//sonar.v1");
+    for (String path : paths) {
+      when(request.getRequestURI()).thenReturn("/sonar.v1" + path);
+      assertThat(underTest.initUserSession(request, response)).isTrue();
+      underTest.removeUserSession();
+    }
+    verify(authenticator, times(paths.size())).authenticate(request, response);
   }
 
   @Test

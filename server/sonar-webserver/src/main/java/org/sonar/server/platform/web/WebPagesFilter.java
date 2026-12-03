@@ -30,6 +30,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Stream;
 import org.sonar.api.web.UrlPattern;
 import org.sonar.server.authentication.McpOAuthDiscovery;
 import org.sonar.server.platform.PlatformImpl;
@@ -57,7 +58,6 @@ public class WebPagesFilter implements Filter {
     .excludes(patterns())
     .excludes("/api/v2/*")
     .excludes("/mcp/*", "/mcp")
-    .excludes(McpOAuthDiscovery.RESOURCE_METADATA_PATH, McpOAuthDiscovery.AUTHORIZATION_METADATA_PATH, McpOAuthDiscovery.AUTHORIZATION_METADATA_PATH + "/*")
     .excludes(McpOAuthDiscovery.AUTHORIZATION_SERVER_PATHS)
     .build();
 
@@ -82,7 +82,7 @@ public class WebPagesFilter implements Filter {
     HttpServletRequest httpServletRequest = (HttpServletRequest) request;
     HttpServletResponse httpServletResponse = (HttpServletResponse) response;
     String path = removeStart(httpServletRequest.getRequestURI(), httpServletRequest.getContextPath());
-    if (!URL_PATTERN.matches(path)) {
+    if (!URL_PATTERN.matches(path) || isMcpMetadataMapping(path)) {
       chain.doFilter(request, response);
       return;
     }
@@ -96,6 +96,11 @@ public class WebPagesFilter implements Filter {
 
     String htmlContent = requireNonNull(webPagesCache.getContent(path));
     write(htmlContent, httpServletResponse.getOutputStream(), UTF_8);
+  }
+
+  private static boolean isMcpMetadataMapping(String path) {
+    return Stream.of(McpOAuthDiscovery.RESOURCE_METADATA_BASE_PATH, McpOAuthDiscovery.AUTHORIZATION_METADATA_PATH)
+      .anyMatch(base -> path.equals(base) || path.startsWith(base + "/"));
   }
 
   @Override
