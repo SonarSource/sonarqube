@@ -54,6 +54,7 @@ public final class SonarQubeSchema {
     "arch_graph_metadata",
     "arch_model_patterns",
     "arch_models",
+    "arch_org_models",
     "arch_org_placeholders",
     "arch_org_sdks",
     "arch_patterns",

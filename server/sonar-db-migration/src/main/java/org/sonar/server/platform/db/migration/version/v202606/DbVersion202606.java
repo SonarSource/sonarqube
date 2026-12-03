@@ -63,6 +63,7 @@ public class DbVersion202606 implements DbVersion {
       .add(2026_06_032, "No-op: populate 'issue_count_latest' from 'issue_count_history' (not used anymore)", PopulateIssueCountLatest.class)
       .add(2026_06_033, "Change 'sca_ref_kev_vulns' calendar date columns to DATE type", ChangeScaRefdbKevVulnerabilitiesDateColumnsToDateType.class)
       .add(2026_06_034, "Rename the group-notification banner channel key", UpdateNotificationGroupSubscriptionsBannerChannel.class)
-      .add(2026_06_035, "Create table 'arch_assertions'", CreateArchAssertionsTable.class);
+      .add(2026_06_035, "Create table 'arch_assertions'", CreateArchAssertionsTable.class)
+      .add(2026_06_036, "Create table 'arch_org_models'", CreateArchOrgModelsTable.class);
   }
 }
