@@ -12,3 +12,37 @@
 /.claude/skills/capability-extraction/ @sonarsource/platform-enterprise-architecture
 /scripts/ @SonarSource/platform-server-squad
 /sonar-application/src/main/assembly/security/ @SonarSource/information-security-product-security-squad
+
+/server/sonar-ce-common/src/main/java/org/sonar/ce/queue/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-common/src/main/java/org/sonar/ce/common/scanner/ @sonarsource/code-orchestration-analysis-processing-squad
+
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/analysis/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/api/posttask/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/component/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/duplication/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/filemove/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/formula/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/history/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/issue/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/language/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/locations/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/measure/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/metric/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/purge/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/scanner/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/scm/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/source/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/step/ @sonarsource/code-orchestration-analysis-processing-squad
+
+/server/sonar-db-dao/src/main/java/org/sonar/db/component/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-db-dao/src/main/java/org/sonar/db/duplication/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-db-dao/src/main/java/org/sonar/db/issue/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-db-dao/src/main/java/org/sonar/db/measure/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-db-dao/src/main/java/org/sonar/db/metric/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-db-dao/src/main/java/org/sonar/db/purge/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-db-dao/src/main/java/org/sonar/db/rule/ @sonarsource/code-orchestration-analysis-processing-squad
+
+/server/sonar-webserver-webapi/src/main/java/org/sonar/server/ce/ws/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-webserver-webapi/src/main/java/org/sonar/server/ce/queue/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-webserver-webapi/src/main/java/org/sonar/server/component/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-webserver-webapi/src/main/java/org/sonar/server/rule/ @sonarsource/code-orchestration-analysis-processing-squad
