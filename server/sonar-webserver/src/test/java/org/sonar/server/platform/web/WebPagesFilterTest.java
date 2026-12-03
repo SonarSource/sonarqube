@@ -34,6 +34,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 public class WebPagesFilterTest {
@@ -105,6 +106,23 @@ public class WebPagesFilterTest {
     verifyNoInteractions(webPagesCache, response);
   }
 
+  @Test
+  public void unknown_oauth_paths_return_not_found_without_html_body() throws Exception {
+    for (String path : java.util.List.of("/.well-known/openid-configuration", "/.well-known/unknown", "/oauth2/register", "/oauth2/unknown")) {
+      HttpServletRequest unknownPathRequest = mock(HttpServletRequest.class);
+      HttpServletResponse unknownPathResponse = mock(HttpServletResponse.class);
+      when(unknownPathRequest.getRequestURI()).thenReturn(TEST_CONTEXT + path);
+      when(unknownPathRequest.getContextPath()).thenReturn(TEST_CONTEXT);
+
+      underTest.doFilter(unknownPathRequest, unknownPathResponse, chain);
+
+      verify(unknownPathResponse).setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+      verify(unknownPathResponse).setStatus(404);
+      verifyNoMoreInteractions(unknownPathResponse);
+    }
+    verifyNoInteractions(chain, webPagesCache);
+  }
+
   static class StringOutputStream extends ServletOutputStream {
     private final StringBuilder buf = new StringBuilder();
 
@@ -121,16 +139,18 @@ public class WebPagesFilterTest {
       // no-op, this stream does not support async write listeners
     }
 
+    @Override
     public void write(byte[] b) {
       this.buf.append(new String(b));
     }
 
+    @Override
     public void write(byte[] b, int off, int len) {
       this.buf.append(new String(b, off, len));
     }
 
     public void write(int b) {
-      byte[] bytes = new byte[] {(byte) b};
+      byte[] bytes = {(byte) b};
       this.buf.append(new String(bytes));
     }
 

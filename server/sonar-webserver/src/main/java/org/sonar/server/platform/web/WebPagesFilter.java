@@ -29,6 +29,7 @@ import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
 import org.sonar.api.web.UrlPattern;
 import org.sonar.server.authentication.McpOAuthDiscovery;
 import org.sonar.server.platform.PlatformImpl;
@@ -49,6 +50,7 @@ public class WebPagesFilter implements Filter {
 
   private static final String CACHE_CONTROL_HEADER = "Cache-Control";
   private static final String CACHE_CONTROL_VALUE = "no-cache, no-store, must-revalidate";
+  private static final List<String> NOT_FOUND_PREFIXES = List.of("/.well-known/", "/oauth2/");
 
   private static final UrlPattern URL_PATTERN = UrlPattern
     .builder()
@@ -84,9 +86,13 @@ public class WebPagesFilter implements Filter {
       chain.doFilter(request, response);
       return;
     }
+    httpServletResponse.setHeader(CACHE_CONTROL_HEADER, CACHE_CONTROL_VALUE);
+    if (NOT_FOUND_PREFIXES.stream().anyMatch(path::startsWith)) {
+      httpServletResponse.setStatus(HttpServletResponse.SC_NOT_FOUND);
+      return;
+    }
     httpServletResponse.setContentType(HTML);
     httpServletResponse.setCharacterEncoding(UTF_8.name().toLowerCase(ENGLISH));
-    httpServletResponse.setHeader(CACHE_CONTROL_HEADER, CACHE_CONTROL_VALUE);
 
     String htmlContent = requireNonNull(webPagesCache.getContent(path));
     write(htmlContent, httpServletResponse.getOutputStream(), UTF_8);
