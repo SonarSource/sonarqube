@@ -230,7 +230,12 @@ public class IssueIndexerIT {
     ComponentDto file = db.components().insertComponent(newFileDto(project, dir, "F1"));
     db.issues().insert(rule, project, file);
 
-    underTest.indexAllIssues();
+    SecurityStandards.setCasaCategoriesByCwe(Map.of("326", Set.of("6.2.3", "6.2.4", "6.2.7", "9.1.2")));
+    try {
+      underTest.indexAllIssues();
+    } finally {
+      SecurityStandards.resetCasaCategoriesByCwe();
+    }
 
     IssueDoc doc = es.getDocuments(TYPE_ISSUE, IssueDoc.class).get(0);
     assertThat(doc.getCwe()).containsExactlyInAnyOrder("123", "863", "326");
@@ -238,7 +243,7 @@ public class IssueIndexerIT {
     assertThat(doc.getOwaspAsvs40()).containsExactlyInAnyOrder("2.1.1");
     assertThat(doc.getSansTop25()).containsExactlyInAnyOrder(SANS_TOP_25_POROUS_DEFENSES);
     assertThat(doc.getStigAsdV5R3()).containsExactlyInAnyOrder("V-222400");
-    assertThat(doc.getCasa()).containsExactly("6.2.3", "9.1.2", "6.2.7", "6.2.4");
+    assertThat(doc.getCasa()).containsExactlyInAnyOrder("6.2.3", "9.1.2", "6.2.7", "6.2.4");
   }
 
   @Test

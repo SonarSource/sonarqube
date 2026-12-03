@@ -21,16 +21,17 @@ package org.sonar.server.security;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Ordering;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -40,6 +41,7 @@ import javax.annotation.concurrent.Immutable;
 import org.sonar.api.server.rule.RulesDefinition.OwaspAsvsVersion;
 import org.sonar.api.server.rule.RulesDefinition.PciDssVersion;
 import org.sonar.api.server.rule.RulesDefinition.StigVersion;
+import org.sonarsource.compliancereports.reports.CategoryTree;
 
 import static java.util.Arrays.asList;
 import static java.util.Arrays.stream;
@@ -54,15 +56,17 @@ import static org.sonar.server.security.SecurityStandards.VulnerabilityProbabili
 public final class SecurityStandards {
 
   public static final String UNKNOWN_STANDARD = "unknown";
+  private static final int PRIMARY_CATEGORY_OFFSET = 1;
+  private static final String DEPRECATED_SINCE_VERSION = "10.0";
 
   /**
-   * @deprecated SansTop25 report is outdated, it has been completely deprecated in version 10.0 and will be removed from version 11.0
+   * @deprecated SansTop25 report is outdated, it has been completely deprecated in version {@value #DEPRECATED_SINCE_VERSION} and will be removed from version 11.0
    */
-  @Deprecated(since = "10.0", forRemoval = true)
+  @Deprecated(since = DEPRECATED_SINCE_VERSION, forRemoval = true)
   public static final String SANS_TOP_25_INSECURE_INTERACTION = "insecure-interaction";
-  @Deprecated(since = "10.0", forRemoval = true)
+  @Deprecated(since = DEPRECATED_SINCE_VERSION, forRemoval = true)
   public static final String SANS_TOP_25_RISKY_RESOURCE = "risky-resource";
-  @Deprecated(since = "10.0", forRemoval = true)
+  @Deprecated(since = DEPRECATED_SINCE_VERSION, forRemoval = true)
   public static final String SANS_TOP_25_POROUS_DEFENSES = "porous-defenses";
 
   private static final String OWASP_MOBILE_TOP10_2024_PREFIX = "owaspMobileTop10-2024:";
@@ -72,20 +76,36 @@ public final class SecurityStandards {
   private static final String PCI_DSS_40_PREFIX = PciDssVersion.V4_0.prefix() + ":";
   private static final String OWASP_ASVS_40_PREFIX = OwaspAsvsVersion.V4_0.prefix() + ":";
   private static final String CWE_PREFIX = "cwe:";
+  private static final String CWE_787 = "787";
+  private static final String CWE_125 = "125";
+  private static final String CWE_416 = "416";
+  private static final String CWE_352 = "352";
+  private static final String CWE_434 = "434";
+  private static final String CWE_306 = "306";
+  private static final String CWE_190 = "190";
+  private static final String CWE_502 = "502";
+  private static final String CWE_287 = "287";
+  private static final String CWE_476 = "476";
+  private static final String CWE_798 = "798";
+  private static final String CWE_119 = "119";
+  private static final String CWE_862 = "862";
+  private static final String CWE_918 = "918";
+  private static final String CWE_326 = "326";
+  private static final String CWE_611 = "611";
   // See https://www.sans.org/top25-software-errors
 
   /**
-   * @deprecated SansTop25 report is outdated, it has been completely deprecated in version 10.0 and will be removed from version 11.0
+   * @deprecated SansTop25 report is outdated, it has been completely deprecated in version {@value #DEPRECATED_SINCE_VERSION} and will be removed from version 11.0
    */
-  @Deprecated(since = "10.0", forRemoval = true)
+  @Deprecated(since = DEPRECATED_SINCE_VERSION, forRemoval = true)
   private static final Set<String> INSECURE_CWE = new HashSet<>(asList("89", "78", "79", "434", "352", "601"));
-  @Deprecated(since = "10.0", forRemoval = true)
+  @Deprecated(since = DEPRECATED_SINCE_VERSION, forRemoval = true)
   private static final Set<String> RISKY_CWE = new HashSet<>(asList("120", "22", "494", "829", "676", "131", "134", "190"));
-  @Deprecated(since = "10.0", forRemoval = true)
+  @Deprecated(since = DEPRECATED_SINCE_VERSION, forRemoval = true)
   private static final Set<String> POROUS_CWE = new HashSet<>(asList("306", "862", "798", "311", "807", "250", "863", "732", "327", "307", "759"));
 
   /**
-   * @deprecated SansTop25 report is outdated, it has been completely deprecated in version 10.0 and will be removed from version 11.0
+   * @deprecated SansTop25 report is outdated, it has been completely deprecated in version {@value #DEPRECATED_SINCE_VERSION} and will be removed from version 11.0
    */
   @Deprecated
   public static final Map<String, Set<String>> CWES_BY_SANS_TOP_25 = ImmutableMap.of(
@@ -94,20 +114,20 @@ public final class SecurityStandards {
     SANS_TOP_25_POROUS_DEFENSES, POROUS_CWE);
 
   // https://cwe.mitre.org/top25/archive/2021/2021_cwe_top25.html
-  public static final List<String> CWE_TOP25_2021 = List.of("787", "79", "125", "20", "78", "89", "416", "22", "352", "434", "306", "190", "502", "287", "476",
-    "798", "119", "862", "276", "200", "522", "732", "611", "918", "77");
+  public static final List<String> CWE_TOP25_2021 = List.of(CWE_787, "79", CWE_125, "20", "78", "89", CWE_416, "22", CWE_352, CWE_434, CWE_306, CWE_190, CWE_502, CWE_287, CWE_476,
+    CWE_798, CWE_119, CWE_862, "276", "200", "522", "732", CWE_611, CWE_918, "77");
 
   // https://cwe.mitre.org/top25/archive/2022/2022_cwe_top25.html
-  public static final List<String> CWE_TOP25_2022 = List.of("787", "79", "89", "20", "125", "78", "416", "22", "352", "434", "476", "502", "190", "287", "798",
-    "862", "77", "306", "119", "276", "918", "362", "400", "611", "94");
+  public static final List<String> CWE_TOP25_2022 = List.of(CWE_787, "79", "89", "20", CWE_125, "78", CWE_416, "22", CWE_352, CWE_434, CWE_476, CWE_502, CWE_190, CWE_287, CWE_798,
+    CWE_862, "77", CWE_306, CWE_119, "276", CWE_918, "362", "400", CWE_611, "94");
 
   // https://cwe.mitre.org/top25/archive/2023/2023_top25_list.html#tableView
-  public static final List<String> CWE_TOP25_2023 = List.of("787", "79", "89", "416", "78", "20", "125", "22", "352", "434", "862", "476", "287", "190", "502",
-    "77", "119", "798", "918", "306", "362", "269", "94", "863", "276");
+  public static final List<String> CWE_TOP25_2023 = List.of(CWE_787, "79", "89", CWE_416, "78", "20", CWE_125, "22", CWE_352, CWE_434, CWE_862, CWE_476, CWE_287, CWE_190, CWE_502,
+    "77", CWE_119, CWE_798, CWE_918, CWE_306, "362", "269", "94", "863", "276");
 
   // https://cwe.mitre.org/top25/archive/2024/2024_cwe_top25.html#tableView
-  public static final List<String> CWE_TOP25_2024 = List.of("79", "787", "89", "352", "22", "125", "78", "416", "862", "434", "94", "20", "77", "287", "269",
-    "502", "200", "863", "918", "119", "476", "798", "190", "400", "306");
+  public static final List<String> CWE_TOP25_2024 = List.of("79", CWE_787, "89", CWE_352, "22", CWE_125, "78", CWE_416, CWE_862, CWE_434, "94", "20", "77", CWE_287, "269",
+    CWE_502, "200", "863", CWE_918, CWE_119, CWE_476, CWE_798, CWE_190, "400", CWE_306);
 
   public static final String CWE_YEAR_2021 = "2021";
   public static final String CWE_YEAR_2022 = "2022";
@@ -171,7 +191,7 @@ public final class SecurityStandards {
       if (score == null) {
         return Optional.empty();
       }
-      return Arrays.stream(values())
+      return stream(values())
         .filter(t -> t.score == score)
         .findFirst();
     }
@@ -311,7 +331,7 @@ public final class SecurityStandards {
 
   public static final Map<SQCategory, Set<String>> CWES_BY_SQ_CATEGORY = ImmutableMap.<SQCategory, Set<String>>builder()
     .put(SQCategory.MALICIOUS_DEPENDENCIES, Set.of("1395"))
-    .put(SQCategory.BUFFER_OVERFLOW, Set.of("119", "120", "131", "676", "788"))
+    .put(SQCategory.BUFFER_OVERFLOW, Set.of(CWE_119, "120", "131", "676", "788"))
     .put(SQCategory.SQL_INJECTION, Set.of("89", "564", "943"))
     .put(SQCategory.COMMAND_INJECTION, Set.of("77", "78", "88", "214"))
     .put(SQCategory.PATH_TRAVERSAL_INJECTION, Set.of("22"))
@@ -319,16 +339,16 @@ public final class SecurityStandards {
     .put(SQCategory.XPATH_INJECTION, Set.of("643"))
     .put(SQCategory.RCE, Set.of("94", "95"))
     .put(SQCategory.DOS, Set.of("400", "624"))
-    .put(SQCategory.SSRF, Set.of("918"))
-    .put(SQCategory.CSRF, Set.of("352"))
+    .put(SQCategory.SSRF, Set.of(CWE_918))
+    .put(SQCategory.CSRF, Set.of(CWE_352))
     .put(SQCategory.XSS, Set.of("79", "80", "81", "82", "83", "84", "85", "86", "87"))
     .put(SQCategory.LOG_INJECTION, Set.of("117"))
     .put(SQCategory.HTTP_RESPONSE_SPLITTING, Set.of("113"))
     .put(SQCategory.OPEN_REDIRECT, Set.of("601"))
-    .put(SQCategory.XXE, Set.of("611", "827"))
-    .put(SQCategory.OBJECT_INJECTION, Set.of("134", "470", "502"))
-    .put(SQCategory.WEAK_CRYPTOGRAPHY, Set.of("295", "297", "321", "322", "323", "324", "325", "326", "327", "328", "330", "780"))
-    .put(SQCategory.AUTH, Set.of("798", "640", "620", "549", "522", "521", "263", "262", "261", "259", "308"))
+    .put(SQCategory.XXE, Set.of(CWE_611, "827"))
+    .put(SQCategory.OBJECT_INJECTION, Set.of("134", "470", CWE_502))
+    .put(SQCategory.WEAK_CRYPTOGRAPHY, Set.of("295", "297", "321", "322", "323", "324", "325", CWE_326, "327", "328", "330", "780"))
+    .put(SQCategory.AUTH, Set.of(CWE_798, "640", "620", "549", "522", "521", "263", "262", "261", "259", "308"))
     .put(SQCategory.INSECURE_CONF, Set.of("102", "215", "346", "614", "489", "942"))
     .put(SQCategory.FILE_MANIPULATION, Set.of("97", "73"))
     .put(SQCategory.ENCRYPTION_OF_SENSITIVE_DATA, Set.of("311", "315", "319"))
@@ -365,6 +385,7 @@ public final class SecurityStandards {
     "MASVS-PRIVACY-4");
   public static final Ordering<String> OWASP_MASVS_CATEGORY_KEYS_ORDERING = Ordering.explicit(OWASP_MASVS_CATEGORIES);
 
+  // Fallback for editions that do not load the private metadata-backed mapping provider.
   public static final Map<String, String> CWES_BY_CASA_CATEGORY;
 
   static {
@@ -412,12 +433,12 @@ public final class SecurityStandards {
     map.put("5.3.7", "90");
     map.put("5.3.8", "78");
     map.put("5.3.9", "829");
-    map.put("5.5.2", "611");
+    map.put("5.5.2", CWE_611);
     map.put("6.1.1", "311");
     map.put("6.2.1", "310");
-    map.put("6.2.3", "326");
-    map.put("6.2.4", "326");
-    map.put("6.2.7", "326");
+    map.put("6.2.3", CWE_326);
+    map.put("6.2.4", CWE_326);
+    map.put("6.2.7", CWE_326);
     map.put("6.2.8", "385");
     map.put("6.3.2", "338");
     map.put("6.4.2", "320");
@@ -426,7 +447,7 @@ public final class SecurityStandards {
     map.put("8.2.2", "922");
     map.put("8.3.1", "319");
     map.put("8.3.5", "532");
-    map.put("9.1.2", "326");
+    map.put("9.1.2", CWE_326);
     map.put("9.2.1", "295");
     map.put("9.2.4", "299");
     map.put("10.3.2", "353");
@@ -444,6 +465,9 @@ public final class SecurityStandards {
     map.put("14.5.2", "346");
     CWES_BY_CASA_CATEGORY = Collections.unmodifiableMap(map);
   }
+
+  private static final AtomicReference<Map<String, Set<String>>> CASA_CATEGORIES_BY_CWE = new AtomicReference<>(
+    createFallbackCasaCategoriesByCwe());
 
   public static final List<String> CASA_ROOT_CATEGORIES = IntStream.rangeClosed(1, 14).mapToObj(String::valueOf).collect(Collectors.toUnmodifiableList());
 
@@ -503,7 +527,7 @@ public final class SecurityStandards {
   }
 
   /**
-   * @deprecated SansTop25 report is outdated, it has been completely deprecated in version 10.0 and will be removed from version 11.0
+   * @deprecated SansTop25 report is outdated, it has been completely deprecated in version {@value #DEPRECATED_SINCE_VERSION} and will be removed from version 11.0
    */
   @Deprecated
   public Set<String> getSansTop25() {
@@ -526,21 +550,26 @@ public final class SecurityStandards {
   }
 
   /**
-   * @throws IllegalStateException if {@code securityStandards} maps to multiple {@link SQCategory SQCategories}
+   * Converts standards into the primary category and retains other matching categories as ignored.
    */
   public static SecurityStandards fromSecurityStandards(Set<String> securityStandards) {
     Set<String> standards = securityStandards.stream().filter(Objects::nonNull).collect(Collectors.toSet());
     Set<String> cwe = toCwes(standards);
     List<SQCategory> sq = toSortedSQCategories(cwe);
     SQCategory sqCategory = sq.iterator().next();
-    Set<SQCategory> ignoredSQCategories = sq.stream().skip(1).collect(Collectors.toSet());
+    Set<SQCategory> ignoredSQCategories = sq.stream().skip(PRIMARY_CATEGORY_OFFSET).collect(Collectors.toSet());
     Set<String> casaCategories = toCasaCategories(cwe);
     return new SecurityStandards(standards, cwe, casaCategories, sqCategory, ignoredSQCategories);
   }
 
   public static Set<String> getRequirementsForCategoryAndLevel(String category, int level) {
-    return OWASP_ASVS_40_REQUIREMENTS_BY_LEVEL.get(level).stream()
-      .filter(req -> req.startsWith(category + "."))
+    List<String> requirements = OWASP_ASVS_40_REQUIREMENTS_BY_LEVEL.get(level);
+    if (requirements == null) {
+      return Set.of();
+    }
+    String categoryPrefix = category + ".";
+    return requirements.stream()
+      .filter(req -> req.startsWith(categoryPrefix))
       .collect(Collectors.toSet());
   }
 
@@ -564,21 +593,23 @@ public final class SecurityStandards {
   }
 
   private static Set<String> toCweTop25(Set<String> cwe) {
-    return CWES_BY_CWE_TOP_25
-      .entrySet()
-      .stream()
-      .filter(e -> cwe.stream().anyMatch(e.getValue()::contains))
-      .map(Map.Entry::getKey)
-      .collect(Collectors.toSet());
+    return findMatchingStandards(CWES_BY_CWE_TOP_25, cwe);
   }
 
-  private static Set<String> toSansTop25(Collection<String> cwe) {
-    return CWES_BY_SANS_TOP_25
-      .entrySet()
-      .stream()
-      .filter(e -> cwe.stream().anyMatch(e.getValue()::contains))
-      .map(Map.Entry::getKey)
-      .collect(Collectors.toSet());
+  private static Set<String> toSansTop25(Set<String> cwe) {
+    return findMatchingStandards(CWES_BY_SANS_TOP_25, cwe);
+  }
+
+  private static Set<String> findMatchingStandards(
+    Map<String, ? extends Collection<String>> standardsByKey,
+    Set<String> cwe) {
+    Set<String> matchingStandards = new HashSet<>();
+    for (var entry : standardsByKey.entrySet()) {
+      if (!Collections.disjoint(entry.getValue(), cwe)) {
+        matchingStandards.add(entry.getKey());
+      }
+    }
+    return matchingStandards;
   }
 
   private static List<SQCategory> toSortedSQCategories(Collection<String> cwe) {
@@ -591,11 +622,76 @@ public final class SecurityStandards {
     return result.isEmpty() ? singletonList(SQCategory.OTHERS) : result;
   }
 
+  public static void setCasaCategoriesByCwe(Map<String, Set<String>> categoriesByCwe) {
+    CASA_CATEGORIES_BY_CWE.set(immutableCopyOfCategoriesByCwe(categoriesByCwe));
+  }
+
+  public static void resetCasaCategoriesByCwe() {
+    CASA_CATEGORIES_BY_CWE.set(createFallbackCasaCategoriesByCwe());
+  }
+
+  private static Map<String, Set<String>> createFallbackCasaCategoriesByCwe() {
+    var categoriesByCwe = new HashMap<String, Set<String>>();
+    for (var entry : CWES_BY_CASA_CATEGORY.entrySet()) {
+      String cwe = entry.getValue();
+      if (cwe != null) {
+        categoriesByCwe.computeIfAbsent(cwe, ignored -> new HashSet<>()).add(entry.getKey());
+      }
+    }
+    return immutableCopyOfCategoriesByCwe(categoriesByCwe);
+  }
+
+  public static CategoryTree requireCasaMetadata(@Nullable CategoryTree metadata) {
+    if (metadata == null) {
+      throw new IllegalStateException("CASA report metadata is missing");
+    }
+    return metadata;
+  }
+
+  static Map<String, Set<String>> buildCategoriesByCwe(Set<CategoryTree.CategoryTreeNode> nodes) {
+    var categoriesByCwe = new HashMap<String, Set<String>>();
+    Set<CategoryTree.CategoryTreeNode> nodesOnPath = Collections.newSetFromMap(new IdentityHashMap<>());
+    collectCategoriesByCwe(nodes, categoriesByCwe, nodesOnPath);
+    return immutableCopyOfCategoriesByCwe(categoriesByCwe);
+  }
+
+  private static Map<String, Set<String>> immutableCopyOfCategoriesByCwe(Map<String, Set<String>> categoriesByCwe) {
+    var immutableCategoriesByCwe = new HashMap<String, Set<String>>();
+    for (var entry : categoriesByCwe.entrySet()) {
+      immutableCategoriesByCwe.put(entry.getKey(), Set.copyOf(entry.getValue()));
+    }
+    return Map.copyOf(immutableCategoriesByCwe);
+  }
+
+  /** Registers category mappings from a metadata tree for issue indexing. */
+  public static void initializeCasaCategoriesFromTree(Set<CategoryTree.CategoryTreeNode> nodes) {
+    CASA_CATEGORIES_BY_CWE.set(buildCategoriesByCwe(nodes));
+  }
+
+  private static void collectCategoriesByCwe(
+    Set<CategoryTree.CategoryTreeNode> nodes,
+    Map<String, Set<String>> categoriesByCwe,
+    Set<CategoryTree.CategoryTreeNode> nodesOnPath) {
+    for (var node : nodes) {
+      if (!nodesOnPath.add(node)) {
+        continue;
+      }
+      if (node.cwes() != null) {
+        node.cwes().forEach(cwe -> categoriesByCwe.computeIfAbsent(cwe, ignored -> new HashSet<>()).add(node.key()));
+      }
+      collectCategoriesByCwe(node.children(), categoriesByCwe, nodesOnPath);
+      nodesOnPath.remove(node);
+    }
+  }
+
   private static Set<String> toCasaCategories(Set<String> cwe) {
-    return CWES_BY_CASA_CATEGORY
-      .keySet()
-      .stream()
-      .filter(k -> cwe.contains(CWES_BY_CASA_CATEGORY.get(k)))
+    if (cwe.contains(UNKNOWN_STANDARD)) {
+      return Set.of();
+    }
+
+    Map<String, Set<String>> categoriesByCwe = CASA_CATEGORIES_BY_CWE.get();
+    return cwe.stream()
+      .flatMap(cweId -> categoriesByCwe.getOrDefault(cweId, Set.of()).stream())
       .collect(Collectors.toSet());
   }
 
