@@ -211,7 +211,7 @@ public class GitLabSettings implements DevOpsPlatformSettings {
         .description("Only members of these groups (and sub-groups) will be allowed to authenticate. " +
           "Please enter the group slug as it appears in the GitLab URL, for instance `my-gitlab-group`. " +
           "If you use Auto-provisioning, only members of these groups (and sub-groups) will be provisioned. " +
-          "Ignored when 'Allow all groups' is enabled.")
+          "With Just-in-Time provisioning, this is only enforced when 'Synchronize user groups' is enabled. Ignored when 'Allow all groups' is enabled.")
         .multiValues(true)
         .category(CATEGORY)
         .subCategory(SUBCATEGORY)
