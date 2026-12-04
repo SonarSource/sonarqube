@@ -69,6 +69,16 @@ class SecurityStandardsTest {
   }
 
   @Test
+  void cwe2025_hasExactlyTheMitreMembershipAndRanking() {
+    assertThat(SecurityStandards.CWES_BY_CWE_TOP_25.get("2025")).containsExactly(
+      "79", "89", "352", "862", "787", "22", "416", "125", "78", "94", "120", "434", "476",
+      "121", "502", "122", "863", "20", "284", "200", "306", "918", "77", "639", "770");
+    assertThat(SecurityStandards.CWES_BY_CWE_TOP_25.get("2024"))
+      .contains("119", "190", "269", "287", "400", "798")
+      .doesNotContain("120", "121", "122", "284", "639", "770");
+  }
+
+  @Test
   void fromSecurityStandards_from_empty_set_has_SQCategory_OTHERS() {
     SecurityStandards securityStandards = fromSecurityStandards(emptySet());
 
@@ -122,7 +132,7 @@ class SecurityStandardsTest {
   void fromSecurityStandards_withCweTop25Cwe_returnsMatchingYears() {
     SecurityStandards securityStandards = fromSecurityStandards(singleton(CWE_STANDARD_PREFIX + "787"));
 
-    assertThat(securityStandards.getCweTop25()).containsExactlyInAnyOrder("2021", "2022", "2023", "2024");
+    assertThat(securityStandards.getCweTop25()).containsExactlyInAnyOrder("2021", "2022", "2023", "2024", "2025");
   }
 
   @Test

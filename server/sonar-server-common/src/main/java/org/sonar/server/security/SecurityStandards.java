@@ -129,16 +129,21 @@ public final class SecurityStandards {
   public static final List<String> CWE_TOP25_2024 = List.of("79", CWE_787, "89", CWE_352, "22", CWE_125, "78", CWE_416, CWE_862, CWE_434, "94", "20", "77", CWE_287, "269",
     CWE_502, "200", "863", CWE_918, CWE_119, CWE_476, CWE_798, CWE_190, "400", CWE_306);
 
+  public static final List<String> CWE_TOP25_2025 = List.of("79", "89", "352", "862", "787", "22", "416", "125", "78", "94", "120", "434", "476", "121", "502",
+    "122", "863", "20", "284", "200", "306", "918", "77", "639", "770");
+
   public static final String CWE_YEAR_2021 = "2021";
   public static final String CWE_YEAR_2022 = "2022";
   public static final String CWE_YEAR_2023 = "2023";
   public static final String CWE_YEAR_2024 = "2024";
+  public static final String CWE_YEAR_2025 = "2025";
 
   public static final Map<String, List<String>> CWES_BY_CWE_TOP_25 = Map.of(
     CWE_YEAR_2021, CWE_TOP25_2021,
     CWE_YEAR_2022, CWE_TOP25_2022,
     CWE_YEAR_2023, CWE_TOP25_2023,
-    CWE_YEAR_2024, CWE_TOP25_2024);
+    CWE_YEAR_2024, CWE_TOP25_2024,
+    CWE_YEAR_2025, CWE_TOP25_2025);
 
   private static final List<String> OWASP_ASVS_40_LEVEL_1 = List.of("2.1.1", "2.1.10", "2.1.11", "2.1.12", "2.1.2", "2.1.3", "2.1.4", "2.1.5", "2.1.6", "2.1.7", "2.1.8", "2.1.9",
     "2.10.1", "2.10.2", "2.10.3", "2.10.4", "2.2.1", "2.2.2", "2.2.3", "2.3.1", "2.5.1", "2.5.2", "2.5.3", "2.5.4", "2.5.5", "2.5.6", "2.7.1", "2.7.2", "2.7.3", "2.7.4", "2.8.1",
