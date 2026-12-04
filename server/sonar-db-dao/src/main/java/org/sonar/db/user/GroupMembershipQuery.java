@@ -27,7 +27,8 @@ import org.apache.commons.lang3.StringUtils;
 
 import static com.google.common.base.MoreObjects.firstNonNull;
 import static com.google.common.base.Preconditions.checkArgument;
-import static org.apache.commons.lang3.Strings.CS;
+import static org.sonar.db.DaoUtils.buildLikeValue;
+import static org.sonar.db.WildcardPosition.BEFORE_AND_AFTER;
 
 public class GroupMembershipQuery {
 
@@ -62,13 +63,7 @@ public class GroupMembershipQuery {
   }
 
   private static String groupSearchToSql(@Nullable String s) {
-    String sql = null;
-    if (s != null) {
-      sql = CS.replace(StringUtils.upperCase(s), "%", "/%");
-      sql = CS.replace(sql, "_", "/_");
-      sql = "%" + sql + "%";
-    }
-    return sql;
+    return s == null ? null : buildLikeValue(StringUtils.upperCase(s), BEFORE_AND_AFTER);
   }
 
   @CheckForNull

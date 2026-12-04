@@ -27,7 +27,8 @@ import java.util.Set;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
 
-import static org.apache.commons.lang3.Strings.CS;
+import static org.sonar.db.DaoUtils.buildLikeValue;
+import static org.sonar.db.WildcardPosition.BEFORE_AND_AFTER;
 
 public class UserQuery {
   private final String searchText;
@@ -56,21 +57,18 @@ public class UserQuery {
     this.userUuids = new HashSet<>(userUuids);
   }
 
-  private UserQuery(@Nullable String searchText, @Nullable Boolean isActive, @Nullable String isManagedSqlClause,
-    @Nullable OffsetDateTime lastConnectionDateFrom, @Nullable OffsetDateTime lastConnectionDateTo,
-    @Nullable OffsetDateTime sonarLintLastConnectionDateFrom, @Nullable OffsetDateTime sonarLintLastConnectionDateTo, @Nullable String externalLogin,
-    @Nullable String groupUuid, @Nullable String excludedGroupUuid, @Nullable Set<String> userUuids) {
-    this.searchText = searchTextToSearchTextSql(searchText);
-    this.isActive = isActive;
-    this.isManagedSqlClause = isManagedSqlClause;
-    this.lastConnectionDateFrom = parseDateToLong(lastConnectionDateFrom);
-    this.lastConnectionDateTo = formatDateToInput(lastConnectionDateTo);
-    this.sonarLintLastConnectionDateFrom = parseDateToLong(sonarLintLastConnectionDateFrom);
-    this.sonarLintLastConnectionDateTo = formatDateToInput(sonarLintLastConnectionDateTo);
-    this.externalLogin = externalLogin;
-    this.groupUuid = groupUuid;
-    this.excludedGroupUuid = excludedGroupUuid;
-    this.userUuids = userUuids;
+  private UserQuery(UserQueryBuilder builder) {
+    this.searchText = searchTextToSearchTextSql(builder.searchText);
+    this.isActive = builder.isActive;
+    this.isManagedSqlClause = builder.isManagedSqlClause;
+    this.lastConnectionDateFrom = parseDateToLong(builder.lastConnectionDateFrom);
+    this.lastConnectionDateTo = formatDateToInput(builder.lastConnectionDateTo);
+    this.sonarLintLastConnectionDateFrom = parseDateToLong(builder.sonarLintLastConnectionDateFrom);
+    this.sonarLintLastConnectionDateTo = formatDateToInput(builder.sonarLintLastConnectionDateTo);
+    this.externalLogin = builder.externalLogin;
+    this.groupUuid = builder.groupUuid;
+    this.excludedGroupUuid = builder.excludedGroupUuid;
+    this.userUuids = builder.userUuids;
   }
 
   public static UserQuery copyWithNewRangeOfUserUuids(UserQuery userQuery, Collection<String> userUuids) {
@@ -95,13 +93,7 @@ public class UserQuery {
   }
 
   private static String searchTextToSearchTextSql(@Nullable String text) {
-    String sql = null;
-    if (text != null) {
-      sql = CS.replace(text, "%", "/%");
-      sql = CS.replace(sql, "_", "/_");
-      sql = "%" + sql + "%";
-    }
-    return sql;
+    return text == null ? null : buildLikeValue(text, BEFORE_AND_AFTER);
   }
 
   @CheckForNull
@@ -235,9 +227,7 @@ public class UserQuery {
     }
 
     public UserQuery build() {
-      return new UserQuery(
-        searchText, isActive, isManagedSqlClause, lastConnectionDateFrom, lastConnectionDateTo,
-        sonarLintLastConnectionDateFrom, sonarLintLastConnectionDateTo, externalLogin, groupUuid, excludedGroupUuid, userUuids);
+      return new UserQuery(this);
     }
   }
 }

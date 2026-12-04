@@ -101,6 +101,20 @@ class GroupMembershipDaoIT {
   }
 
   @Test
+  void select_groups_whenSearchContainsLikeEscapeCharacter_matchesItLiterally() {
+    GroupDto groupWithSlash = db.users().insertGroup("team/sonar");
+    db.users().insertGroup("teamsonar");
+    db.users().insertMember(groupWithSlash, user1);
+
+    GroupMembershipQuery query = builder().membership(IN).groupSearch("m/s").build();
+
+    assertThat(underTest.selectGroups(db.getSession(), query, user1.getUuid()))
+      .extracting(GroupMembershipDto::getName)
+      .containsExactly("team/sonar");
+    assertThat(underTest.countGroups(db.getSession(), builder().membership(OUT).groupSearch("m/s").build(), user1.getUuid())).isZero();
+  }
+
+  @Test
   void count_users_by_group() {
     GroupDto emptyGroup = db.users().insertGroup("sonar-nobody");
     db.users().insertMember(group1, user1);

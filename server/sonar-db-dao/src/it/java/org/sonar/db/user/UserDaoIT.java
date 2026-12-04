@@ -255,6 +255,17 @@ class UserDaoIT {
   }
 
   @Test
+  void selectUsersByQuery_whenSearchTextContainsLikeEscapeCharacter_matchesItLiterally() {
+    UserDto userWithSlash = db.users().insertUser(user -> user.setLogin("arobby").setName("Alan Robby (BGSW/Sonar)"));
+    db.users().insertUser(user -> user.setLogin("bwayne").setName("Bruce Wayne (BGSWSonar)"));
+
+    UserQuery query = UserQuery.builder().searchText("BGSW/Sonar").build();
+
+    assertThat(underTest.selectUsers(session, query)).extracting(UserDto::getUuid).containsExactly(userWithSlash.getUuid());
+    assertThat(underTest.countUsers(session, query)).isOne();
+  }
+
+  @Test
   void selectUsersByQuery_whenSearchingByUuids_findsTheRightResults() {
     db.users().insertUser();
     UserDto userToFind1 = db.users().insertUser();
