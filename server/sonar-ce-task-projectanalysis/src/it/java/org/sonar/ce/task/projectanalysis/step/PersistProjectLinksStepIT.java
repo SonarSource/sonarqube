@@ -22,7 +22,6 @@ package org.sonar.ce.task.projectanalysis.step;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.mockito.Mockito;
 import org.sonar.api.utils.System2;
 import org.sonar.ce.task.projectanalysis.analysis.AnalysisMetadataHolderRule;
 import org.sonar.ce.task.projectanalysis.analysis.Branch;
@@ -255,7 +254,7 @@ public class PersistProjectLinksStepIT extends BaseStepTest {
   }
 
   private void mockBranch(boolean isMain) {
-    Branch branch = Mockito.mock(Branch.class);
+    Branch branch = mock(Branch.class);
     when(branch.isMain()).thenReturn(isMain);
     analysisMetadataHolder.setBranch(branch);
   }

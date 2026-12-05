@@ -29,13 +29,13 @@ import java.util.stream.IntStream;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
-import org.mockito.Mockito;
 import org.sonar.api.utils.System2;
 import org.sonar.process.ProcessId;
 
 import static org.apache.commons.lang3.RandomStringUtils.secure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public class AbstractCommandTest {
@@ -92,7 +92,7 @@ public class AbstractCommandTest {
   @Test
   public void constructor_puts_System_getEnv_into_map_of_env_variables() throws IOException {
     File workDir = temp.newFolder();
-    System2 system2 = Mockito.mock(System2.class);
+    System2 system2 = mock(System2.class);
     Map<String, String> env = IntStream.range(0, 1 + new Random().nextInt(99)).mapToObj(String::valueOf).collect(Collectors.toMap(i -> "key" + i, j -> "value" + j));
     when(system2.envVariables()).thenReturn(env);
     AbstractCommand underTest = new AbstractCommand(ProcessId.ELASTICSEARCH, workDir, system2) {
@@ -105,7 +105,7 @@ public class AbstractCommandTest {
   @Test
   public void suppressEnvVariable_remove_existing_env_variable_and_add_variable_to_set_of_suppressed_variables() throws IOException {
     File workDir = temp.newFolder();
-    System2 system2 = Mockito.mock(System2.class);
+    System2 system2 = mock(System2.class);
     Map<String, String> env = new HashMap<>();
     String key1 = secure().nextAlphanumeric(3);
     env.put(key1, secure().nextAlphanumeric(9));

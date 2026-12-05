@@ -31,7 +31,6 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
-import org.mockito.Mockito;
 import org.sonar.api.utils.System2;
 import org.sonar.application.es.EsInstallation;
 import org.sonar.application.logging.ListAppender;
@@ -50,7 +49,7 @@ public class CommandFactoryImplTest {
   @Rule
   public TemporaryFolder temp = new TemporaryFolder();
 
-  private System2 system2 = Mockito.mock(System2.class);
+  private System2 system2 = mock(System2.class);
   private File homeDir;
   private File tempDir;
   private File logsDir;

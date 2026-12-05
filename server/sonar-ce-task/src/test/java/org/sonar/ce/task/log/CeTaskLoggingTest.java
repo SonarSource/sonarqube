@@ -22,12 +22,12 @@ package org.sonar.ce.task.log;
 import ch.qos.logback.core.joran.spi.JoranException;
 import org.junit.After;
 import org.junit.Test;
-import org.mockito.Mockito;
 import org.slf4j.MDC;
 import org.sonar.ce.task.CeTask;
 import org.sonar.process.logging.LogbackHelper;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.sonar.ce.task.log.CeTaskLogging.MDC_CE_TASK_UUID;
 
@@ -53,7 +53,7 @@ public class CeTaskLoggingTest {
   }
 
   private CeTask createCeTask(String uuid) {
-    CeTask ceTask = Mockito.mock(CeTask.class);
+    CeTask ceTask = mock(CeTask.class);
     when(ceTask.getUuid()).thenReturn(uuid);
     return ceTask;
   }

@@ -23,22 +23,22 @@ import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.Random;
 import org.junit.Test;
-import org.mockito.Mockito;
 import org.sonar.ce.task.CeTask;
 import org.sonar.ce.task.log.CeTaskLogging;
 import org.sonar.db.ce.CeActivityDto;
 
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 public class CeTaskLoggingWorkerExecutionListenerTest {
-  private CeTaskLogging ceTaskLogging = Mockito.spy(CeTaskLogging.class);
+  private CeTaskLogging ceTaskLogging = spy(CeTaskLogging.class);
   private CeLoggingWorkerExecutionListener underTest = new CeLoggingWorkerExecutionListener(ceTaskLogging);
 
   @Test
   public void onStart_calls_initForTask_with_method_argument() {
-    CeTask ceTask = Mockito.mock(CeTask.class);
+    CeTask ceTask = mock(CeTask.class);
 
     underTest.onStart(ceTask);
 

@@ -33,7 +33,6 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.Mockito;
 import org.mockito.stubbing.Answer;
 import org.sonar.process.MessageException;
 import org.sonar.process.NetworkUtils;
@@ -45,6 +44,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 import static org.sonar.process.ProcessId.COMPUTE_ENGINE;
@@ -63,7 +63,7 @@ import static org.sonar.process.ProcessProperties.Property.JDBC_URL;
 @RunWith(DataProviderRunner.class)
 public class ClusterSettingsTest {
 
-  private final NetworkUtils network = Mockito.mock(NetworkUtils.class);
+  private final NetworkUtils network = mock(NetworkUtils.class);
 
   @Test
   @UseDataProvider("validIPv4andIPv6Addresses")
