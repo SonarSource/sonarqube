@@ -51,7 +51,11 @@ public interface BoundProjectsController {
       """,
     responses = {
       @ApiResponse(responseCode = "201", description = "Project successfully created and bound to DevOps platform"),
-      @ApiResponse(responseCode = "400", description = "Bad request - personal access token for the DevOps platform setting is missing", content = @Content),
+      @ApiResponse(
+        responseCode = "400",
+        description = "Bad request - personal access token for the DevOps platform setting is missing, " +
+          "or GitLab cannot find the project or rejects the token",
+        content = @Content),
       @ApiResponse(responseCode = "401", description = "Authentication required", content = @Content),
       @ApiResponse(responseCode = "403", description = "Insufficient permissions - requires 'Create Projects' permission", content = @Content),
       @ApiResponse(
@@ -75,7 +79,11 @@ public interface BoundProjectsController {
       """,
     responses = {
       @ApiResponse(responseCode = "200", description = "Project successfully created or binding updated"),
-      @ApiResponse(responseCode = "400", description = "Bad request - personal access token for the DevOps platform setting is missing", content = @Content),
+      @ApiResponse(
+        responseCode = "400",
+        description = "Bad request - personal access token for the DevOps platform setting is missing, " +
+          "or GitLab cannot find the project or rejects the token",
+        content = @Content),
       @ApiResponse(responseCode = "401", description = "Authentication required", content = @Content),
       @ApiResponse(responseCode = "403", description = "Insufficient permissions - requires 'Create Projects' permission", content = @Content),
       @ApiResponse(

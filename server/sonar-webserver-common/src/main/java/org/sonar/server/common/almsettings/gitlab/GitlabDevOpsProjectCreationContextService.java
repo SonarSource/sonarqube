@@ -34,6 +34,9 @@ import org.sonar.server.common.almsettings.DevOpsProjectCreationContextService;
 import org.sonar.server.user.UserSession;
 
 import static java.lang.String.format;
+import static java.net.HttpURLConnection.HTTP_FORBIDDEN;
+import static java.net.HttpURLConnection.HTTP_NOT_FOUND;
+import static java.net.HttpURLConnection.HTTP_UNAUTHORIZED;
 import static java.util.Objects.requireNonNull;
 
 @ServerSide
@@ -94,8 +97,19 @@ public class GitlabDevOpsProjectCreationContextService implements DevOpsProjectC
         pat,
         gitlabProjectId);
     } catch (GitlabServerException e) {
-      throw new IllegalStateException(format("Failed to fetch GitLab project with ID '%s' from '%s'", gitlabProjectId, gitlabUrl), e);
+      throw switch (e.getHttpStatus()) {
+        case HTTP_NOT_FOUND -> new IllegalArgumentException(
+          format("GitLab project with ID '%s' was not found at '%s', or your personal access token cannot access it. Check the project ID or replace your token.",
+            gitlabProjectId, gitlabUrl), e);
+        case HTTP_UNAUTHORIZED, HTTP_FORBIDDEN -> new IllegalArgumentException(
+          format("Cannot access GitLab project with ID '%s': %s Check or replace your personal access token.", gitlabProjectId, asSentence(e.getMessage())), e);
+        default -> new IllegalStateException(format("Failed to fetch GitLab project with ID '%s' from '%s'", gitlabProjectId, gitlabUrl), e);
+      };
     }
+  }
+
+  private static String asSentence(String message) {
+    return message.endsWith(".") ? message : (message + ".");
   }
 
 }

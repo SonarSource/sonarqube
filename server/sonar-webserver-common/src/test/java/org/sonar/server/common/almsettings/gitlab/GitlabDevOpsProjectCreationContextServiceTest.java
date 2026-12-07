@@ -33,6 +33,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.sonar.alm.client.gitlab.GitlabApplicationClient;
+import org.sonar.alm.client.gitlab.GitlabServerException;
 import org.sonar.alm.client.gitlab.Project;
 import org.sonar.db.DbClient;
 import org.sonar.db.alm.pat.AlmPatDto;
@@ -53,7 +54,6 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class GitlabDevOpsProjectCreationContextServiceTest {
 
-  private static final AlmSettingDto ALM_SETTING_DTO = mock();
   private static final long GITLAB_PROJECT_ID = 123L;
   private static final long FETCHED_PROJECT_ID = 456L;
 
@@ -67,14 +67,16 @@ class GitlabDevOpsProjectCreationContextServiceTest {
   private UserSession userSession;
   @Mock
   private GitlabApplicationClient gitlabApplicationClient;
+  @Mock
+  private AlmSettingDto almSettingDto;
 
   @InjectMocks
   private GitlabDevOpsProjectCreationContextService gitlabDevOpsProjectService;
 
   @BeforeEach
   void setUp() {
-    when(ALM_SETTING_DTO.getUrl()).thenReturn(GITLAB_COM);
-    lenient().when(ALM_SETTING_DTO.getKey()).thenReturn("almKey");
+    when(almSettingDto.getUrl()).thenReturn(GITLAB_COM);
+    lenient().when(almSettingDto.getKey()).thenReturn("almKey");
   }
 
   @Test
@@ -83,36 +85,78 @@ class GitlabDevOpsProjectCreationContextServiceTest {
     when(devOpsProjectDescriptor.repositoryIdentifier()).thenReturn("invalid");
 
     assertThatIllegalArgumentException()
-      .isThrownBy(() -> gitlabDevOpsProjectService.create(ALM_SETTING_DTO, devOpsProjectDescriptor))
+      .isThrownBy(() -> gitlabDevOpsProjectService.create(almSettingDto, devOpsProjectDescriptor))
       .withMessage("GitLab project identifier must be a number, was 'invalid'");
   }
 
   @Test
   void createDevOpsProject_whenUserUuidIsNull_shouldThrow() {
     assertThatNullPointerException()
-      .isThrownBy(() -> gitlabDevOpsProjectService.create(ALM_SETTING_DTO, DEV_OPS_PROJECT_DESCRIPTOR))
+      .isThrownBy(() -> gitlabDevOpsProjectService.create(almSettingDto, DEV_OPS_PROJECT_DESCRIPTOR))
       .withMessage("User UUID cannot be null.");
   }
 
   @Test
   void createDevOpsProject_whenNoPat_shouldThrow() {
     when(userSession.getUuid()).thenReturn("user-uuid");
-    when(dbClient.almPatDao().selectByUserAndAlmSetting(dbClient.openSession(false), userSession.getUuid(), ALM_SETTING_DTO)).thenReturn(Optional.empty());
+    when(dbClient.almPatDao().selectByUserAndAlmSetting(dbClient.openSession(false), userSession.getUuid(), almSettingDto)).thenReturn(Optional.empty());
 
     assertThatIllegalArgumentException()
-      .isThrownBy(() -> gitlabDevOpsProjectService.create(ALM_SETTING_DTO, DEV_OPS_PROJECT_DESCRIPTOR))
+      .isThrownBy(() -> gitlabDevOpsProjectService.create(almSettingDto, DEV_OPS_PROJECT_DESCRIPTOR))
       .withMessage("Personal access token for 'almKey' is missing");
   }
 
   @Test
-  void create_whenProjectNotFoundOnGitlab_throws() {
+  void create_whenGitlabClientFailsWithoutHttpStatus_propagatesError() {
     AlmPatDto almPatDto = mockPatExistence();
 
     when(gitlabApplicationClient.getProject(GITLAB_COM, almPatDto.getPersonalAccessToken(), GITLAB_PROJECT_ID)).thenThrow(new IllegalStateException("error"));
 
     assertThatIllegalStateException()
-      .isThrownBy(() -> gitlabDevOpsProjectService.create(ALM_SETTING_DTO, DEV_OPS_PROJECT_DESCRIPTOR))
+      .isThrownBy(() -> gitlabDevOpsProjectService.create(almSettingDto, DEV_OPS_PROJECT_DESCRIPTOR))
       .withMessage("error");
+  }
+
+  @Test
+  void create_whenGitlabReturnsNotFound_throwsTokenOrProjectIdError() {
+    AlmPatDto almPatDto = mockPatExistence();
+    when(gitlabApplicationClient.getProject(GITLAB_COM, almPatDto.getPersonalAccessToken(), GITLAB_PROJECT_ID))
+      .thenThrow(new GitlabServerException(404, "not found"));
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> gitlabDevOpsProjectService.create(almSettingDto, DEV_OPS_PROJECT_DESCRIPTOR))
+      .withMessage("GitLab project with ID '123' was not found at 'https://gitlab.com', or your personal access token cannot access it. Check the project ID or replace your token.");
+  }
+
+  private static Stream<Arguments> tokenRejections() {
+    return Stream.of(
+      Arguments.of(401, "Invalid personal access token", "Invalid personal access token."),
+      Arguments.of(403, "Your GitLab token has insufficient scope", "Your GitLab token has insufficient scope."),
+      Arguments.of(403, "Forbidden access to GitLab. Verify your token's permissions and IP restrictions.",
+        "Forbidden access to GitLab. Verify your token's permissions and IP restrictions."));
+  }
+
+  @ParameterizedTest
+  @MethodSource("tokenRejections")
+  void create_whenGitlabRejectsToken_throwsTokenError(int httpStatus, String gitlabMessage, String expectedReason) {
+    AlmPatDto almPatDto = mockPatExistence();
+    when(gitlabApplicationClient.getProject(GITLAB_COM, almPatDto.getPersonalAccessToken(), GITLAB_PROJECT_ID))
+      .thenThrow(new GitlabServerException(httpStatus, gitlabMessage));
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> gitlabDevOpsProjectService.create(almSettingDto, DEV_OPS_PROJECT_DESCRIPTOR))
+      .withMessage("Cannot access GitLab project with ID '123': " + expectedReason + " Check or replace your personal access token.");
+  }
+
+  @Test
+  void create_whenGitlabFailsWithOtherError_throwsFetchError() {
+    AlmPatDto almPatDto = mockPatExistence();
+    when(gitlabApplicationClient.getProject(GITLAB_COM, almPatDto.getPersonalAccessToken(), GITLAB_PROJECT_ID))
+      .thenThrow(new GitlabServerException(500, "server error"));
+
+    assertThatIllegalStateException()
+      .isThrownBy(() -> gitlabDevOpsProjectService.create(almSettingDto, DEV_OPS_PROJECT_DESCRIPTOR))
+      .withMessage("Failed to fetch GitLab project with ID '123' from 'https://gitlab.com'");
   }
 
   private static Stream<Arguments> visibilitiesAndExpectedResults() {
@@ -131,7 +175,7 @@ class GitlabDevOpsProjectCreationContextServiceTest {
 
     Project project = mockGitlabProject(gitlabVisibility, almPatDto, DEFAULT_BRANCH_NAME);
 
-    DevOpsProjectCreationContext devOpsProjectCreationContext = gitlabDevOpsProjectService.create(ALM_SETTING_DTO, DEV_OPS_PROJECT_DESCRIPTOR);
+    DevOpsProjectCreationContext devOpsProjectCreationContext = gitlabDevOpsProjectService.create(almSettingDto, DEV_OPS_PROJECT_DESCRIPTOR);
     assertThat(devOpsProjectCreationContext.name()).isEqualTo(project.getName());
     assertThat(devOpsProjectCreationContext.fullName()).isEqualTo(project.getPathWithNamespace());
     assertThat(devOpsProjectCreationContext.devOpsPlatformIdentifier()).isEqualTo(String.valueOf(GITLAB_PROJECT_ID));
@@ -146,7 +190,7 @@ class GitlabDevOpsProjectCreationContextServiceTest {
     AlmPatDto almPatDto = mockPatExistence();
     mockGitlabProject("private", almPatDto, null);
 
-    DevOpsProjectCreationContext devOpsProjectCreationContext = gitlabDevOpsProjectService.create(ALM_SETTING_DTO, DEV_OPS_PROJECT_DESCRIPTOR);
+    DevOpsProjectCreationContext devOpsProjectCreationContext = gitlabDevOpsProjectService.create(almSettingDto, DEV_OPS_PROJECT_DESCRIPTOR);
 
     assertThat(devOpsProjectCreationContext.defaultBranchName()).isNull();
   }
@@ -156,7 +200,7 @@ class GitlabDevOpsProjectCreationContextServiceTest {
 
     AlmPatDto almPatDto = mock(AlmPatDto.class);
     when(almPatDto.getPersonalAccessToken()).thenReturn("token");
-    when(dbClient.almPatDao().selectByUserAndAlmSetting(dbClient.openSession(false), userSession.getUuid(), ALM_SETTING_DTO)).thenReturn(Optional.of(almPatDto));
+    when(dbClient.almPatDao().selectByUserAndAlmSetting(dbClient.openSession(false), userSession.getUuid(), almSettingDto)).thenReturn(Optional.of(almPatDto));
     return almPatDto;
   }
 
