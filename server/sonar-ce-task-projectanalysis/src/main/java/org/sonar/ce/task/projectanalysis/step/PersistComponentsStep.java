@@ -22,6 +22,7 @@ package org.sonar.ce.task.projectanalysis.step;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -232,7 +233,7 @@ public class PersistComponentsStep implements ComputationStep {
         existingComponent.setPath(updateDto.getBPath());
         // We don't have a b_scope. The applyBChangesForRootComponentUuid query is using a case ... when to infer scope from the qualifier
         existingComponent.setScope(componentDto.scope());
-        existingComponent.setQualifier(updateDto.getBQualifier());
+        existingComponent.setQualifier(Objects.requireNonNull(updateDto.getBQualifier(), "Qualifier can't be null"));
       }
       return existingComponent;
     }
