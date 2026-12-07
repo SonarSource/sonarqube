@@ -400,9 +400,9 @@ subprojects {
       dependency 'org.sonarsource.java:sonar-java-symbolic-execution-plugin:8.24.0.2319'
       dependency 'org.sonarsource.javascript:sonar-javascript-plugin:14.6.0.46571'
       dependency 'org.sonarsource.php:sonar-php-plugin:4.3.0.27406'
-      dependency 'org.sonarsource.python:sonar-python-plugin:5.33.0.48743'
+      dependency 'org.sonarsource.python:sonar-python-plugin:5.34.0.50317'
       dependency 'com.sonarsource.rust:sonar-rust-enterprise-plugin:2.2.0.2669'
-      dependency 'com.sonarsource.python:sonar-python-enterprise-plugin:5.33.0.48743'
+      dependency 'com.sonarsource.python:sonar-python-enterprise-plugin:5.34.0.50317'
       dependency 'org.sonarsource.kotlin:sonar-kotlin-plugin:3.14.0.11245'
       dependency "org.sonarsource.api.plugin:sonar-plugin-api:$pluginApiVersion"
       dependency "org.sonarsource.api.plugin:sonar-plugin-api-test-fixtures:$pluginApiVersion"
