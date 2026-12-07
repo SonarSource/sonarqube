@@ -242,8 +242,12 @@ public class ComponentAction implements NavigationWsAction {
   }
 
   private boolean isFavourite(DbSession session, String projectOrPortfolioUuid, ComponentDto component) {
+    String userUuid = userSession.getUuid();
+    if (userUuid == null) {
+      return false;
+    }
     PropertyQuery propertyQuery = PropertyQuery.builder()
-      .setUserUuid(userSession.getUuid())
+      .setUserUuid(userUuid)
       .setKey("favourite")
       .setEntityUuid(isSubview(component) ? component.uuid() : projectOrPortfolioUuid)
       .build();

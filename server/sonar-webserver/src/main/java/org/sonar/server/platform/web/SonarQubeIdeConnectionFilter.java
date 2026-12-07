@@ -71,9 +71,13 @@ public class SonarQubeIdeConnectionFilter extends HttpFilter {
   }
 
   public void update() {
-    if (shouldUpdate()) {
+    if (!shouldUpdate()) {
+      return;
+    }
+    String login = userSession.getLogin();
+    if (login != null) {
       try (DbSession session = dbClient.openSession(false)) {
-        dbClient.userDao().updateSonarlintLastConnectionDate(session, userSession.getLogin());
+        dbClient.userDao().updateSonarlintLastConnectionDate(session, login);
         session.commit();
       }
     }

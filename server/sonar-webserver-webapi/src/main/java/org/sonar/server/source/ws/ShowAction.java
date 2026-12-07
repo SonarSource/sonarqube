@@ -20,7 +20,6 @@
 package org.sonar.server.source.ws;
 
 import com.google.common.io.Resources;
-import org.apache.commons.lang3.ObjectUtils;
 import org.sonar.api.server.ws.Request;
 import org.sonar.api.server.ws.Response;
 import org.sonar.api.server.ws.WebService;
@@ -30,10 +29,11 @@ import org.sonar.db.DbClient;
 import org.sonar.db.DbSession;
 import org.sonar.db.component.ComponentDto;
 import org.sonar.server.component.ComponentFinder;
+import org.sonar.server.exceptions.NotFoundException;
 import org.sonar.server.source.SourceService;
 import org.sonar.server.user.UserSession;
 
-import static org.sonar.server.exceptions.NotFoundException.checkFoundWithOptional;
+import static java.lang.String.format;
 
 public class ShowAction implements SourcesWsAction {
 
@@ -83,20 +83,31 @@ public class ShowAction implements SourcesWsAction {
   @Override
   public void handle(Request request, Response response) {
     String fileKey = request.mandatoryParam("key");
-    int from = Math.max(request.paramAsInt("from"), 1);
-    int to = ObjectUtils.defaultIfNull(request.paramAsInt("to"), Integer.MAX_VALUE);
+    int from = Math.max(request.mandatoryParamAsInt("from"), 1);
+    Integer toParam = request.paramAsInt("to");
+    int to = toParam == null ? Integer.MAX_VALUE : toParam;
 
     try (DbSession dbSession = dbClient.openSession(false)) {
       ComponentDto file = componentFinder.getByKey(dbSession, fileKey);
       userSession.checkComponentPermission(ProjectPermission.CODEVIEWER, file);
 
-      Iterable<String> linesHtml = checkFoundWithOptional(sourceService.getLinesAsHtml(dbSession, file.uuid(), from, to), "No source found for file '%s'", fileKey);
+      Iterable<String> linesHtml = loadLinesAsHtml(dbSession, file, fileKey, from, to);
       try (JsonWriter json = response.newJsonWriter()) {
         json.beginObject();
         writeSource(linesHtml, from, json);
         json.endObject();
       }
     }
+  }
+
+  private Iterable<String> loadLinesAsHtml(DbSession dbSession, ComponentDto file, String fileKey, int from, int to) {
+    String notFoundMessage = format("No source found for file '%s'", fileKey);
+    String fileUuid = file.uuid();
+    if (fileUuid == null) {
+      throw new NotFoundException(notFoundMessage);
+    }
+    return sourceService.getLinesAsHtml(dbSession, fileUuid, from, to)
+      .orElseThrow(() -> new NotFoundException(notFoundMessage));
   }
 
   private static void writeSource(Iterable<String> lines, int from, JsonWriter json) {

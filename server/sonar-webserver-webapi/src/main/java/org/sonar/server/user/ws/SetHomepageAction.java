@@ -35,6 +35,7 @@ import org.sonar.server.user.UserSession;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 import static java.lang.String.format;
+import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 import static org.sonar.server.user.ws.HomepageTypes.Type.PROJECT;
 import static org.sonar.server.ws.KeyExamples.KEY_BRANCH_EXAMPLE_001;
@@ -98,8 +99,9 @@ public class SetHomepageAction implements UsersWsAction {
     try (DbSession dbSession = dbClient.openSession(false)) {
       String parameter = getHomepageParameter(dbSession, type, componentParameter, request.param(PARAM_BRANCH));
 
-      UserDto user = dbClient.userDao().selectActiveUserByLogin(dbSession, userSession.getLogin());
-      checkState(user != null, "User login '%s' cannot be found", userSession.getLogin());
+      String login = requireNonNull(userSession.getLogin(), "Login should not be null");
+      UserDto user = dbClient.userDao().selectActiveUserByLogin(dbSession, login);
+      checkState(user != null, "User login '%s' cannot be found", login);
 
       user.setHomepageType(type.name());
       user.setHomepageParameter(parameter);

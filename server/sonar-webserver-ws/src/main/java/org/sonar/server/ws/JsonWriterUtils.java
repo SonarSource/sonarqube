@@ -37,7 +37,7 @@ public class JsonWriterUtils {
   }
 
   public static void writeIfNeeded(JsonWriter json, @Nullable Boolean value, String field, @Nullable Collection<String> fields) {
-    if (isFieldNeeded(field, fields)) {
+    if (isFieldNeeded(field, fields) && value != null) {
       json.prop(field, value);
     }
   }

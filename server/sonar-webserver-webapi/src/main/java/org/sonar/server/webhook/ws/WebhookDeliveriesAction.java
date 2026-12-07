@@ -139,6 +139,9 @@ public class WebhookDeliveriesAction implements WebhooksWsAction {
         totalElements = dbClient.webhookDeliveryDao().countDeliveriesByProjectUuid(dbSession, project.getUuid());
         deliveries = dbClient.webhookDeliveryDao().selectOrderedByProjectUuid(dbSession, project.getUuid(), Pagination.forPage(page).andSize(pageSize));
       } else {
+        if (ceTaskId == null) {
+          throw new IllegalArgumentException("Either '%s' or '%s' or '%s' must be provided".formatted(PARAM_TASK, PARAM_COMPONENT, PARAM_WEBHOOK));
+        }
         totalElements = dbClient.webhookDeliveryDao().countDeliveriesByCeTaskUuid(dbSession, ceTaskId);
         deliveries = dbClient.webhookDeliveryDao().selectOrderedByCeTaskUuid(dbSession, ceTaskId, Pagination.forPage(page).andSize(pageSize));
         projectUuidMap = getProjectsDto(dbSession, deliveries);

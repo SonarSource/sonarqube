@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.sonar.duplications.block.Block;
 import org.sonar.duplications.block.ByteArray;
 import org.sonar.duplications.index.CloneGroup;
@@ -206,7 +207,7 @@ public final class OriginalCloneDetectionAlgorithm {
       parts.add(part);
     }
 
-    filter.add(CloneGroup.builder().setLength(cloneLength).setOrigin(origin).setParts(parts).build());
+    filter.add(CloneGroup.builder().setLength(cloneLength).setOrigin(Objects.requireNonNull(origin)).setParts(parts).build());
   }
 
   /**

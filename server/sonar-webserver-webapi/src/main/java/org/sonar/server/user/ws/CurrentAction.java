@@ -22,6 +22,7 @@ package org.sonar.server.user.ws;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Objects;
 import org.sonar.api.server.ws.Change;
 import org.sonar.api.server.ws.Request;
 import org.sonar.api.server.ws.Response;
@@ -47,7 +48,6 @@ import static java.util.Collections.singletonList;
 import static java.util.Optional.empty;
 import static java.util.Optional.of;
 import static java.util.Optional.ofNullable;
-import static org.apache.commons.lang3.StringUtils.EMPTY;
 import static org.sonar.db.permission.ProjectPermission.USER;
 import static org.sonar.server.ws.WsUtils.writeProtobuf;
 import static org.sonarqube.ws.Users.CurrentWsResponse.HomepageType.APPLICATION;
@@ -58,6 +58,8 @@ import static org.sonarqube.ws.Users.CurrentWsResponse.newBuilder;
 import static org.sonarqube.ws.client.user.UsersWsParameters.ACTION_CURRENT;
 
 public class CurrentAction implements UsersWsAction {
+  private static final String HOMEPAGE_TYPE_CANNOT_BE_NULL = "Homepage type cannot be null";
+
   private final UserSession userSession;
   private final DbClient dbClient;
   private final AvatarResolver avatarResolver;
@@ -97,7 +99,8 @@ public class CurrentAction implements UsersWsAction {
   public void handle(Request request, Response response) throws Exception {
     if (userSession.isLoggedIn()) {
       try (DbSession dbSession = dbClient.openSession(false)) {
-        writeProtobuf(toWsResponse(dbSession, userSession.getLogin()), request, response);
+        String login = Objects.requireNonNull(userSession.getLogin(), "Login of logged-in user cannot be null");
+        writeProtobuf(toWsResponse(dbSession, login), request, response);
       }
     } else {
       writeProtobuf(newBuilder()
@@ -163,17 +166,18 @@ public class CurrentAction implements UsersWsAction {
   }
 
   private Optional<CurrentWsResponse.Homepage> doBuildHomepage(DbSession dbSession, UserDto user) {
+    String homepageType = Objects.requireNonNull(user.getHomepageType(), HOMEPAGE_TYPE_CANNOT_BE_NULL);
 
-    if (PROJECT.toString().equals(user.getHomepageType())) {
+    if (PROJECT.toString().equals(homepageType)) {
       return projectHomepage(dbSession, user);
     }
 
-    if (APPLICATION.toString().equals(user.getHomepageType()) || PORTFOLIO.toString().equals(user.getHomepageType())) {
+    if (APPLICATION.toString().equals(homepageType) || PORTFOLIO.toString().equals(homepageType)) {
       return applicationAndPortfolioHomepage(dbSession, user);
     }
 
     return of(CurrentWsResponse.Homepage.newBuilder()
-      .setType(CurrentWsResponse.HomepageType.valueOf(user.getHomepageType()))
+      .setType(CurrentWsResponse.HomepageType.valueOf(homepageType))
       .build());
   }
 
@@ -185,8 +189,9 @@ public class CurrentAction implements UsersWsAction {
       return empty();
     }
 
+    String homepageType = Objects.requireNonNull(user.getHomepageType(), HOMEPAGE_TYPE_CANNOT_BE_NULL);
     CurrentWsResponse.Homepage.Builder homepage = CurrentWsResponse.Homepage.newBuilder()
-      .setType(CurrentWsResponse.HomepageType.valueOf(user.getHomepageType()))
+      .setType(CurrentWsResponse.HomepageType.valueOf(homepageType))
       .setComponent(projectOptional.get().getKey());
 
     if (!branchOptional.get().getProjectUuid().equals(branchOptional.get().getUuid())) {
@@ -200,14 +205,16 @@ public class CurrentAction implements UsersWsAction {
   }
 
   private Optional<CurrentWsResponse.Homepage> applicationAndPortfolioHomepage(DbSession dbSession, UserDto user) {
-    Optional<ComponentDto> componentOptional = dbClient.componentDao().selectByUuid(dbSession, of(user.getHomepageParameter()).orElse(EMPTY));
+    String homepageParameter = Objects.requireNonNull(user.getHomepageParameter(), "Homepage parameter cannot be null");
+    Optional<ComponentDto> componentOptional = dbClient.componentDao().selectByUuid(dbSession, homepageParameter);
     if (shouldCleanApplicationOrPortfolioHomepage(componentOptional)) {
       cleanUserHomepageInDb(dbSession, user);
       return empty();
     }
 
+    String homepageType = Objects.requireNonNull(user.getHomepageType(), HOMEPAGE_TYPE_CANNOT_BE_NULL);
     return of(CurrentWsResponse.Homepage.newBuilder()
-      .setType(CurrentWsResponse.HomepageType.valueOf(user.getHomepageType()))
+      .setType(CurrentWsResponse.HomepageType.valueOf(homepageType))
       .setComponent(componentOptional.get().getKey())
       .build());
   }

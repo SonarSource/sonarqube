@@ -39,6 +39,7 @@ import org.sonar.server.source.SourceService;
 import org.sonar.server.user.UserSession;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static java.util.Objects.requireNonNull;
 import static org.sonar.server.component.ComponentFinder.ParamNames.UUID_AND_KEY;
 import static org.sonar.server.exceptions.BadRequestException.checkRequest;
 import static org.sonar.server.exceptions.NotFoundException.checkFoundWithOptional;
@@ -168,6 +169,6 @@ public class LinesAction implements SourcesWsAction {
     }
 
     checkRequest(componentKey != null, "The '%s' parameter is missing", PARAM_KEY);
-    return componentFinder.getByKeyAndOptionalBranchOrPullRequest(dbSession, componentKey, branch, pullRequest);
+    return componentFinder.getByKeyAndOptionalBranchOrPullRequest(dbSession, requireNonNull(componentKey), branch, pullRequest);
   }
 }

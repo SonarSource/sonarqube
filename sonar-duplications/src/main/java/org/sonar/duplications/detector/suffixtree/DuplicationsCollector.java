@@ -22,6 +22,7 @@ package org.sonar.duplications.detector.suffixtree;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import org.sonar.duplications.block.Block;
 import org.sonar.duplications.detector.ContainsInComparator;
 import org.sonar.duplications.index.CloneGroup;
@@ -108,7 +109,7 @@ public class DuplicationsCollector extends Search.Collector {
     }
 
     Collections.sort(parts, ContainsInComparator.CLONEPART_COMPARATOR);
-    builder.setOrigin(origin).setParts(parts);
+    builder.setOrigin(Objects.requireNonNull(origin)).setParts(parts);
 
     filter(builder.build());
 

@@ -128,11 +128,13 @@ public class ListAction implements WebhooksWsAction {
         .setId(delivery.getUuid())
         .setAt(formatDateTime(delivery.getCreatedAt()))
         .setSuccess(delivery.isSuccess());
-      if (delivery.getHttpStatus() != null) {
-        builder.setHttpStatus(delivery.getHttpStatus());
+      Integer httpStatus = delivery.getHttpStatus();
+      if (httpStatus != null) {
+        builder.setHttpStatus(httpStatus);
       }
-      if (delivery.getDurationMs() != null) {
-        builder.setDurationMs(delivery.getDurationMs());
+      Integer durationMs = delivery.getDurationMs();
+      if (durationMs != null) {
+        builder.setDurationMs(durationMs);
       }
       builder.build();
     }

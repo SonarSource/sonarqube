@@ -96,7 +96,7 @@ public class UserJsonWriter {
     }
   }
 
-  private static void writeScmAccountsIfNeeded(JsonWriter json, Collection<String> fields, UserDto user) {
+  private static void writeScmAccountsIfNeeded(JsonWriter json, @Nullable Collection<String> fields, UserDto user) {
     if (isFieldNeeded(FIELD_SCM_ACCOUNTS, fields)) {
       json.name(FIELD_SCM_ACCOUNTS)
         .beginArray()

@@ -43,6 +43,7 @@ import org.sonarqube.ws.Users.GroupsWsResponse.Group;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Strings.isNullOrEmpty;
+import static java.util.Objects.requireNonNull;
 import static java.util.Optional.ofNullable;
 import static org.sonar.api.server.ws.WebService.Param.PAGE;
 import static org.sonar.api.server.ws.WebService.Param.PAGE_SIZE;
@@ -104,7 +105,7 @@ public class GroupsAction implements UsersWsAction {
       String login = request.getLogin();
       GroupMembershipQuery query = GroupMembershipQuery.builder()
         .groupSearch(request.getQuery())
-        .membership(getMembership(request.getSelected()))
+        .membership(getMembership(requireNonNull(request.getSelected(), "Selected parameter cannot be null")))
         .pageIndex(request.getPage())
         .pageSize(request.getPageSize())
         .build();
