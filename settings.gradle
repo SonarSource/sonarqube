@@ -167,6 +167,17 @@ useLocalUnificationModule('useLocalCagHub', 'cag/hub',
     ]
   ]
 )
+useLocalUnificationModule('useLocalCbom', 'stl-taint/cbom',
+  ['cbom-server-app', 'cbom-unified-app', 'cbom-api'],
+  [
+    group: 'com.sonarsource.sonarqube',
+    projectPaths: [
+      'cbom-server-app' : ':private:cbom-server-app',
+      'cbom-unified-app': ':private:cbom-unified-app',
+      'cbom-api'        : ':private:cbom-api',
+    ]
+  ]
+)
 useLocalUnificationModule('useLocalSecurityAlerts', 'security-alerts',
   ['security-alerts-unified-app', 'security-alerts-server-app'],
   [
