@@ -238,7 +238,17 @@ sonar {
     property 'sonar.projectName', projectTitle
     property 'sonar.projectVersion', "${versionInSources}-SNAPSHOT"
     property 'sonar.buildString', version
-    property 'sonar.coverage.exclusions', '.github/**'
+    // Everything under .github except the tested release scripts in .github/workflows/scripts.
+    property 'sonar.coverage.exclusions', [
+      '.github/*',
+      '.github/ci-files/**',
+      '.github/composite/**',
+      '.github/deva/**',
+      '.github/scripts/**',
+      '.github/workflows/*',
+      '.github/workflows/tools/**',
+      '.github/workflows/scripts/tests/**',
+    ].join(',')
   }
 }
 
