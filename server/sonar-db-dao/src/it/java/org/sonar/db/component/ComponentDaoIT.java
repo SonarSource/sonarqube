@@ -154,7 +154,7 @@ class ComponentDaoIT {
       .setLongName("Apache Struts")).getMainBranchComponent();
     ComponentDto projectCopy = db.components().insertComponent(newProjectCopy(project, view));
     ComponentDto anotherProject = db.components().insertPrivateProject().getMainBranchComponent();
-    ComponentDto anotherProjectCopy = db.components().insertComponent(newProjectCopy(anotherProject, view));
+    db.components().insertComponent(newProjectCopy(anotherProject, view));
 
     ComponentDto result = underTest.selectByUuid(dbSession, projectCopy.uuid()).get();
     assertThat(result.uuid()).isEqualTo(projectCopy.uuid());
@@ -925,10 +925,10 @@ class ComponentDaoIT {
       .insertPrivateProject(p -> p.setKey("provisioned.project").setName("Provisioned Project")).getMainBranchComponent();
     ComponentDto provisionedPortfolio = db.components().insertPrivatePortfolio();
 
-    SnapshotDto analyzedProject = db.components().insertProjectAndSnapshot(newPrivateProjectDto());
-    SnapshotDto analyzedDisabledProject = db.components().insertProjectAndSnapshot(newPrivateProjectDto()
+    db.components().insertProjectAndSnapshot(newPrivateProjectDto());
+    db.components().insertProjectAndSnapshot(newPrivateProjectDto()
       .setEnabled(false));
-    SnapshotDto analyzedPortfolio = db.components().insertProjectAndSnapshot(ComponentTesting.newPortfolio());
+    db.components().insertProjectAndSnapshot(ComponentTesting.newPortfolio());
 
     Supplier<ComponentQuery.Builder> query = () -> ComponentQuery.builder().setQualifiers(PROJECT).setOnProvisionedOnly(true);
     assertThat(underTest.selectByQuery(dbSession, query.get().build(), forPage(1).andSize(10)))
@@ -983,7 +983,7 @@ class ComponentDaoIT {
 
     // the project does not have analysis of main branch but only
     // analysis of non-main branches
-    ComponentDto branchWithoutAnalysis = db.components().insertProjectBranch(project);
+    db.components().insertProjectBranch(project);
     ComponentDto branchWithAnalysis = db.components().insertProjectBranch(project);
     db.components().insertSnapshot(branchWithAnalysis);
     assertThat(underTest.selectByQuery(dbSession, query.get().build(), forPage(1).andSize(10)))
@@ -1208,7 +1208,7 @@ class ComponentDaoIT {
   @Test
   void selectByQuery_should_not_return_branches() {
     ComponentDto main = db.components().insertPublicProject().getMainBranchComponent();
-    ComponentDto branch = db.components().insertProjectBranch(main);
+    db.components().insertProjectBranch(main);
 
     assertThat(underTest.selectByQuery(dbSession, ALL_PROJECTS_COMPONENT_QUERY, forPage(1).andSize(2))).hasSize(1);
     assertThat(underTest.selectByQuery(dbSession, ALL_PROJECTS_COMPONENT_QUERY, forPage(1).andSize(2)).get(0).uuid()).isEqualTo(main.uuid());
@@ -1217,7 +1217,7 @@ class ComponentDaoIT {
   @Test
   void countByQuery_should_not_include_branches() {
     ComponentDto main = db.components().insertPublicProject().getMainBranchComponent();
-    ComponentDto branch = db.components().insertProjectBranch(main);
+    db.components().insertProjectBranch(main);
 
     assertThat(underTest.countByQuery(dbSession, ALL_PROJECTS_COMPONENT_QUERY)).isOne();
   }

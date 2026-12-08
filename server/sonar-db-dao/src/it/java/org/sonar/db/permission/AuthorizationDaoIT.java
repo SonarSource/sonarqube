@@ -276,7 +276,7 @@ class AuthorizationDaoIT {
     UserDto user2 = db.users().insertUser();
     UserDto user3 = db.users().insertUser();
     UserDto user4 = db.users().insertUser();
-    UserDto user5 = db.users().insertUser();
+    db.users().insertUser();
 
     GroupDto groupG1 = db.users().insertGroup("g1");
     db.users().insertPermissionOnGroup(groupG1, "perm1");

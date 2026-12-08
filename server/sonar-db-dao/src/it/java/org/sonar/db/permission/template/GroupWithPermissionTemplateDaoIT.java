@@ -54,7 +54,7 @@ class GroupWithPermissionTemplateDaoIT {
   void select_group_names_by_query_and_template() {
     GroupDto group1 = db.users().insertGroup("Group-1");
     GroupDto group2 = db.users().insertGroup("Group-2");
-    GroupDto group3 = db.users().insertGroup("Group-3");
+    db.users().insertGroup("Group-3");
 
     PermissionTemplateDto template = permissionTemplateDbTester.insertTemplate();
     permissionTemplateDbTester.addGroupToTemplate(template.getUuid(), group1.getUuid(), USER, template.getName(), group1.getName());
@@ -149,7 +149,7 @@ class GroupWithPermissionTemplateDaoIT {
   void count_group_names_by_query_and_template() {
     GroupDto group1 = db.users().insertGroup("Group-1");
     GroupDto group2 = db.users().insertGroup("Group-2");
-    GroupDto group3 = db.users().insertGroup("Group-3");
+    db.users().insertGroup("Group-3");
 
     PermissionTemplateDto template = permissionTemplateDbTester.insertTemplate();
     permissionTemplateDbTester.addGroupToTemplate(template.getUuid(), group1.getUuid(), USER, template.getName(), group1.getName());
@@ -185,7 +185,7 @@ class GroupWithPermissionTemplateDaoIT {
   void select_group_permissions_by_template_id_and_group_names() {
     GroupDto group1 = db.users().insertGroup(newGroupDto().setName("Group-1"));
     GroupDto group2 = db.users().insertGroup(newGroupDto().setName("Group-2"));
-    GroupDto group3 = db.users().insertGroup(newGroupDto().setName("Group-3"));
+    db.users().insertGroup(newGroupDto().setName("Group-3"));
 
     PermissionTemplateDto template = permissionTemplateDbTester.insertTemplate();
     permissionTemplateDbTester.addGroupToTemplate(template.getUuid(), group1.getUuid(), USER, template.getName(), group1.getName());
@@ -223,7 +223,7 @@ class GroupWithPermissionTemplateDaoIT {
   void select_group_permissions_by_template_id() {
     GroupDto group1 = db.users().insertGroup(newGroupDto().setName("Group-1"));
     GroupDto group2 = db.users().insertGroup(newGroupDto().setName("Group-2"));
-    GroupDto group3 = db.users().insertGroup(newGroupDto().setName("Group-3"));
+    db.users().insertGroup(newGroupDto().setName("Group-3"));
 
     PermissionTemplateDto template = permissionTemplateDbTester.insertTemplate();
     permissionTemplateDbTester.addGroupToTemplate(template.getUuid(), group1.getUuid(), USER, template.getName(), group1.getName());

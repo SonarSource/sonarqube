@@ -286,7 +286,7 @@ class SearchActionFacetsIT {
     ComponentDto project = db.components().insertPublicProject().getMainBranchComponent();
     ComponentDto file1 = db.components().insertComponent(newFileDto(project));
     ComponentDto file2 = db.components().insertComponent(newFileDto(project));
-    ComponentDto file3 = db.components().insertComponent(newFileDto(project));
+    db.components().insertComponent(newFileDto(project));
     RuleDto rule = db.rules().insertIssueRule();
     db.issues().insertIssue(rule, project, file1);
     db.issues().insertIssue(rule, project, file2);

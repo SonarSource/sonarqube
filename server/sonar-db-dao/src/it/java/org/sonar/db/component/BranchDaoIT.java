@@ -450,7 +450,7 @@ class BranchDaoIT {
 
     BranchDto branch1 = db.components().insertProjectBranch(project1, b -> b.setKey("branch1"));
     BranchDto branch2 = db.components().insertProjectBranch(project2, b -> b.setKey("branch2"));
-    BranchDto branch3 = db.components().insertProjectBranch(project3, b -> b.setKey("branch3"));
+    db.components().insertProjectBranch(project3, b -> b.setKey("branch3"));
 
     Map<String, String> branchKeysByProjectUuid = new HashMap<>();
     branchKeysByProjectUuid.put(project1.getUuid(), "branch1");
@@ -606,7 +606,7 @@ class BranchDaoIT {
   void selectByUuid() {
     ComponentDto project = db.components().insertPrivateProject().getMainBranchComponent();
     ComponentDto branch1 = db.components().insertProjectBranch(project);
-    ComponentDto branch2 = db.components().insertProjectBranch(project);
+    db.components().insertProjectBranch(project);
 
     assertThat(underTest.selectByUuid(db.getSession(), branch1.uuid()).get())
       .extracting(BranchDto::getUuid)
@@ -653,9 +653,9 @@ class BranchDaoIT {
     ProjectDto project3Dto = db.components().getProjectDtoByMainBranch(project3);
     ProjectDto project4Dto = db.components().getProjectDtoByMainBranch(project4);
 
-    BranchDto branch1 = db.components().insertProjectBranch(project1Dto, branchDto -> branchDto.setNeedIssueSync(true));
-    BranchDto branch2 = db.components().insertProjectBranch(project1Dto, branchDto -> branchDto.setNeedIssueSync(false));
-    BranchDto branch3 = db.components().insertProjectBranch(project2Dto);
+    db.components().insertProjectBranch(project1Dto, branchDto -> branchDto.setNeedIssueSync(true));
+    db.components().insertProjectBranch(project1Dto, branchDto -> branchDto.setNeedIssueSync(false));
+    db.components().insertProjectBranch(project2Dto);
 
     assertThat(underTest.selectProjectUuidsWithIssuesNeedSync(db.getSession(),
       Sets.newHashSet(project1Dto.getUuid(), project2Dto.getUuid(), project3Dto.getUuid(), project4Dto.getUuid())))
@@ -668,13 +668,13 @@ class BranchDaoIT {
     assertThat(underTest.hasAnyBranchWhereNeedIssueSync(dbSession, false)).isFalse();
 
     ComponentDto project = db.components().insertPrivateProject().getMainBranchComponent();
-    ComponentDto branch = db.components().insertProjectBranch(project, b -> b.setNeedIssueSync(false));
+    db.components().insertProjectBranch(project, b -> b.setNeedIssueSync(false));
 
     assertThat(underTest.hasAnyBranchWhereNeedIssueSync(dbSession, true)).isFalse();
     assertThat(underTest.hasAnyBranchWhereNeedIssueSync(dbSession, false)).isTrue();
 
     project = db.components().insertPrivateProject().getMainBranchComponent();
-    branch = db.components().insertProjectBranch(project, b -> b.setNeedIssueSync(true));
+    db.components().insertProjectBranch(project, b -> b.setNeedIssueSync(true));
     assertThat(underTest.hasAnyBranchWhereNeedIssueSync(dbSession, true)).isTrue();
   }
 
@@ -683,9 +683,9 @@ class BranchDaoIT {
     assertThat(underTest.countByTypeAndCreationDate(dbSession, BranchType.BRANCH, 0L)).isZero();
 
     ComponentDto project = db.components().insertPrivateProject().getMainBranchComponent();
-    ComponentDto branch1 = db.components().insertProjectBranch(project, b -> b.setBranchType(BranchType.BRANCH));
-    ComponentDto branch2 = db.components().insertProjectBranch(project, b -> b.setBranchType(BranchType.BRANCH));
-    ComponentDto pr = db.components().insertProjectBranch(project, b -> b.setBranchType(BranchType.PULL_REQUEST));
+    db.components().insertProjectBranch(project, b -> b.setBranchType(BranchType.BRANCH));
+    db.components().insertProjectBranch(project, b -> b.setBranchType(BranchType.BRANCH));
+    db.components().insertProjectBranch(project, b -> b.setBranchType(BranchType.PULL_REQUEST));
     assertThat(underTest.countByTypeAndCreationDate(dbSession, BranchType.BRANCH, 0L)).isEqualTo(3);
     assertThat(underTest.countByTypeAndCreationDate(dbSession, BranchType.BRANCH, NOW)).isEqualTo(3);
     assertThat(underTest.countByTypeAndCreationDate(dbSession, BranchType.BRANCH, NOW + 100)).isZero();

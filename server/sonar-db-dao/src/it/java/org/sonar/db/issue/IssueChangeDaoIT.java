@@ -108,7 +108,7 @@ class IssueChangeDaoIT {
   void delete() {
     IssueDto issue = db.issues().insertIssue();
     IssueChangeDto issueChange1 = db.issues().insertChange(issue);
-    IssueChangeDto issueChange2 = db.issues().insertChange(issue);
+    db.issues().insertChange(issue);
 
     assertThat(underTest.deleteByKey(db.getSession(), issueChange1.getKey())).isTrue();
 

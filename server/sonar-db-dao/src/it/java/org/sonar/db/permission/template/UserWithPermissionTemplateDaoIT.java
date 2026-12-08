@@ -86,7 +86,7 @@ class UserWithPermissionTemplateDaoIT {
   void select_only_logins_with_permission() {
     UserDto user1 = db.users().insertUser();
     UserDto user2 = db.users().insertUser();
-    UserDto user3 = db.users().insertUser();
+    db.users().insertUser();
     PermissionTemplateDto permissionTemplate = db.permissionTemplates().insertTemplate();
     db.permissionTemplates().addUserToTemplate(permissionTemplate, user1, USER);
     db.permissionTemplates().addUserToTemplate(permissionTemplate, user1, ADMIN);
@@ -118,7 +118,7 @@ class UserWithPermissionTemplateDaoIT {
   void search_by_user_name() {
     UserDto user1 = db.users().insertUser(u -> u.setName("User1"));
     UserDto user2 = db.users().insertUser(u -> u.setName("User2"));
-    UserDto user3 = db.users().insertUser(u -> u.setName("User3"));
+    db.users().insertUser(u -> u.setName("User3"));
     PermissionTemplateDto permissionTemplate = db.permissionTemplates().insertTemplate();
     db.permissionTemplates().addUserToTemplate(permissionTemplate, user1, USER);
     db.permissionTemplates().addUserToTemplate(permissionTemplate, user2, USER);
@@ -189,7 +189,7 @@ class UserWithPermissionTemplateDaoIT {
   void count_users() {
     UserDto user1 = db.users().insertUser();
     UserDto user2 = db.users().insertUser();
-    UserDto user3 = db.users().insertUser();
+    db.users().insertUser();
     PermissionTemplateDto permissionTemplate = db.permissionTemplates().insertTemplate();
     db.permissionTemplates().addUserToTemplate(permissionTemplate, user1, USER);
     db.permissionTemplates().addUserToTemplate(permissionTemplate, user2, USER);
@@ -206,7 +206,7 @@ class UserWithPermissionTemplateDaoIT {
   void select_user_permission_templates_by_template_and_logins() {
     UserDto user1 = db.users().insertUser();
     UserDto user2 = db.users().insertUser();
-    UserDto user3 = db.users().insertUser();
+    db.users().insertUser();
     PermissionTemplateDto permissionTemplate = db.permissionTemplates().insertTemplate();
     db.permissionTemplates().addUserToTemplate(permissionTemplate, user1, USER);
     db.permissionTemplates().addUserToTemplate(permissionTemplate, user1, ADMIN);

@@ -95,7 +95,7 @@ public class LiveMeasureComputerImplIT {
 
   @Test
   public void loads_measure_matrix_and_calls_tree_updater() {
-    SnapshotDto snapshot = markProjectAsAnalyzed(project);
+    markProjectAsAnalyzed(project);
     when(componentIndex.getAllUuids()).thenReturn(Set.of(project.uuid()));
 
     liveMeasureComputer.refresh(db.getSession(), List.of(project));
@@ -116,7 +116,7 @@ public class LiveMeasureComputerImplIT {
 
   @Test
   public void refreshes_quality_gate() {
-    SnapshotDto snapshot = markProjectAsAnalyzed(project);
+    markProjectAsAnalyzed(project);
     when(componentIndex.getAllUuids()).thenReturn(Set.of(project.uuid()));
     when(qGateComputer.loadQualityGate(db.getSession(), db.components().getProjectDtoByMainBranch(project), branch)).thenReturn(qualityGate);
 

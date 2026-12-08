@@ -40,10 +40,8 @@ class PurgeableAnalysisDtoTest {
 
   @Test
   void testHasCode() {
-    PurgeableAnalysisDto dto = new PurgeableAnalysisDto().setAnalysisUuid("u3");
-
     // no uuid => NPE
-    dto = new PurgeableAnalysisDto();
+    PurgeableAnalysisDto dto = new PurgeableAnalysisDto();
 
     assertThatThrownBy(dto::hashCode)
       .isInstanceOf(NullPointerException.class);

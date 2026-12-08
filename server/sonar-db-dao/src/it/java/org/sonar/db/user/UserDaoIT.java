@@ -766,7 +766,7 @@ class UserDaoIT {
 
   @Test
   void scrollByLUuids() {
-    UserDto u1 = insertUser(true);
+    insertUser(true);
     UserDto u2 = insertUser(false);
     UserDto u3 = insertUser(false);
 

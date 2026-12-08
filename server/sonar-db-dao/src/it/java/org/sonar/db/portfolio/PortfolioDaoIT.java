@@ -226,7 +226,7 @@ class PortfolioDaoIT {
   void deleteAllDescendantPortfolios() {
     PortfolioDto root = db.components().insertPrivatePortfolioDto();
     PortfolioDto child1 = addPortfolio(root);
-    PortfolioDto child11 = addPortfolio(child1);
+    addPortfolio(child1);
     PortfolioDto root2 = db.components().insertPrivatePortfolioDto();
 
     portfolioDao.deleteAllDescendantPortfolios(session, root.getUuid());
@@ -466,7 +466,7 @@ class PortfolioDaoIT {
 
   @Test
   void selectReferencers() {
-    PortfolioDto portfolio1 = db.components().insertPrivatePortfolioDto("portfolio1");
+    db.components().insertPrivatePortfolioDto("portfolio1");
     PortfolioDto portfolio2 = db.components().insertPrivatePortfolioDto("portfolio2");
 
     ProjectData appData1 = db.components().insertPrivateApplication("app1");
@@ -527,7 +527,7 @@ class PortfolioDaoIT {
   void deleteAllReferences() {
     PortfolioDto root = db.components().insertPrivatePortfolioDto();
     PortfolioDto child1 = addPortfolio(root);
-    PortfolioDto child11 = addPortfolio(child1);
+    addPortfolio(child1);
     PortfolioDto root2 = db.components().insertPrivatePortfolioDto();
     PortfolioDto root3 = db.components().insertPrivatePortfolioDto();
     PortfolioDto root4 = db.components().insertPrivatePortfolioDto();

@@ -250,8 +250,8 @@ class SearchActionComponentsIT {
     ComponentDto file = db.components().insertComponent(newFileDto(project, null, "F1").setKey("FK1"));
     ComponentDto unitTest = db.components().insertComponent(newFileDto(project, null, "F2").setQualifier(ComponentQualifiers.UNIT_TEST_FILE).setKey("FK2"));
     RuleDto rule = db.rules().insertIssueRule(r -> r.setRuleKey(RuleKey.of("xoo", "x1")));
-    IssueDto issueOnFile = db.issues().insertIssue(rule, project, file, i -> i.setKee("82fd47d4-b650-4037-80bc-7b112bd4eac2"));
-    IssueDto issueOnTest = db.issues().insertIssue(rule, project, unitTest, i -> i.setKee("2bd4eac2-b650-4037-80bc-7b1182fd47d4"));
+    db.issues().insertIssue(rule, project, file, i -> i.setKee("82fd47d4-b650-4037-80bc-7b112bd4eac2"));
+    db.issues().insertIssue(rule, project, unitTest, i -> i.setKee("2bd4eac2-b650-4037-80bc-7b1182fd47d4"));
     allowAnyoneOnProjects(projectData.getProjectDto());
     indexIssues();
 
@@ -407,11 +407,11 @@ class SearchActionComponentsIT {
 
     RuleDto issueRule = db.rules().insertIssueRule();
     RuleDto hotspotRule = db.rules().insertHotspotRule();
-    IssueDto issueOnProject1 = db.issues().insertIssue(issueRule, project1, project1);
+    db.issues().insertIssue(issueRule, project1, project1);
     IssueDto issueOnProject1Branch1 = db.issues().insertIssue(issueRule, project1Branch1, project1Branch1);
     db.issues().insertHotspot(hotspotRule, project1Branch1, project1Branch1);
     IssueDto issueOnFileOnProject1Branch1 = db.issues().insertIssue(issueRule, project1Branch1, fileOnProject1Branch1);
-    IssueDto issueOnProject1Branch2 = db.issues().insertIssue(issueRule, project1Branch2, project1Branch2);
+    db.issues().insertIssue(issueRule, project1Branch2, project1Branch2);
     IssueDto issueOnProject2 = db.issues().insertIssue(issueRule, project2, project2);
     db.issues().insertHotspot(hotspotRule, project2, project2);
     allowAnyoneOnProjects(projectData1.getProjectDto(), projectData2.getProjectDto(), applicatioData.getProjectDto());
@@ -616,7 +616,7 @@ class SearchActionComponentsIT {
     ProjectData projectData = db.components().insertPublicProject();
     ComponentDto project = projectData.getMainBranchComponent();
     ComponentDto file = db.components().insertComponent(newFileDto(project));
-    IssueDto issue = db.issues().insertIssue(rule, project, file);
+    db.issues().insertIssue(rule, project, file);
 
     String branchName = secure().nextAlphanumeric(248);
     ComponentDto branch = db.components().insertProjectBranch(project, b -> b.setBranchType(BRANCH).setKey(branchName));
@@ -655,11 +655,11 @@ class SearchActionComponentsIT {
     ProjectData projectData = db.components().insertPrivateProject();
     ComponentDto project = projectData.getMainBranchComponent();
     ComponentDto projectFile = db.components().insertComponent(newFileDto(project));
-    IssueDto projectIssue = db.issues().insertIssue(rule, project, projectFile);
+    db.issues().insertIssue(rule, project, projectFile);
     String branchName = secure().nextAlphanumeric(248);
     ComponentDto branch = db.components().insertProjectBranch(project, b -> b.setBranchType(BRANCH).setKey(branchName));
     ComponentDto branchFile = db.components().insertComponent(newFileDto(branch, project.uuid()));
-    IssueDto branchIssue = db.issues().insertIssue(rule, branch, branchFile);
+    db.issues().insertIssue(rule, branch, branchFile);
     allowAnyoneOnProjects(projectData.getProjectDto());
     indexIssuesAndViews();
 
@@ -681,7 +681,7 @@ class SearchActionComponentsIT {
     ProjectData projectData = db.components().insertPrivateProject();
     ComponentDto project = projectData.getMainBranchComponent();
     ComponentDto projectFile = db.components().insertComponent(newFileDto(project));
-    IssueDto projectIssue = db.issues().insertIssue(rule, project, projectFile);
+    db.issues().insertIssue(rule, project, projectFile);
 
     String pullRequestKey = secure().nextAlphanumeric(100);
     ComponentDto pullRequest = db.components().insertProjectBranch(project, b -> b.setBranchType(PULL_REQUEST).setKey(pullRequestKey));

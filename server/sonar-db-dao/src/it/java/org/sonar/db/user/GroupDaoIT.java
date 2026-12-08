@@ -85,7 +85,7 @@ class GroupDaoIT {
   void selectByUserLogin() {
     GroupDto group1 = db.users().insertGroup();
     GroupDto group2 = db.users().insertGroup();
-    GroupDto group3 = db.users().insertGroup();
+    db.users().insertGroup();
     UserDto user = db.users().insertUser();
     db.users().insertMember(group1, user);
     db.users().insertMember(group2, user);
@@ -110,7 +110,7 @@ class GroupDaoIT {
   void selectByUuids() {
     GroupDto group1 = db.users().insertGroup();
     GroupDto group2 = db.users().insertGroup();
-    GroupDto group3 = db.users().insertGroup();
+    db.users().insertGroup();
 
     assertThat(underTest.selectByUuids(dbSession, asList(group1.getUuid(), group2.getUuid())))
       .extracting(GroupDto::getUuid).containsOnly(group1.getUuid(), group2.getUuid());

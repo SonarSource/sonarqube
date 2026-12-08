@@ -126,7 +126,7 @@ class QProfileChangeDaoIT {
 
     QProfileChangeDto change1OnP1 = insertChange(profile1, "ACTIVATED", null, null);
     QProfileChangeDto change2OnP1 = insertChange(profile1, "ACTIVATED", null, null);
-    QProfileChangeDto changeOnP2 = insertChange(profile2, "ACTIVATED", null, null);
+    insertChange(profile2, "ACTIVATED", null, null);
 
     List<QProfileChangeDto> changes = underTest.selectByQuery(dbSession, new QProfileChangeQuery(profile1.getKee()));
     assertThat(changes)
@@ -181,10 +181,10 @@ class QProfileChangeDaoIT {
   @Test
   void selectByQuery_supports_pagination_of_changes() {
     QProfileDto profile = db.qualityProfiles().insert();
-    QProfileChangeDto change1 = insertChange(profile, "ACTIVATED", null, null);
+    insertChange(profile, "ACTIVATED", null, null);
     QProfileChangeDto change2 = insertChange(profile, "ACTIVATED", null, null);
-    QProfileChangeDto change3 = insertChange(profile, "ACTIVATED", null, null);
-    QProfileChangeDto change4 = insertChange(profile, "ACTIVATED", null, null);
+    insertChange(profile, "ACTIVATED", null, null);
+    insertChange(profile, "ACTIVATED", null, null);
 
     QProfileChangeQuery query = new QProfileChangeQuery(profile.getKee());
     query.setOffset(2);
@@ -255,7 +255,7 @@ class QProfileChangeDaoIT {
     QProfileDto profile = db.qualityProfiles().insert();
     QProfileChangeDto change1 = insertChange(profile, "ACTIVATED", null, null);
     QProfileChangeDto change2 = insertChange(profile, "ACTIVATED", null, null);
-    QProfileChangeDto change3 = insertChange(profile, "ACTIVATED", null, null);
+    insertChange(profile, "ACTIVATED", null, null);
 
     QProfileChangeQuery query = new QProfileChangeQuery(profile.getKee());
     query.setToExcluded(change2.getCreatedAt() + 1);

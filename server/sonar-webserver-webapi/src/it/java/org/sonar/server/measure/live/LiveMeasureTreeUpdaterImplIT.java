@@ -169,7 +169,7 @@ public class LiveMeasureTreeUpdaterImplIT {
 
     RuleDto rule = db.rules().insert(r -> r.setType(RuleType.BUG));
     IssueDto issue1 = db.issues().insertIssue(rule, project, file1);
-    IssueDto issue2 = db.issues().insertIssue(rule, project, file1);
+    db.issues().insertIssue(rule, project, file1);
     db.issues().insertNewCodeReferenceIssue(issue1);
 
     componentIndex.load(db.getSession(), List.of(file1));

@@ -255,7 +255,7 @@ public class IssueQueryFactoryTest {
     ComponentDto project = db.components().insertPublicProject().getMainBranchComponent();
     ComponentDto file = db.components().insertComponent(newFileDto(project));
 
-    SnapshotDto analysis = db.components().insertSnapshot(project, s -> s.setPeriodDate(newCodePeriodStart));
+    db.components().insertSnapshot(project, s -> s.setPeriodDate(newCodePeriodStart));
 
     SearchRequest request = new SearchRequest()
       .setComponentUuids(Collections.singletonList(file.uuid()))
@@ -454,7 +454,7 @@ public class IssueQueryFactoryTest {
     ComponentDto project3 = projectData3.getMainBranchComponent();
     ProjectData projectData4 = db.components().insertPublicProject();
     ComponentDto project4 = projectData4.getMainBranchComponent();
-    SnapshotDto analysis2 = db.components().insertSnapshot(project4,
+    db.components().insertSnapshot(project4,
       s -> s.setPeriodMode(REFERENCE_BRANCH.name()).setPeriodParam("master"));
     ProjectData applicationData = db.components().insertPublicApplication();
     ComponentDto application = applicationData.getMainBranchComponent();

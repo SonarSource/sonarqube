@@ -170,7 +170,7 @@ class InternalComponentPropertiesDaoIT {
     ComponentDto portfolio1 = dbTester.components().insertPublicPortfolio();
     ComponentDto portfolio2 = dbTester.components().insertPublicPortfolio();
     ComponentDto portfolio3 = dbTester.components().insertPublicPortfolio();
-    ComponentDto portfolio4 = dbTester.components().insertPublicPortfolio();
+    dbTester.components().insertPublicPortfolio();
 
     underTest.insertOrUpdate(dbSession, portfolio1.uuid(), SOME_KEY, SOME_VALUE);
     underTest.insertOrUpdate(dbSession, portfolio2.uuid(), SOME_KEY, "bar");
