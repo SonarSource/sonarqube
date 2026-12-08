@@ -109,6 +109,8 @@ public class RequestIdFilterTest {
     RequestIdFilter underTest = new RequestIdFilter(platform);
 
     underTest.doFilter(servletRequest, servletResponse, filterChain);
+
+    verify(filterChain).doFilter(servletRequest, servletResponse);
   }
 
   @Test

@@ -21,11 +21,14 @@ package org.sonar.ldap;
 
 import org.junit.Test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 public class ApacheDSTest {
 
   @Test
   public void start_and_stop_apache_server() throws Exception {
     ApacheDS apacheDS = ApacheDS.start("example.org", "dc=example,dc=org");
+    assertThat(apacheDS.getUrl()).startsWith("ldap://localhost:");
     apacheDS.importLdif(ApacheDS.class.getResourceAsStream("/init.ldif"));
     apacheDS.importLdif(ApacheDS.class.getResourceAsStream("/change.ldif"));
     apacheDS.importLdif(ApacheDS.class.getResourceAsStream("/delete.ldif"));

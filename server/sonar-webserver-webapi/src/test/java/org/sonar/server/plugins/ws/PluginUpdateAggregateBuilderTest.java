@@ -26,6 +26,7 @@ import org.sonar.updatecenter.common.PluginUpdate;
 import org.sonar.updatecenter.common.Release;
 import org.sonar.updatecenter.common.Version;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class PluginUpdateAggregateBuilderTest {
@@ -52,8 +53,11 @@ public class PluginUpdateAggregateBuilderTest {
   @Test
   public void add_uses_equals_which_takes_only_key_into_account() {
     PluginUpdateAggregateBuilder builder = PluginUpdateAggregateBuilder.builderFor(PLUGIN_1);
+    PluginUpdate pluginUpdate = createPluginUpdate(Plugin.factory(PLUGIN_1.getKey()));
 
-    builder.add(createPluginUpdate(Plugin.factory(PLUGIN_1.getKey())));
+    builder.add(pluginUpdate);
+
+    assertThat(builder.build().getUpdates()).containsExactly(pluginUpdate);
   }
 
   private static PluginUpdate createPluginUpdate(Plugin plugin) {
