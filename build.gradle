@@ -249,6 +249,7 @@ sonar {
       '.github/workflows/tools/**',
       '.github/workflows/scripts/tests/**',
     ].join(',')
+    property 'sonar.exclusions', '.github/ci-files/exploratory-testing.mjs'
   }
 }
 
