@@ -65,6 +65,7 @@ public final class SonarQubeSchema {
     "audits",
     "cag_purge_tasks",
     "cag_usage",
+    "cbom_reports",
     "ce_activity",
     "ce_queue",
     "ce_task_characteristics",

@@ -36,7 +36,7 @@ class DbVersion202606Test {
 
   @Test
   void registers_all_migrations() {
-    verifyMigrationCount(underTest, 37);
+    verifyMigrationCount(underTest, 38);
   }
 
   @Test
