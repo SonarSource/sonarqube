@@ -196,7 +196,7 @@ public class PersistProjectMeasuresStepIT extends BaseStepTest {
     // components as persisted in db
     ComponentDto viewDto = insertComponent("view-key", "view-uuid");
     insertComponent("subview-key", "subview-uuid");
-    ComponentDto projectDto = insertComponent("project-key", "project-uuid");
+    insertComponent("project-key", "project-uuid");
     db.components().insertSnapshot(viewDto, s -> s.setUuid(ANALYSIS_UUID));
   }
 
