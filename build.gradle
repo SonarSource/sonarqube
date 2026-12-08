@@ -390,6 +390,7 @@ subprojects {
       dependency 'com.sonarsource.plsql:sonar-plsql-plugin:3.24.1.9832'
       dependency 'com.sonarsource.plugins.vb:sonar-vb-plugin:2.19.0.7510'
       dependency 'com.sonarsource.rpg:sonar-rpg-plugin:4.1.0.10016'
+      dependency 'com.sonarsource.security:sonar-bom-plugin:12.14.0.51823'
       dependency 'com.sonarsource.security:sonar-cve-reachability-plugin:12.14.0.51823'
       dependency 'com.sonarsource.security:sonar-security-csharp-frontend-plugin:12.14.0.51823'
       dependency 'com.sonarsource.security:sonar-security-go-frontend-plugin:12.14.0.51823'
