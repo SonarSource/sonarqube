@@ -322,10 +322,10 @@ public class EntityDefinitionIndexerIT {
   }
 
   private IndexingResult indexProject(ProjectDto project, Indexers.EntityEvent cause) {
-    DbSession dbSession = db.getSession();
-    Collection<EsQueueDto> items = underTest.prepareForRecoveryOnEntityEvent(dbSession, singletonList(project.getUuid()), cause);
-    dbSession.commit();
-    return underTest.index(dbSession, items);
+    DbSession session = db.getSession();
+    Collection<EsQueueDto> items = underTest.prepareForRecoveryOnEntityEvent(session, singletonList(project.getUuid()), cause);
+    session.commit();
+    return underTest.index(session, items);
   }
 
   private IndexingResult recover() {

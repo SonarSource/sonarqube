@@ -249,12 +249,12 @@ public class ComputationStepExecutorTest {
 
   @Test
   public void execute_does_not_fail_if_listener_throws_Throwable() {
-    ComputationStepExecutor.Listener listener = mock(ComputationStepExecutor.Listener.class);
+    ComputationStepExecutor.Listener localListener = mock(ComputationStepExecutor.Listener.class);
     doThrow(new Error("Facking error thrown by Listener"))
-      .when(listener)
+      .when(localListener)
       .finished(anyBoolean());
 
-    new ComputationStepExecutor(mockComputationSteps(computationStep1), taskInterrupter, stepsTelemetryHolder, listener).execute();
+    new ComputationStepExecutor(mockComputationSteps(computationStep1), taskInterrupter, stepsTelemetryHolder, localListener).execute();
   }
 
   @Test

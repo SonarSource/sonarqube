@@ -64,14 +64,14 @@ public class SharedHealthStateImplTest {
     NodeHealth nodeHealth = randomNodeHealth();
     Map<UUID, TimestampedNodeHealth> map = new HashMap<>();
     doReturn(map).when(hazelcastMember).getReplicatedMap(MAP_SQ_HEALTH_STATE);
-    long clusterTime = random.nextLong();
+    long randomClusterTime = random.nextLong();
     UUID uuid = UUID.randomUUID();
     when(hazelcastMember.getUuid()).thenReturn(uuid);
-    when(hazelcastMember.getClusterTime()).thenReturn(clusterTime);
+    when(hazelcastMember.getClusterTime()).thenReturn(randomClusterTime);
 
     underTest.writeMine(nodeHealth);
 
-    assertThat(map).hasSize(1).containsEntry(uuid, new TimestampedNodeHealth(nodeHealth, clusterTime));
+    assertThat(map).hasSize(1).containsEntry(uuid, new TimestampedNodeHealth(nodeHealth, randomClusterTime));
     assertThat(logging.getLogs()).isEmpty();
   }
 

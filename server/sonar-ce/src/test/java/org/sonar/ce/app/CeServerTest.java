@@ -60,10 +60,10 @@ public class CeServerTest {
     if (underTest != null) {
       underTest.hardStop();
     }
-    Thread waitingThread = this.waitingThread;
+    Thread currentWaitingThread = this.waitingThread;
     this.waitingThread = null;
-    if (waitingThread != null) {
-      waitingThread.join();
+    if (currentWaitingThread != null) {
+      currentWaitingThread.join();
     }
   }
 
@@ -177,22 +177,22 @@ public class CeServerTest {
   @Test
   public void awaitStop_keeps_blocking_calling_thread_even_if_calling_thread_is_interrupted_but_until_stop_is_called() throws Exception {
     final CeServer ceServer = newCeServer();
-    Thread waitingThread = newWaitingThread(ceServer::awaitStop);
+    Thread localWaitingThread = newWaitingThread(ceServer::awaitStop);
 
     ceServer.start();
-    waitingThread.start();
+    localWaitingThread.start();
 
     // interrupts waitingThread 5 times in a row (we really insist)
     for (int i = 0; i < 5; i++) {
-      waitingThread.interrupt();
+      localWaitingThread.interrupt();
       Thread.sleep(5);
-      assertThat(waitingThread.isAlive()).isTrue();
+      assertThat(localWaitingThread.isAlive()).isTrue();
     }
 
     ceServer.hardStop();
     // wait for waiting thread to stop because we stopped ceServer
     // if it does not, the test will fail with timeout
-    waitingThread.join();
+    localWaitingThread.join();
   }
 
   @Test
@@ -245,14 +245,14 @@ public class CeServerTest {
         throw new Error("Faking ComputeEngine.shutdown() failing");
       }
     });
-    Thread waitingThread = newWaitingThread(ceServer::awaitStop);
+    Thread localWaitingThread = newWaitingThread(ceServer::awaitStop);
 
     ceServer.start();
-    waitingThread.start();
+    localWaitingThread.start();
     ceServer.hardStop();
     // wait for waiting thread to stop because we stopped ceServer
     // if it does not, the test will fail with timeout
-    waitingThread.join();
+    localWaitingThread.join();
   }
 
   private CeServer newCeServer() {

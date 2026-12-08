@@ -253,24 +253,24 @@ public class CeProcessingSchedulerImplTest {
     }
 
     ListenableScheduledFuture listenableScheduledFuture = mock(ListenableScheduledFuture.class);
-    CeProcessingSchedulerExecutorService processingExecutorService = mock(CeProcessingSchedulerExecutorService.class);
-    when(processingExecutorService.schedule(any(CeWorker.class), any(Long.class), any(TimeUnit.class))).thenReturn(listenableScheduledFuture);
+    CeProcessingSchedulerExecutorService mockProcessingExecutorService = mock(CeProcessingSchedulerExecutorService.class);
+    when(mockProcessingExecutorService.schedule(any(CeWorker.class), any(Long.class), any(TimeUnit.class))).thenReturn(listenableScheduledFuture);
 
-    CeWorkerFactory ceWorkerFactory = spy(new TestCeWorkerFactory(workers));
-    CeProcessingSchedulerImpl underTest = new CeProcessingSchedulerImpl(ceConfiguration, processingExecutorService, ceWorkerFactory, ceWorkerController);
-    when(processingExecutorService.schedule(ceWorker, ceConfiguration.getQueuePollingDelay(), MILLISECONDS))
+    CeWorkerFactory spiedCeWorkerFactory = spy(new TestCeWorkerFactory(workers));
+    CeProcessingSchedulerImpl localUnderTest = new CeProcessingSchedulerImpl(ceConfiguration, mockProcessingExecutorService, spiedCeWorkerFactory, ceWorkerController);
+    when(mockProcessingExecutorService.schedule(ceWorker, ceConfiguration.getQueuePollingDelay(), MILLISECONDS))
       .thenReturn(listenableScheduledFuture);
 
-    underTest.startScheduling();
+    localUnderTest.startScheduling();
     // No exception from TestCeWorkerFactory must be thrown
 
     // Verify that schedule has been called on all workers
     for (int i = 0; i < workerCount; i++) {
-      verify(processingExecutorService).schedule(workers[i], ceConfiguration.getQueuePollingDelay(), MILLISECONDS);
+      verify(mockProcessingExecutorService).schedule(workers[i], ceConfiguration.getQueuePollingDelay(), MILLISECONDS);
     }
     verify(listenableScheduledFuture, times(workerCount)).addListener(any(Runnable.class), eq(MoreExecutors.directExecutor()));
     for (int i = 0; i < workerCount; i++) {
-      verify(ceWorkerFactory).create(i);
+      verify(spiedCeWorkerFactory).create(i);
     }
   }
 

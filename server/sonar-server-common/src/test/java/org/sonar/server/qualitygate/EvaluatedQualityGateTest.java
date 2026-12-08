@@ -182,19 +182,19 @@ class EvaluatedQualityGateTest {
 
   @Test
   void equals_is_based_on_all_fields() {
-    EvaluatedQualityGate.Builder builder = this.builder
+    EvaluatedQualityGate.Builder localBuilder = this.builder
       .setQualityGate(ONE_CONDITION_QUALITY_GATE)
       .setStatus(Level.ERROR)
       .addEvaluatedCondition(CONDITION_1, EvaluatedCondition.EvaluationStatus.ERROR, "foo");
 
-    EvaluatedQualityGate underTest = builder.build();
+    EvaluatedQualityGate underTest = localBuilder.build();
     assertThat(underTest)
-      .isEqualTo(builder.build())
-      .isNotSameAs(builder.build())
+      .isEqualTo(localBuilder.build())
+      .isNotSameAs(localBuilder.build())
       .isNotNull()
       .isNotEqualTo(new Object())
-      .isNotEqualTo(builder.setQualityGate(new QualityGate("other_id", QUALITY_GATE_NAME, singleton(CONDITION_1))).build())
-      .isNotEqualTo(builder.setQualityGate(ONE_CONDITION_QUALITY_GATE).setStatus(Level.OK).build())
+      .isNotEqualTo(localBuilder.setQualityGate(new QualityGate("other_id", QUALITY_GATE_NAME, singleton(CONDITION_1))).build())
+      .isNotEqualTo(localBuilder.setQualityGate(ONE_CONDITION_QUALITY_GATE).setStatus(Level.OK).build())
       .isNotEqualTo(newBuilder()
         .setQualityGate(ONE_CONDITION_QUALITY_GATE)
         .setStatus(Level.ERROR)
@@ -204,17 +204,17 @@ class EvaluatedQualityGateTest {
 
   @Test
   void hashcode_is_based_on_all_fields() {
-    EvaluatedQualityGate.Builder builder = this.builder
+    EvaluatedQualityGate.Builder localBuilder = this.builder
       .setQualityGate(ONE_CONDITION_QUALITY_GATE)
       .setStatus(Level.ERROR)
       .addEvaluatedCondition(CONDITION_1, EvaluatedCondition.EvaluationStatus.ERROR, "foo");
 
-    EvaluatedQualityGate underTest = builder.build();
-    assertThat(underTest).hasSameHashCodeAs(builder.build());
-    assertThat(underTest.hashCode()).isNotSameAs(builder.build().hashCode());
+    EvaluatedQualityGate underTest = localBuilder.build();
+    assertThat(underTest).hasSameHashCodeAs(localBuilder.build());
+    assertThat(underTest.hashCode()).isNotSameAs(localBuilder.build().hashCode());
     assertThat(underTest.hashCode()).isNotEqualTo(new Object().hashCode());
-    assertThat(underTest.hashCode()).isNotEqualTo(builder.setQualityGate(new QualityGate("other_id", QUALITY_GATE_NAME, singleton(CONDITION_1))).build().hashCode());
-    assertThat(underTest.hashCode()).isNotEqualTo(builder.setQualityGate(ONE_CONDITION_QUALITY_GATE).setStatus(Level.OK).build().hashCode());
+    assertThat(underTest.hashCode()).isNotEqualTo(localBuilder.setQualityGate(new QualityGate("other_id", QUALITY_GATE_NAME, singleton(CONDITION_1))).build().hashCode());
+    assertThat(underTest.hashCode()).isNotEqualTo(localBuilder.setQualityGate(ONE_CONDITION_QUALITY_GATE).setStatus(Level.OK).build().hashCode());
     assertThat(underTest.hashCode()).isNotEqualTo(newBuilder()
       .setQualityGate(ONE_CONDITION_QUALITY_GATE)
       .setStatus(Level.ERROR)

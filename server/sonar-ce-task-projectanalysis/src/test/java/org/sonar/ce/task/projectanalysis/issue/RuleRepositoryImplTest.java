@@ -262,7 +262,6 @@ public class RuleRepositoryImplTest {
     assertThat(underTest.getByKey(ruleKey)).isNotNull();
     assertThat(underTest.getByKey(ruleKey).getType()).isNull();
 
-    RuleDao ruleDao = dbClient.ruleDao();
     Optional<RuleDto> ruleDefinitionDto = ruleDao.selectByKey(dbClient.openSession(false), ruleKey);
     assertThat(ruleDefinitionDto).isNotPresent();
   }

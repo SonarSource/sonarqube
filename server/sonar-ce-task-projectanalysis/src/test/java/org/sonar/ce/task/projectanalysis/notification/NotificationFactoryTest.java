@@ -294,9 +294,9 @@ public class NotificationFactoryTest {
       .addChildren(ReportComponent.builder(FILE, 11).setUuid("file11Uuid").setName("file11").setShortName("file11_short").build())
       .build());
 
-    NewIssuesNotification underTest = this.underTest.newNewIssuesNotification(emptyMap());
+    NewIssuesNotification notification = this.underTest.newNewIssuesNotification(emptyMap());
 
-    DetailsSupplier detailsSupplier = readDetailsSupplier(underTest);
+    DetailsSupplier detailsSupplier = readDetailsSupplier(notification);
 
     Stream.of("dir1", "dir2", "file11", "file21", "file31", "file32")
       .forEach(name -> {
@@ -307,9 +307,9 @@ public class NotificationFactoryTest {
 
   @Test
   public void newMyNewIssuesNotification_DetailsSupplier_getRuleDefinitionByRuleKey_fails_with_NPE_if_ruleKey_is_null() {
-    MyNewIssuesNotification underTest = this.underTest.newMyNewIssuesNotification(emptyMap());
+    MyNewIssuesNotification notification = this.underTest.newMyNewIssuesNotification(emptyMap());
 
-    DetailsSupplier detailsSupplier = readDetailsSupplier(underTest);
+    DetailsSupplier detailsSupplier = readDetailsSupplier(notification);
 
     assertThatThrownBy(() -> detailsSupplier.getRuleDefinitionByRuleKey(null))
       .isInstanceOf(NullPointerException.class)
@@ -318,9 +318,9 @@ public class NotificationFactoryTest {
 
   @Test
   public void newMyNewIssuesNotification_DetailsSupplier_getRuleDefinitionByRuleKey_always_returns_empty_if_RuleRepository_is_empty() {
-    MyNewIssuesNotification underTest = this.underTest.newMyNewIssuesNotification(emptyMap());
+    MyNewIssuesNotification notification = this.underTest.newMyNewIssuesNotification(emptyMap());
 
-    DetailsSupplier detailsSupplier = readDetailsSupplier(underTest);
+    DetailsSupplier detailsSupplier = readDetailsSupplier(notification);
 
     assertThat(detailsSupplier.getRuleDefinitionByRuleKey(RuleKey.of("foo", "bar"))).isEmpty();
     assertThat(detailsSupplier.getRuleDefinitionByRuleKey(RuleKey.of("bar", "foo"))).isEmpty();
@@ -335,9 +335,9 @@ public class NotificationFactoryTest {
     DumbRule rule2 = ruleRepository.add(rulekey2).setName("rule2").setLanguage("lang2");
     DumbRule rule3 = ruleRepository.add(rulekey3).setName("rule3");
 
-    MyNewIssuesNotification underTest = this.underTest.newMyNewIssuesNotification(emptyMap());
+    MyNewIssuesNotification notification = this.underTest.newMyNewIssuesNotification(emptyMap());
 
-    DetailsSupplier detailsSupplier = readDetailsSupplier(underTest);
+    DetailsSupplier detailsSupplier = readDetailsSupplier(notification);
 
     assertThat(detailsSupplier.getRuleDefinitionByRuleKey(rulekey1))
       .contains(new RuleDefinition(rule1.getName(), rule1.getLanguage()));
@@ -351,9 +351,9 @@ public class NotificationFactoryTest {
 
   @Test
   public void newNewIssuesNotification_DetailsSupplier_getRuleDefinitionByRuleKey_fails_with_NPE_if_ruleKey_is_null() {
-    NewIssuesNotification underTest = this.underTest.newNewIssuesNotification(emptyMap());
+    NewIssuesNotification notification = this.underTest.newNewIssuesNotification(emptyMap());
 
-    DetailsSupplier detailsSupplier = readDetailsSupplier(underTest);
+    DetailsSupplier detailsSupplier = readDetailsSupplier(notification);
 
     assertThatThrownBy(() -> detailsSupplier.getRuleDefinitionByRuleKey(null))
       .isInstanceOf(NullPointerException.class)
@@ -362,9 +362,9 @@ public class NotificationFactoryTest {
 
   @Test
   public void newNewIssuesNotification_DetailsSupplier_getRuleDefinitionByRuleKey_always_returns_empty_if_RuleRepository_is_empty() {
-    NewIssuesNotification underTest = this.underTest.newNewIssuesNotification(emptyMap());
+    NewIssuesNotification notification = this.underTest.newNewIssuesNotification(emptyMap());
 
-    DetailsSupplier detailsSupplier = readDetailsSupplier(underTest);
+    DetailsSupplier detailsSupplier = readDetailsSupplier(notification);
 
     assertThat(detailsSupplier.getRuleDefinitionByRuleKey(RuleKey.of("foo", "bar"))).isEmpty();
     assertThat(detailsSupplier.getRuleDefinitionByRuleKey(RuleKey.of("bar", "foo"))).isEmpty();
@@ -379,9 +379,9 @@ public class NotificationFactoryTest {
     DumbRule rule2 = ruleRepository.add(rulekey2).setName("rule2").setLanguage("lang2");
     DumbRule rule3 = ruleRepository.add(rulekey3).setName("rule3");
 
-    NewIssuesNotification underTest = this.underTest.newNewIssuesNotification(emptyMap());
+    NewIssuesNotification notification = this.underTest.newNewIssuesNotification(emptyMap());
 
-    DetailsSupplier detailsSupplier = readDetailsSupplier(underTest);
+    DetailsSupplier detailsSupplier = readDetailsSupplier(notification);
 
     assertThat(detailsSupplier.getRuleDefinitionByRuleKey(rulekey1))
       .contains(new RuleDefinition(rule1.getName(), rule1.getLanguage()));

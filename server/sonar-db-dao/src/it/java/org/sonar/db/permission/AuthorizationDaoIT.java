@@ -556,22 +556,22 @@ class AuthorizationDaoIT {
     ProjectDto project1 = db.components().insertPrivateProject().getProjectDto();
     ProjectDto project2 = db.components().insertPrivateProject().getProjectDto();
     ProjectDto project3 = db.components().insertPrivateProject().getProjectDto();
-    UserDto user = db.users().insertUser("u1");
+    UserDto localUser = db.users().insertUser("u1");
     GroupDto group = db.users().insertGroup();
-    db.users().insertProjectPermissionOnUser(user, ProjectPermission.USER, project2);
-    db.users().insertProjectPermissionOnUser(user, ProjectPermission.USER, project3);
-    db.users().insertMember(group, user);
+    db.users().insertProjectPermissionOnUser(localUser, ProjectPermission.USER, project2);
+    db.users().insertProjectPermissionOnUser(localUser, ProjectPermission.USER, project3);
+    db.users().insertMember(group, localUser);
     db.users().insertEntityPermissionOnGroup(group, ProjectPermission.USER, project1);
 
-    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(project2.getUuid(), project3.getUuid()), user.getUuid(),
+    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(project2.getUuid(), project3.getUuid()), localUser.getUuid(),
       ProjectPermission.USER))
       .containsOnly(project2.getUuid(), project3.getUuid());
 
     // user does not have the role "admin"
-    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(project2.getUuid()), user.getUuid(), ProjectPermission.ADMIN))
+    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(project2.getUuid()), localUser.getUuid(), ProjectPermission.ADMIN))
       .isEmpty();
 
-    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, Collections.emptySet(), user.getUuid(), ProjectPermission.ADMIN))
+    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, Collections.emptySet(), localUser.getUuid(), ProjectPermission.ADMIN))
       .isEmpty();
   }
 
@@ -1014,14 +1014,14 @@ class AuthorizationDaoIT {
   void keepAuthorizedEntityUuids_filters_projects_authorized_to_logged_in_user_by_direct_permission() {
     ProjectDto privateProject = db.components().insertPrivateProject().getProjectDto();
     ProjectDto publicProject = db.components().insertPublicProject().getProjectDto();
-    UserDto user = db.users().insertUser();
-    db.users().insertProjectPermissionOnUser(user, ProjectPermission.ADMIN, privateProject);
+    UserDto localUser = db.users().insertUser();
+    db.users().insertProjectPermissionOnUser(localUser, ProjectPermission.ADMIN, privateProject);
 
-    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(privateProject.getUuid(), publicProject.getUuid()), user.getUuid(),
+    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(privateProject.getUuid(), publicProject.getUuid()), localUser.getUuid(),
       ProjectPermission.ADMIN))
       .containsOnly(privateProject.getUuid());
     // user does not have the permission "issueadmin"
-    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(privateProject.getUuid(), publicProject.getUuid()), user.getUuid(),
+    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(privateProject.getUuid(), publicProject.getUuid()), localUser.getUuid(),
       ProjectPermission.ISSUE_ADMIN))
       .isEmpty();
   }
@@ -1030,16 +1030,16 @@ class AuthorizationDaoIT {
   void keepAuthorizedEntityUuids_filters_projects_authorized_to_logged_in_user_by_group_permission() {
     ProjectDto privateProject = db.components().insertPrivateProject().getProjectDto();
     ProjectDto publicProject = db.components().insertPublicProject().getProjectDto();
-    UserDto user = db.users().insertUser();
+    UserDto localUser = db.users().insertUser();
     GroupDto group = db.users().insertGroup();
-    db.users().insertMember(group, user);
+    db.users().insertMember(group, localUser);
     db.users().insertEntityPermissionOnGroup(group, ProjectPermission.ADMIN, privateProject);
 
-    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(privateProject.getUuid(), publicProject.getUuid()), user.getUuid(),
+    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(privateProject.getUuid(), publicProject.getUuid()), localUser.getUuid(),
       ProjectPermission.ADMIN))
       .containsOnly(privateProject.getUuid());
     // user does not have the permission "issueadmin"
-    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(privateProject.getUuid(), publicProject.getUuid()), user.getUuid(),
+    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(privateProject.getUuid(), publicProject.getUuid()), localUser.getUuid(),
       ProjectPermission.ISSUE_ADMIN))
       .isEmpty();
   }
@@ -1047,36 +1047,36 @@ class AuthorizationDaoIT {
   @Test
   void keepAuthorizedEntityUuids_returns_empty_list_if_input_is_empty() {
     db.components().insertPublicProject();
-    UserDto user = db.users().insertUser();
+    UserDto localUser = db.users().insertUser();
 
-    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, Collections.emptySet(), user.getUuid(), ProjectPermission.USER))
+    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, Collections.emptySet(), localUser.getUuid(), ProjectPermission.USER))
       .isEmpty();
 
     // projects do not exist
-    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet("does_not_exist"), user.getUuid(), ProjectPermission.USER))
+    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet("does_not_exist"), localUser.getUuid(), ProjectPermission.USER))
       .isEmpty();
   }
 
   @Test
   void keepAuthorizedEntityUuids_returns_empty_list_if_input_does_not_reference_existing_projects() {
     db.components().insertPublicProject();
-    UserDto user = db.users().insertUser();
+    UserDto localUser = db.users().insertUser();
 
-    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet("does_not_exist"), user.getUuid(), ProjectPermission.USER))
+    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet("does_not_exist"), localUser.getUuid(), ProjectPermission.USER))
       .isEmpty();
   }
 
   @Test
   void keepAuthorizedEntityUuids_returns__projects_if_permission_USER_or_CODEVIEWER() {
     ProjectDto publicProject = db.components().insertPublicProject().getProjectDto();
-    UserDto user = db.users().insertUser();
+    UserDto localUser = db.users().insertUser();
 
     // logged-in user
-    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(publicProject.getUuid()), user.getUuid(), ProjectPermission.CODEVIEWER))
+    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(publicProject.getUuid()), localUser.getUuid(), ProjectPermission.CODEVIEWER))
       .containsOnly(publicProject.getUuid());
-    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(publicProject.getUuid()), user.getUuid(), ProjectPermission.USER))
+    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(publicProject.getUuid()), localUser.getUuid(), ProjectPermission.USER))
       .containsOnly(publicProject.getUuid());
-    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(publicProject.getUuid()), user.getUuid(), ProjectPermission.ADMIN))
+    assertThat(underTest.keepAuthorizedEntityUuids(dbSession, newHashSet(publicProject.getUuid()), localUser.getUuid(), ProjectPermission.ADMIN))
       .isEmpty();
 
     // anonymous

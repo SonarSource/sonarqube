@@ -44,21 +44,21 @@ public class ChildSettingsTest {
   public void childSettings_should_retrieve_parent_settings() {
     String multipleValuesKey = secure().nextAlphanumeric(19);
     PropertyDefinition multipleValues = PropertyDefinition.builder(multipleValuesKey).multiValues(true).build();
-    MapSettings parent = new MapSettings(new PropertyDefinitions(System2.INSTANCE, Collections.singletonList(multipleValues)));
-    ChildSettings underTest = new ChildSettings(parent);
+    MapSettings localParent = new MapSettings(new PropertyDefinitions(System2.INSTANCE, Collections.singletonList(multipleValues)));
+    ChildSettings localUnderTest = new ChildSettings(localParent);
 
-    parent.setProperty(secure().nextAlphanumeric(10), secure().nextAlphanumeric(20));
-    parent.setProperty(secure().nextAlphanumeric(11), RANDOM.nextLong());
-    parent.setProperty(secure().nextAlphanumeric(12), RANDOM.nextDouble());
-    parent.setProperty(secure().nextAlphanumeric(13), RANDOM.nextFloat());
-    parent.setProperty(secure().nextAlphanumeric(14), RANDOM.nextBoolean());
-    parent.setProperty(secure().nextAlphanumeric(15), RANDOM.nextInt(Integer.MAX_VALUE));
-    parent.setProperty(secure().nextAlphanumeric(16), new Date(RANDOM.nextInt()));
-    parent.setProperty(secure().nextAlphanumeric(17), new Date(RANDOM.nextInt()), true);
-    parent.setProperty(secure().nextAlphanumeric(18), new Date(RANDOM.nextInt()), false);
-    parent.setProperty(multipleValuesKey, new String[] {secure().nextAlphanumeric(10), secure().nextAlphanumeric(20)});
+    localParent.setProperty(secure().nextAlphanumeric(10), secure().nextAlphanumeric(20));
+    localParent.setProperty(secure().nextAlphanumeric(11), RANDOM.nextLong());
+    localParent.setProperty(secure().nextAlphanumeric(12), RANDOM.nextDouble());
+    localParent.setProperty(secure().nextAlphanumeric(13), RANDOM.nextFloat());
+    localParent.setProperty(secure().nextAlphanumeric(14), RANDOM.nextBoolean());
+    localParent.setProperty(secure().nextAlphanumeric(15), RANDOM.nextInt(Integer.MAX_VALUE));
+    localParent.setProperty(secure().nextAlphanumeric(16), new Date(RANDOM.nextInt()));
+    localParent.setProperty(secure().nextAlphanumeric(17), new Date(RANDOM.nextInt()), true);
+    localParent.setProperty(secure().nextAlphanumeric(18), new Date(RANDOM.nextInt()), false);
+    localParent.setProperty(multipleValuesKey, new String[] {secure().nextAlphanumeric(10), secure().nextAlphanumeric(20)});
 
-    assertThat(underTest.getProperties()).isEqualTo(parent.getProperties());
+    assertThat(localUnderTest.getProperties()).isEqualTo(localParent.getProperties());
   }
 
   @Test

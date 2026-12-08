@@ -170,11 +170,11 @@ public class JvmOptionsTest {
       randomPrefix + randomValue.substring(3)
     };
 
-    JvmOptions underTest = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
+    JvmOptions jvmOptions = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
 
     for (String optionOverride : optionOverrides) {
       try {
-        underTest.add(optionOverride);
+        jvmOptions.add(optionOverride);
         fail("an MessageException should have been thrown");
       } catch (MessageException e) {
         assertThat(e.getMessage()).isEqualTo("a JVM option can't overwrite mandatory JVM options. " + optionOverride + " overwrites " + randomPrefix + randomValue);
@@ -195,20 +195,20 @@ public class JvmOptionsTest {
       randomPrefix + randomValue.substring(3)
     };
 
-    JvmOptions underTest = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
+    JvmOptions jvmOptions = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
 
     for (String optionOverride : optionOverrides) {
-      underTest.add(optionOverride.toUpperCase(Locale.ENGLISH));
+      jvmOptions.add(optionOverride.toUpperCase(Locale.ENGLISH));
     }
   }
 
   @Test
   public void add_accepts_property_equal_to_mandatory_option_and_does_not_add_it_twice() {
-    JvmOptions underTest = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
+    JvmOptions jvmOptions = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
 
-    underTest.add(randomPrefix + randomValue);
+    jvmOptions.add(randomPrefix + randomValue);
 
-    assertThat(underTest.getAll()).containsOnly(randomPrefix + randomValue);
+    assertThat(jvmOptions.getAll()).containsOnly(randomPrefix + randomValue);
   }
 
   @Test
@@ -272,13 +272,13 @@ public class JvmOptionsTest {
       randomPrefix + randomValue + secure().nextAlphanumeric(1)
     };
 
-    JvmOptions underTest = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
+    JvmOptions jvmOptions = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
 
     for (String optionOverride : optionOverrides) {
       properties.put(randomPropertyName, optionOverride);
       Props props = new Props(properties);
       try {
-        underTest.addFromMandatoryProperty(props, randomPropertyName);
+        jvmOptions.addFromMandatoryProperty(props, randomPropertyName);
         fail("an MessageException should have been thrown");
       } catch (MessageException e) {
         assertThat(e.getMessage())
@@ -302,11 +302,11 @@ public class JvmOptionsTest {
       randomPrefix + randomValue + secure().nextAlphanumeric(1)
     };
 
-    JvmOptions underTest = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
+    JvmOptions jvmOptions = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
 
     for (String optionOverride : optionOverrides) {
       properties.setProperty(randomPropertyName, optionOverride.toUpperCase(Locale.ENGLISH));
-      underTest.addFromMandatoryProperty(new Props(properties), randomPropertyName);
+      jvmOptions.addFromMandatoryProperty(new Props(properties), randomPropertyName);
     }
   }
 
@@ -316,9 +316,9 @@ public class JvmOptionsTest {
     String overriding2 = randomPrefix + randomValue + secure().nextAlphanumeric(1);
     properties.setProperty(randomPropertyName, "-foo " + overriding1 + " -bar " + overriding2);
 
-    JvmOptions underTest = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
+    JvmOptions jvmOptions = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
 
-    assertThatThrownBy(() -> underTest.addFromMandatoryProperty(new Props(properties), randomPropertyName))
+    assertThatThrownBy(() -> jvmOptions.addFromMandatoryProperty(new Props(properties), randomPropertyName))
       .isInstanceOf(MessageException.class)
       .hasMessage("a JVM option can't overwrite mandatory JVM options. " +
         "The following JVM options defined by property '" + randomPropertyName + "' are invalid: " +
@@ -327,12 +327,12 @@ public class JvmOptionsTest {
 
   @Test
   public void addFromMandatoryProperty_accepts_property_equal_to_mandatory_option_and_does_not_add_it_twice() {
-    JvmOptions underTest = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
+    JvmOptions jvmOptions = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
 
     properties.put(randomPropertyName, randomPrefix + randomValue);
-    underTest.addFromMandatoryProperty(new Props(properties), randomPropertyName);
+    jvmOptions.addFromMandatoryProperty(new Props(properties), randomPropertyName);
 
-    assertThat(underTest.getAll()).containsOnly(randomPrefix + randomValue);
+    assertThat(jvmOptions.getAll()).containsOnly(randomPrefix + randomValue);
   }
 
   @Test

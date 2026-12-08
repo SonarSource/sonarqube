@@ -193,12 +193,12 @@ public class HighlightingLineReaderTest {
     HighlightingLineReader highlightingLineReader = newReader(of(textRange, ANNOTATION));
 
     assertThat(highlightingLineReader.read(line1)).isEmpty();
-    DbFileSources.Line.Builder line2 = sourceData.addLinesBuilder().setSource("line 2").setLine(2);
-    assertThat(highlightingLineReader.read(line2)).isEmpty();
+    DbFileSources.Line.Builder newLine2 = sourceData.addLinesBuilder().setSource("line 2").setLine(2);
+    assertThat(highlightingLineReader.read(newLine2)).isEmpty();
     assertThat(highlightingLineReader.read(line3)).isEmpty();
 
     assertThat(line1.getHighlighting()).isEqualTo(RANGE_LABEL_1 + ",a");
-    assertThat(line2.getHighlighting()).isEqualTo(RANGE_LABEL_2 + ",a");
+    assertThat(newLine2.getHighlighting()).isEqualTo(RANGE_LABEL_2 + ",a");
     assertThat(line3.getHighlighting()).isEqualTo(RANGE_LABEL_3 + ",a");
   }
 

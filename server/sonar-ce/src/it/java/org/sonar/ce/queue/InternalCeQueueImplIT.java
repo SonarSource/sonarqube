@@ -273,19 +273,19 @@ public class InternalCeQueueImplIT {
 
   @Test
   public void remove_updates_queueStatus_success_even_if_task_does_not_exist_in_DB() {
-    CEQueueStatus queueStatus = mock(CEQueueStatus.class);
+    CEQueueStatus queueStatusMock = mock(CEQueueStatus.class);
 
     CeTask task = submit(CeTaskTypes.REPORT, newProject("PROJECT_1"));
     db.getDbClient().ceQueueDao().deleteByUuid(db.getSession(), task.getUuid());
     db.commit();
 
-    InternalCeQueueImpl internalCeQueue = new InternalCeQueueImpl(system2, db.getDbClient(), null, queueStatus, null, null, nodeInformation);
+    InternalCeQueueImpl internalCeQueue = new InternalCeQueueImpl(system2, db.getDbClient(), null, queueStatusMock, null, null, nodeInformation);
 
     try {
       internalCeQueue.remove(task, CeActivityDto.Status.SUCCESS, null, null);
       fail("remove should have thrown a IllegalStateException");
     } catch (IllegalStateException e) {
-      verify(queueStatus).addSuccess(anyLong());
+      verify(queueStatusMock).addSuccess(anyLong());
     }
   }
 

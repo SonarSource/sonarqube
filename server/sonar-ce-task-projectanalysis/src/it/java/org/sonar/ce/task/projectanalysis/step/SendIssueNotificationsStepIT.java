@@ -197,9 +197,9 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
 
   @Test
   public void send_global_new_issues_notification_only_for_non_backdated_issues() {
-    Random random = new Random();
-    Integer[] efforts = IntStream.range(0, 1 + random.nextInt(10)).mapToObj(i -> 10_000 * i).toArray(Integer[]::new);
-    Integer[] backDatedEfforts = IntStream.range(0, 1 + random.nextInt(10)).mapToObj(i -> 10 + random.nextInt(100)).toArray(Integer[]::new);
+    Random localRandom = new Random();
+    Integer[] efforts = IntStream.range(0, 1 + localRandom.nextInt(10)).mapToObj(i -> 10_000 * i).toArray(Integer[]::new);
+    Integer[] backDatedEfforts = IntStream.range(0, 1 + localRandom.nextInt(10)).mapToObj(i -> 10 + localRandom.nextInt(100)).toArray(Integer[]::new);
     List<DefaultIssue> issues = concat(stream(efforts)
         .map(effort -> createIssue().setType(randomRuleType).setEffort(Duration.create(effort))
           .setCreationDate(new Date(ANALYSE_DATE))),
@@ -356,17 +356,17 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
     analysisMetadataHolder.setProject(new Project(PROJECT.getUuid(), PROJECT.getKey(), PROJECT.getName(), null, emptyList()));
     when(notificationService.hasProjectSubscribersForTypes(PROJECT.getUuid(), NOTIF_TYPES)).thenReturn(true);
 
-    NotificationFactory notificationFactory = mock(NotificationFactory.class);
-    NewIssuesNotification newIssuesNotificationMock = createNewIssuesNotificationMock();
-    when(notificationFactory.newNewIssuesNotification(assigneeCacheCaptor.capture()))
-      .thenReturn(newIssuesNotificationMock);
+    NotificationFactory localNotificationFactory = mock(NotificationFactory.class);
+    NewIssuesNotification localNewIssuesNotificationMock = createNewIssuesNotificationMock();
+    when(localNotificationFactory.newNewIssuesNotification(assigneeCacheCaptor.capture()))
+      .thenReturn(localNewIssuesNotificationMock);
 
     MyNewIssuesNotification myNewIssuesNotificationMock1 = createMyNewIssuesNotificationMock();
     MyNewIssuesNotification myNewIssuesNotificationMock2 = createMyNewIssuesNotificationMock();
-    doReturn(myNewIssuesNotificationMock1).doReturn(myNewIssuesNotificationMock2).when(notificationFactory).newMyNewIssuesNotification(any(assigneeCacheType));
+    doReturn(myNewIssuesNotificationMock1).doReturn(myNewIssuesNotificationMock2).when(localNotificationFactory).newMyNewIssuesNotification(any(assigneeCacheType));
 
     TestComputationStepContext context = new TestComputationStepContext();
-    new SendIssueNotificationsStep(localProtoIssueCache, treeRootHolder, notificationService, analysisMetadataHolder, notificationFactory, db.getDbClient())
+    new SendIssueNotificationsStep(localProtoIssueCache, treeRootHolder, notificationService, analysisMetadataHolder, localNotificationFactory, db.getDbClient())
       .execute(context);
 
     verify(notificationService).deliverEmails(ImmutableSet.of(myNewIssuesNotificationMock1, myNewIssuesNotificationMock2));
@@ -374,9 +374,9 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
     verify(notificationService).deliver(myNewIssuesNotificationMock1);
     verify(notificationService).deliver(myNewIssuesNotificationMock2);
 
-    verify(notificationFactory).newNewIssuesNotification(assigneeCacheCaptor.capture());
-    verify(notificationFactory, times(2)).newMyNewIssuesNotification(assigneeCacheCaptor.capture());
-    verifyNoMoreInteractions(notificationFactory);
+    verify(localNotificationFactory).newNewIssuesNotification(assigneeCacheCaptor.capture());
+    verify(localNotificationFactory, times(2)).newMyNewIssuesNotification(assigneeCacheCaptor.capture());
+    verifyNoMoreInteractions(localNotificationFactory);
     verifyAssigneeCache(assigneeCacheCaptor, perceval, arthur);
 
     Map<String, MyNewIssuesNotification> myNewIssuesNotificationMocksByUsersName = new HashMap<>();
@@ -388,9 +388,9 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
     verify(myNewIssuesNotificationMock2).setAssignee(userCaptor2.capture());
     myNewIssuesNotificationMocksByUsersName.put(userCaptor2.getValue().getLogin(), myNewIssuesNotificationMock2);
 
-    MyNewIssuesNotification myNewIssuesNotificationMock = myNewIssuesNotificationMocksByUsersName.get("perceval");
+    MyNewIssuesNotification percevalMyNewIssuesNotificationMock = myNewIssuesNotificationMocksByUsersName.get("perceval");
     ArgumentCaptor<NewIssuesStatistics.Stats> statsCaptor = forClass(NewIssuesStatistics.Stats.class);
-    verify(myNewIssuesNotificationMock).setStatistics(eq(PROJECT.getName()), statsCaptor.capture());
+    verify(percevalMyNewIssuesNotificationMock).setStatistics(eq(PROJECT.getName()), statsCaptor.capture());
 
     NewIssuesStatistics.Stats stats = statsCaptor.getValue();
     assertThat(stats.hasIssues()).isTrue();
@@ -404,9 +404,9 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
   @Test
   public void send_new_issues_notification_to_user_only_for_non_backdated_issues() {
     UserDto user = db.users().insertUser();
-    Random random = new Random();
-    Integer[] efforts = IntStream.range(0, 1 + random.nextInt(10)).mapToObj(i -> 10_000 * i).toArray(Integer[]::new);
-    Integer[] backDatedEfforts = IntStream.range(0, 1 + random.nextInt(10)).mapToObj(i -> 10 + random.nextInt(100)).toArray(Integer[]::new);
+    Random localRandom = new Random();
+    Integer[] efforts = IntStream.range(0, 1 + localRandom.nextInt(10)).mapToObj(i -> 10_000 * i).toArray(Integer[]::new);
+    Integer[] backDatedEfforts = IntStream.range(0, 1 + localRandom.nextInt(10)).mapToObj(i -> 10 + localRandom.nextInt(100)).toArray(Integer[]::new);
     List<DefaultIssue> issues = concat(stream(efforts)
         .map(effort -> createIssue().setType(randomRuleType).setEffort(Duration.create(effort))
           .setAssigneeUuid(user.getUuid())

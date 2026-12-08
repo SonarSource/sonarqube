@@ -129,11 +129,11 @@ public class LoadReportAnalysisMetadataHolderStepIT {
 
     underTest.execute(new TestComputationStepContext());
 
-    Project project = analysisMetadataHolder.getProject();
-    assertThat(project.getUuid()).isEqualTo(this.project.getUuid());
-    assertThat(project.getKey()).isEqualTo(this.project.getKey());
-    assertThat(project.getName()).isEqualTo(this.project.getName());
-    assertThat(project.getDescription()).isEqualTo(this.project.getDescription());
+    Project resultProject = analysisMetadataHolder.getProject();
+    assertThat(resultProject.getUuid()).isEqualTo(this.project.getUuid());
+    assertThat(resultProject.getKey()).isEqualTo(this.project.getKey());
+    assertThat(resultProject.getName()).isEqualTo(this.project.getName());
+    assertThat(resultProject.getDescription()).isEqualTo(this.project.getDescription());
   }
 
   @Test
@@ -177,9 +177,9 @@ public class LoadReportAnalysisMetadataHolderStepIT {
     when(res.getComponent()).thenReturn(Optional.empty());
     reportReader.setMetadata(ScannerReport.Metadata.newBuilder().build());
 
-    ComputationStep underTest = createStep(res);
+    ComputationStep step = createStep(res);
 
-    assertThatThrownBy(() -> underTest.execute(new TestComputationStepContext()))
+    assertThatThrownBy(() -> step.execute(new TestComputationStepContext()))
       .isInstanceOf(IllegalStateException.class)
       .hasMessage("component missing on ce task");
   }
@@ -192,9 +192,9 @@ public class LoadReportAnalysisMetadataHolderStepIT {
     when(res.getEntity()).thenReturn(component);
     reportReader.setMetadata(ScannerReport.Metadata.newBuilder().build());
 
-    ComputationStep underTest = createStep(res);
+    ComputationStep step = createStep(res);
 
-    assertThatThrownBy(() -> underTest.execute(new TestComputationStepContext()))
+    assertThatThrownBy(() -> step.execute(new TestComputationStepContext()))
       .isInstanceOf(MessageException.class)
       .hasMessage("Compute Engine task entity key is null. Project with UUID main_prj_uuid must have been deleted since report was uploaded. Can not proceed.");
   }
@@ -207,9 +207,9 @@ public class LoadReportAnalysisMetadataHolderStepIT {
     when(res.getEntity()).thenReturn(Optional.of(new CeTask.Component("main_prj_uuid", "main_prj_key", null)));
     reportReader.setMetadata(ScannerReport.Metadata.newBuilder().build());
 
-    ComputationStep underTest = createStep(res);
+    ComputationStep step = createStep(res);
 
-    assertThatThrownBy(() -> underTest.execute(new TestComputationStepContext()))
+    assertThatThrownBy(() -> step.execute(new TestComputationStepContext()))
       .isInstanceOf(MessageException.class)
       .hasMessage("Compute Engine task component key is null. Project with UUID prj_uuid must have been deleted since report was uploaded. Can not proceed.");
   }

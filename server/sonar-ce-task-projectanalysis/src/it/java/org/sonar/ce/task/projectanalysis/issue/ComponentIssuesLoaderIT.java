@@ -256,15 +256,15 @@ public class ComponentIssuesLoaderIT {
 
   @Test
   public void loadClosedIssues_returns_empty_without_querying_DB_if_property_is_0() {
-    System2 system2 = mock(System2.class);
-    DbClient dbClient = mock(DbClient.class);
+    System2 system2Mock = mock(System2.class);
+    DbClient dbClientMock = mock(DbClient.class);
     Configuration configuration = newConfiguration("0");
     String componentUuid = secure().nextAlphabetic(15);
-    ComponentIssuesLoader underTest = new ComponentIssuesLoader(dbClient, null, null, configuration, system2, issueChangesToDeleteRepository);
+    ComponentIssuesLoader underTest = new ComponentIssuesLoader(dbClientMock, null, null, configuration, system2Mock, issueChangesToDeleteRepository);
 
     assertThat(underTest.loadClosedIssues(componentUuid)).isEmpty();
 
-    verifyNoInteractions(dbClient, system2);
+    verifyNoInteractions(dbClientMock, system2Mock);
   }
 
   @Test
@@ -407,12 +407,12 @@ public class ComponentIssuesLoaderIT {
 
   @Test
   public void loadLatestDiffChangesForReopeningOfClosedIssues_does_not_query_DB_if_issue_list_is_empty() {
-    DbClient dbClient = mock(DbClient.class);
-    ComponentIssuesLoader underTest = new ComponentIssuesLoader(dbClient, null, null, newConfiguration("0"), null, issueChangesToDeleteRepository);
+    DbClient dbClientMock = mock(DbClient.class);
+    ComponentIssuesLoader underTest = new ComponentIssuesLoader(dbClientMock, null, null, newConfiguration("0"), null, issueChangesToDeleteRepository);
 
     underTest.loadLatestDiffChangesForReopeningOfClosedIssues(emptyList());
 
-    verifyNoInteractions(dbClient, system2);
+    verifyNoInteractions(dbClientMock, system2);
   }
 
   @Test

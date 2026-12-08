@@ -70,8 +70,6 @@ public class QualityGateImplTest {
   public void verify_getters() {
     List<QualityGate.Condition> conditions = List.of(condition);
 
-    QualityGateImpl underTest = new QualityGateImpl(SOME_ID, SOME_NAME, SOME_STATUS, conditions);
-
     assertThat(underTest.getId()).isEqualTo(SOME_ID);
     assertThat(underTest.getName()).isEqualTo(SOME_NAME);
     assertThat(underTest.getStatus()).isEqualTo(SOME_STATUS);

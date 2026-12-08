@@ -53,20 +53,20 @@ public class LogLevelConfigTest {
 
   @Test
   public void build_can_create_empty_config_and_returned_maps_are_unmodifiable() {
-    LogLevelConfig underTest = newBuilder(rootLoggerName).build();
+    LogLevelConfig logLevelConfig = newBuilder(rootLoggerName).build();
 
-    expectUnsupportedOperationException(() -> underTest.getConfiguredByProperties().put("1", Collections.emptyList()));
-    expectUnsupportedOperationException(() -> underTest.getConfiguredByHardcodedLevel().put("1", Level.ERROR));
+    expectUnsupportedOperationException(() -> logLevelConfig.getConfiguredByProperties().put("1", Collections.emptyList()));
+    expectUnsupportedOperationException(() -> logLevelConfig.getConfiguredByHardcodedLevel().put("1", Level.ERROR));
   }
 
   @Test
   public void builder_rootLevelFor_add_global_and_process_property_in_order_for_root_logger() {
-    LogLevelConfig underTest = newBuilder(rootLoggerName).rootLevelFor(ProcessId.ELASTICSEARCH).build();
+    LogLevelConfig logLevelConfig = newBuilder(rootLoggerName).rootLevelFor(ProcessId.ELASTICSEARCH).build();
 
-    assertThat(underTest.getConfiguredByProperties()).hasSize(1);
-    assertThat(underTest.getConfiguredByProperties().get(rootLoggerName))
+    assertThat(logLevelConfig.getConfiguredByProperties()).hasSize(1);
+    assertThat(logLevelConfig.getConfiguredByProperties().get(rootLoggerName))
       .containsExactly("sonar.log.level", "sonar.log.level.es");
-    assertThat(underTest.getConfiguredByHardcodedLevel()).isEmpty();
+    assertThat(logLevelConfig.getConfiguredByHardcodedLevel()).isEmpty();
   }
 
   @Test
@@ -115,14 +115,14 @@ public class LogLevelConfigTest {
 
   @Test
   public void builder_levelByDomain_adds_global_process_and_domain_properties_in_order_for_specified_logger() {
-    LogLevelConfig underTest = newBuilder(rootLoggerName)
+    LogLevelConfig logLevelConfig = newBuilder(rootLoggerName)
       .levelByDomain("foo", ProcessId.WEB_SERVER, LogDomain.SQL)
       .build();
 
-    assertThat(underTest.getConfiguredByProperties()).hasSize(1);
-    assertThat(underTest.getConfiguredByProperties().get("foo"))
+    assertThat(logLevelConfig.getConfiguredByProperties()).hasSize(1);
+    assertThat(logLevelConfig.getConfiguredByProperties().get("foo"))
       .containsExactly("sonar.log.level", "sonar.log.level.web", "sonar.log.level.web.sql");
-    assertThat(underTest.getConfiguredByHardcodedLevel()).isEmpty();
+    assertThat(logLevelConfig.getConfiguredByHardcodedLevel()).isEmpty();
   }
 
   @Test

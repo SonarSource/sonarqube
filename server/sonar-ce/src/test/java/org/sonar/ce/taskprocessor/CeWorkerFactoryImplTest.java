@@ -49,11 +49,11 @@ public class CeWorkerFactoryImplTest {
   public void create_returns_CeWorker_with_listeners_passed_to_factory_constructor() throws NoSuchFieldException, IllegalAccessException {
     CeWorker.ExecutionListener executionListener1 = mock(CeWorker.ExecutionListener.class);
     CeWorker.ExecutionListener executionListener2 = mock(CeWorker.ExecutionListener.class);
-    CeWorkerFactoryImpl underTest = new CeWorkerFactoryImpl(mock(InternalCeQueue.class),
+    CeWorkerFactoryImpl localUnderTest = new CeWorkerFactoryImpl(mock(InternalCeQueue.class),
       mock(CeTaskProcessorRepository.class), UuidFactoryImpl.INSTANCE, mock(CeWorkerController.class), mock(EsClusterOperational.class),
       new CeWorker.ExecutionListener[] {executionListener1, executionListener2});
 
-    CeWorker ceWorker = underTest.create(randomOrdinal);
+    CeWorker ceWorker = localUnderTest.create(randomOrdinal);
 
     Field f = CeWorkerImpl.class.getDeclaredField("listeners");
     f.setAccessible(true);

@@ -42,16 +42,12 @@ public class DebtCalculatorTest {
 
   @Test
   public void no_debt_if_function_is_not_defined() {
-    DefaultIssue issue = new DefaultIssue().setRuleKey(rule.getKey());
-
     assertThat(underTest.calculate(issue)).isNull();
   }
 
   @Test
   public void no_debt_if_no_sqale_characteristic() {
     rule.setFunction(null);
-
-    DefaultIssue issue = new DefaultIssue().setRuleKey(rule.getKey());
 
     assertThat(underTest.calculate(issue)).isNull();
   }

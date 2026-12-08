@@ -106,51 +106,51 @@ public class CeWorkerControllerImplTest {
 
   @Test
   public void getCeWorkerIn_returns_empty_if_worker_is_unregistered_in_CeWorkerController() {
-    CeWorker ceWorker = mock(CeWorker.class);
+    CeWorker localCeWorker = mock(CeWorker.class);
     Thread currentThread = Thread.currentThread();
     Thread otherThread = new Thread();
 
-    mockWorkerIsRunningOnNoThread(ceWorker);
+    mockWorkerIsRunningOnNoThread(localCeWorker);
     assertThat(underTest.getCeWorkerIn(currentThread)).isEmpty();
     assertThat(underTest.getCeWorkerIn(otherThread)).isEmpty();
 
-    mockWorkerIsRunningOnThread(ceWorker, currentThread);
+    mockWorkerIsRunningOnThread(localCeWorker, currentThread);
     assertThat(underTest.getCeWorkerIn(currentThread)).isEmpty();
     assertThat(underTest.getCeWorkerIn(otherThread)).isEmpty();
 
-    mockWorkerIsRunningOnThread(ceWorker, otherThread);
+    mockWorkerIsRunningOnThread(localCeWorker, otherThread);
     assertThat(underTest.getCeWorkerIn(currentThread)).isEmpty();
     assertThat(underTest.getCeWorkerIn(otherThread)).isEmpty();
   }
 
   @Test
   public void getCeWorkerIn_returns_empty_if_worker_registered_in_CeWorkerController_but_has_no_current_thread() {
-    CeWorker ceWorker = mock(CeWorker.class);
+    CeWorker localCeWorker = mock(CeWorker.class);
     Thread currentThread = Thread.currentThread();
     Thread otherThread = new Thread();
 
-    underTest.registerProcessingFor(ceWorker);
+    underTest.registerProcessingFor(localCeWorker);
 
-    mockWorkerIsRunningOnNoThread(ceWorker);
+    mockWorkerIsRunningOnNoThread(localCeWorker);
     assertThat(underTest.getCeWorkerIn(currentThread)).isEmpty();
     assertThat(underTest.getCeWorkerIn(otherThread)).isEmpty();
   }
 
   @Test
   public void getCeWorkerIn_returns_thread_if_worker_registered_in_CeWorkerController_but_has_a_current_thread() {
-    CeWorker ceWorker = mock(CeWorker.class);
+    CeWorker localCeWorker = mock(CeWorker.class);
     Thread currentThread = Thread.currentThread();
     Thread otherThread = new Thread();
 
-    underTest.registerProcessingFor(ceWorker);
+    underTest.registerProcessingFor(localCeWorker);
 
-    mockWorkerIsRunningOnThread(ceWorker, currentThread);
-    assertThat(underTest.getCeWorkerIn(currentThread)).contains(ceWorker);
+    mockWorkerIsRunningOnThread(localCeWorker, currentThread);
+    assertThat(underTest.getCeWorkerIn(currentThread)).contains(localCeWorker);
     assertThat(underTest.getCeWorkerIn(otherThread)).isEmpty();
 
-    mockWorkerIsRunningOnThread(ceWorker, otherThread);
+    mockWorkerIsRunningOnThread(localCeWorker, otherThread);
     assertThat(underTest.getCeWorkerIn(currentThread)).isEmpty();
-    assertThat(underTest.getCeWorkerIn(otherThread)).contains(ceWorker);
+    assertThat(underTest.getCeWorkerIn(otherThread)).contains(localCeWorker);
   }
 
   private void mockWorkerIsRunningOnThread(CeWorker ceWorker, Thread thread) {

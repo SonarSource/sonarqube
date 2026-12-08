@@ -252,17 +252,17 @@ class QualityGateEventsStepTest {
     Branch pr = mock(Branch.class);
     when(pr.getType()).thenReturn(BranchType.PULL_REQUEST);
     analysisMetadataHolder.setBranch(pr);
-    TreeRootHolder treeRootHolder = mock(TreeRootHolder.class);
-    MetricRepository metricRepository = mock(MetricRepository.class);
-    MeasureRepository measureRepository = mock(MeasureRepository.class);
-    EventRepository eventRepository = mock(EventRepository.class);
-    NotificationService notificationService = mock(NotificationService.class);
+    TreeRootHolder localTreeRootHolder = mock(TreeRootHolder.class);
+    MetricRepository localMetricRepository = mock(MetricRepository.class);
+    MeasureRepository localMeasureRepository = mock(MeasureRepository.class);
+    EventRepository localEventRepository = mock(EventRepository.class);
+    NotificationService localNotificationService = mock(NotificationService.class);
 
-    QualityGateEventsStep underTest = new QualityGateEventsStep(treeRootHolder, metricRepository, measureRepository,
-      eventRepository, notificationService, analysisMetadataHolder);
+    QualityGateEventsStep localUnderTest = new QualityGateEventsStep(localTreeRootHolder, localMetricRepository, localMeasureRepository,
+      localEventRepository, localNotificationService, analysisMetadataHolder);
 
-    underTest.execute(new TestComputationStepContext());
+    localUnderTest.execute(new TestComputationStepContext());
 
-    verifyNoInteractions(treeRootHolder, metricRepository, measureRepository, eventRepository, notificationService);
+    verifyNoInteractions(localTreeRootHolder, localMetricRepository, localMeasureRepository, localEventRepository, localNotificationService);
   }
 }

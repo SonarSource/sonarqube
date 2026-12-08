@@ -246,7 +246,6 @@ public class AnalysisMetadataHolderImplTest {
     when(editionProvider.get()).thenReturn(Optional.of(Edition.COMMUNITY));
     Branch branch = mock(Branch.class);
     when(branch.isMain()).thenReturn(false);
-    AnalysisMetadataHolderImpl underTest = new AnalysisMetadataHolderImpl(editionProvider);
 
     assertThatThrownBy(() -> underTest.setBranch(branch))
       .isInstanceOf(IllegalStateException.class)
@@ -273,8 +272,6 @@ public class AnalysisMetadataHolderImplTest {
 
   @Test
   public void setPullRequestId() {
-    AnalysisMetadataHolderImpl underTest = new AnalysisMetadataHolderImpl(editionProvider);
-
     String pullRequestId = "pr-123";
     underTest.setPullRequestKey(pullRequestId);
 
@@ -290,7 +287,6 @@ public class AnalysisMetadataHolderImplTest {
 
   @Test
   public void setPullRequestId_throws_ISE_when_called_twice() {
-    AnalysisMetadataHolderImpl underTest = new AnalysisMetadataHolderImpl(editionProvider);
     underTest.setPullRequestKey("pr-123");
 
     assertThatThrownBy(() -> underTest.setPullRequestKey("pr-234"))
@@ -300,8 +296,6 @@ public class AnalysisMetadataHolderImplTest {
 
   @Test
   public void set_and_get_project() {
-    AnalysisMetadataHolderImpl underTest = new AnalysisMetadataHolderImpl(editionProvider);
-
     Project project = Project.from(newPrivateProjectDto());
     underTest.setProject(project);
 
@@ -317,7 +311,6 @@ public class AnalysisMetadataHolderImplTest {
 
   @Test
   public void setProject_throws_ISE_when_called_twice() {
-    AnalysisMetadataHolderImpl underTest = new AnalysisMetadataHolderImpl(editionProvider);
     underTest.setProject(Project.from(newPrivateProjectDto()));
 
     assertThatThrownBy(() -> underTest.setProject(Project.from(newPrivateProjectDto())))
@@ -327,8 +320,6 @@ public class AnalysisMetadataHolderImplTest {
 
   @Test
   public void getRootComponentRef() {
-    AnalysisMetadataHolderImpl underTest = new AnalysisMetadataHolderImpl(editionProvider);
-
     underTest.setRootComponentRef(10);
 
     assertThat(underTest.getRootComponentRef()).isEqualTo(10);
@@ -343,7 +334,6 @@ public class AnalysisMetadataHolderImplTest {
 
   @Test
   public void setRootComponentRef_throws_ISE_when_called_twice() {
-    AnalysisMetadataHolderImpl underTest = new AnalysisMetadataHolderImpl(editionProvider);
     underTest.setRootComponentRef(10);
 
     assertThatThrownBy(() -> underTest.setRootComponentRef(9))
@@ -356,7 +346,6 @@ public class AnalysisMetadataHolderImplTest {
     Branch branch = mock(Branch.class);
     when(branch.getType()).thenReturn(BranchType.PULL_REQUEST);
 
-    AnalysisMetadataHolderImpl underTest = new AnalysisMetadataHolderImpl(editionProvider);
     underTest.setBranch(branch);
 
     assertThat(underTest.isPullRequest()).isTrue();
@@ -364,7 +353,6 @@ public class AnalysisMetadataHolderImplTest {
 
   @Test
   public void setScmRevision_throws_ISE_when_called_twice() {
-    AnalysisMetadataHolderImpl underTest = new AnalysisMetadataHolderImpl(editionProvider);
     underTest.setScmRevision("bd56dab");
 
     assertThatThrownBy(() -> underTest.setScmRevision("bd56dab"))
@@ -374,28 +362,23 @@ public class AnalysisMetadataHolderImplTest {
 
   @Test
   public void getScmRevision_returns_empty_if_scmRevision_is_not_initialized() {
-    AnalysisMetadataHolderImpl underTest = new AnalysisMetadataHolderImpl(editionProvider);
-
     assertThat(underTest.getScmRevision()).isNotPresent();
   }
 
   @Test
   public void getScmRevision_returns_scmRevision_if_scmRevision_is_initialized() {
-    AnalysisMetadataHolderImpl underTest = new AnalysisMetadataHolderImpl(editionProvider);
     underTest.setScmRevision("bd56dab");
     assertThat(underTest.getScmRevision()).hasValue("bd56dab");
   }
 
   @Test
   public void getScmRevision_does_not_return_empty_string() {
-    AnalysisMetadataHolderImpl underTest = new AnalysisMetadataHolderImpl(editionProvider);
     underTest.setScmRevision("");
     assertThat(underTest.getScmRevision()).isEmpty();
   }
 
   @Test
   public void getScmRevision_does_not_return_blank_string() {
-    AnalysisMetadataHolderImpl underTest = new AnalysisMetadataHolderImpl(editionProvider);
     underTest.setScmRevision("    ");
     assertThat(underTest.getScmRevision()).isEmpty();
   }

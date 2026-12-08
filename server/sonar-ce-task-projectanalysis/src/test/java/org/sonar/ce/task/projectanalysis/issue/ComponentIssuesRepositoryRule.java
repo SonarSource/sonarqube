@@ -55,9 +55,9 @@ public class ComponentIssuesRepositoryRule extends ExternalResource implements M
 
   public void setIssues(int componentRef, List<DefaultIssue> issues) {
     this.issues = requireNonNull(issues, "issues cannot be null");
-    Component component = treeRootHolder.getComponentByRef(componentRef);
-    checkArgument(component != null, String.format("Component '%s' does not exists in the report ", componentRef));
-    this.component = component;
+    Component componentByRef = treeRootHolder.getComponentByRef(componentRef);
+    checkArgument(componentByRef != null, String.format("Component '%s' does not exists in the report ", componentRef));
+    this.component = componentByRef;
   }
 
   @Override
@@ -74,11 +74,11 @@ public class ComponentIssuesRepositoryRule extends ExternalResource implements M
 
   public List<DefaultIssue> getIssues(int componentRef) {
     checkState(this.component != null && this.issues != null, "Issues have not been initialized");
-    Component component = treeRootHolder.getComponentByRef(componentRef);
-    checkArgument(component != null, String.format("Component '%s' does not exists in the report ", componentRef));
-    checkArgument(component == this.component,
+    Component componentByRef = treeRootHolder.getComponentByRef(componentRef);
+    checkArgument(componentByRef != null, String.format("Component '%s' does not exists in the report ", componentRef));
+    checkArgument(componentByRef == this.component,
       String.format("Only issues from component '%s' are available, but wanted component is '%s'.",
-        this.component.getReportAttributes().getRef(), component.getReportAttributes().getRef()));
+        this.component.getReportAttributes().getRef(), componentByRef.getReportAttributes().getRef()));
     return issues;
   }
 
