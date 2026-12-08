@@ -97,10 +97,10 @@ class CeQueueDtoTest {
 
   @Test
   void setSubmitterLogin_throws_IAE_if_value_is_41_chars() {
-    String str_256_chars = STR_255_CHARS + "a";
+    String str256Chars = STR_255_CHARS + "a";
 
-    assertThatThrownBy(() -> underTest.setSubmitterUuid(str_256_chars))
+    assertThatThrownBy(() -> underTest.setSubmitterUuid(str256Chars))
       .isInstanceOf(IllegalArgumentException.class)
-      .hasMessage("Value of submitter uuid is too long: " + str_256_chars);
+      .hasMessage("Value of submitter uuid is too long: " + str256Chars);
   }
 }
