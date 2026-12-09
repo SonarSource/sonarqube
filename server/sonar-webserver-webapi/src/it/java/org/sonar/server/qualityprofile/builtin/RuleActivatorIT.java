@@ -67,7 +67,7 @@ import static java.util.Collections.singletonList;
 import static java.util.Map.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.tuple;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.sonar.api.issue.impact.SoftwareQuality.MAINTAINABILITY;
 import static org.sonar.api.issue.impact.SoftwareQuality.RELIABILITY;
@@ -358,8 +358,8 @@ class RuleActivatorIT {
       .setActiveRuleParams(emptyList())
       .build();
 
-    assertThrows("xoo rule repo:rule cannot be activated on xoo2 profile qp", BadRequestException.class,
-      () -> underTest.activate(session, resetRequest, context));
+    assertThrows(BadRequestException.class,
+      () -> underTest.activate(session, resetRequest, context), "xoo rule repo:rule cannot be activated on xoo2 profile qp");
   }
 
   @Test
