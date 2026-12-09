@@ -63,7 +63,8 @@ public class FileSourceDataComputerTest {
   @Before
   public void before() {
     when(sourceLinesHashRepository.getLineHashesComputerToPersist(FILE)).thenReturn(lineHashesComputer);
-    when(sourceLineReadersFactory.getLineReaders(FILE)).thenReturn(mock(SourceLineReadersFactory.LineReaders.class));
+    SourceLineReadersFactory.LineReaders defaultLineReaders = mock(SourceLineReadersFactory.LineReaders.class);
+    when(sourceLineReadersFactory.getLineReaders(FILE)).thenReturn(defaultLineReaders);
   }
 
   @Test
