@@ -38,6 +38,40 @@ public class MarkdownTest {
   }
 
   @Test
+  public void shouldDecorateLinkWithAllowedSchemesAndRelativeUrls() {
+    assertThat(Markdown.convertToHtml("[a](https://sonarsource.com)"))
+      .isEqualTo("<a href=\"https://sonarsource.com\" target=\"_blank\" rel=\"noopener noreferrer\">a</a>");
+    assertThat(Markdown.convertToHtml("[a](HTTP://sonarsource.com)"))
+      .isEqualTo("<a href=\"HTTP://sonarsource.com\" target=\"_blank\" rel=\"noopener noreferrer\">a</a>");
+    assertThat(Markdown.convertToHtml("[a](mailto:info@sonarsource.com)")).isEqualTo("<a href=\"mailto:info@sonarsource.com\">a</a>");
+    assertThat(Markdown.convertToHtml("[a](/issues?id=foo:bar)")).isEqualTo("<a href=\"/issues?id=foo:bar\">a</a>");
+    assertThat(Markdown.convertToHtml("[a](#anchor)")).isEqualTo("<a href=\"#anchor\">a</a>");
+    assertThat(Markdown.convertToHtml("[a](page.html)")).isEqualTo("<a href=\"page.html\">a</a>");
+  }
+
+  @Test
+  public void shouldNotDecorateLinkWithDangerousScheme() {
+    assertThat(Markdown.convertToHtml("qzx9c [click me](javascript:alert`document.domain`)"))
+      .isEqualTo("qzx9c [click me](javascript:alert`document.domain`)");
+    assertThat(Markdown.convertToHtml("[x](JaVaScRiPt:alert`1`)")).doesNotContain("<a ").doesNotContain("href");
+    assertThat(Markdown.convertToHtml("[x](java\tscript:alert`1`)")).doesNotContain("<a ").doesNotContain("href");
+    assertThat(Markdown.convertToHtml("[x](java\nscript:alert`1`)")).doesNotContain("<a ").doesNotContain("href");
+    assertThat(Markdown.convertToHtml("[x]( javascript:alert`1`)")).doesNotContain("<a ").doesNotContain("href");
+    assertThat(Markdown.convertToHtml("[x](\u0001javascript:alert`1`)")).doesNotContain("<a ").doesNotContain("href");
+    assertThat(Markdown.convertToHtml("[x](data:text/html;base64,PHNjcmlwdD4=)")).doesNotContain("<a ").doesNotContain("href");
+    assertThat(Markdown.convertToHtml("[x](vbscript:msgbox`1`)")).doesNotContain("<a ").doesNotContain("href");
+    // HTML entities are escaped beforehand, so they cannot be used to smuggle a scheme: the browser sees a relative URL
+    assertThat(Markdown.convertToHtml("[x](&#106;avascript:alert`1`)")).contains("href=\"&amp;#106;avascript:");
+    assertThat(Markdown.convertToHtml("[x](java\u00a0script:alert`1`)")).contains("href=\"java&nbsp;script:");
+  }
+
+  @Test
+  public void shouldKeepFormattingBracketAndParenthesisTextThatIsNotALink() {
+    assertThat(Markdown.convertToHtml("[note](see below)\n*bold* http://google.com"))
+      .isEqualTo("[note](see below)<br/><strong>bold</strong> <a href=\"http://google.com\" target=\"_blank\" rel=\"noopener noreferrer\">http://google.com</a>");
+  }
+
+  @Test
   public void shouldDecorateDocumentedLink() {
     assertThat(Markdown.convertToHtml("For more details, please [check online documentation](http://docs.sonarsource.com/sonarqube/display/SONAR)."))
         .isEqualTo("For more details, please <a href=\"http://docs.sonarsource.com/sonarqube/display/SONAR\" target=\"_blank\" rel=\"noopener noreferrer\">check online documentation</a>.");

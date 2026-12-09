@@ -21,6 +21,8 @@ package org.sonar.markdown;
 
 import org.sonar.channel.RegexChannel;
 
+import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -29,12 +31,18 @@ import java.util.regex.Pattern;
  *
  * E.g., the input [See documentation](http://docs.sonarsource.com/sonarqube/display/SONAR) will produce
  * {@literal<a href="http://docs.sonarsource.com/sonarqube/display/SONAR">}See documentation{@literal</a>}
+ *
+ * Only {@code http}, {@code https}, {@code mailto} and relative URLs are turned into links. Any other
+ * scheme (e.g. {@code javascript:}, {@code data:}) is left as plain text.
  */
 class HtmlLinkChannel extends RegexChannel<MarkdownOutput> {
 
-  private static final String LINK_REGEX = "\\[([^\\]]+)\\]\\(([^\\)]+)\\)";
+  private static final String LINK_REGEX = "\\[([^\\]]+)\\]\\(([^\\)\\s]+)\\)";
 
   private static final Pattern LINK_PATTERN = Pattern.compile(LINK_REGEX);
+
+  private static final Pattern SCHEME_PATTERN = Pattern.compile("^([a-zA-Z][a-zA-Z0-9+.\\-]*):");
+  private static final Set<String> ALLOWED_SCHEMES = Set.of("http", "https", "mailto");
 
   public HtmlLinkChannel() {
     super(LINK_REGEX);
@@ -47,11 +55,29 @@ class HtmlLinkChannel extends RegexChannel<MarkdownOutput> {
     matcher.matches();
     String content = matcher.group(1);
     String url = matcher.group(2);
+    if (!isSafeUrl(url)) {
+      // render as plain text (input has already been HTML-escaped)
+      output.append(token.toString());
+      return;
+    }
     boolean isRelativeUrl = !url.contains("://");
     output.append("<a href=\"");
     output.append(url);
     output.append(isRelativeUrl ? "\">" : "\" target=\"_blank\" rel=\"noopener noreferrer\">");
     output.append(content);
     output.append("</a>");
+  }
+
+  /**
+   * Allowlist: http, https, mailto and scheme-less (relative) URLs. URLs containing whitespace or control
+   * characters are rejected, as browsers strip some of them (tab, CR, LF) when parsing the scheme
+   * (e.g. "java\tscript:").
+   */
+  static boolean isSafeUrl(String url) {
+    if (url.isEmpty() || url.codePoints().anyMatch(c -> Character.isISOControl(c) || Character.isWhitespace(c) || Character.isSpaceChar(c))) {
+      return false;
+    }
+    Matcher scheme = SCHEME_PATTERN.matcher(url);
+    return !scheme.find() || ALLOWED_SCHEMES.contains(scheme.group(1).toLowerCase(Locale.ROOT));
   }
 }
