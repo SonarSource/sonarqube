@@ -232,6 +232,80 @@ public class UpdateActionIT {
   }
 
   @Test
+  public void fail_with_permission_error_before_url_validation_when_no_permission_on_project_webhook() {
+    ProjectDto project = componentDbTester.insertPrivateProject().getProjectDto();
+    WebhookDto dto = webhookDbTester.insertWebhook(project);
+    userSession.logIn();
+    TestRequest request = wsActionTester.newRequest()
+      .setParam("webhook", dto.getUuid())
+      .setParam("name", NAME_WEBHOOK_EXAMPLE_001)
+      .setParam("url", "http://169.254.169.254/latest/meta-data/");
+
+    assertThatThrownBy(request::execute)
+      .isInstanceOf(ForbiddenException.class)
+      .hasMessage("Insufficient privileges");
+    assertWebhookIsUnchanged(dto);
+  }
+
+  @Test
+  public void fail_with_permission_error_before_url_validation_when_no_permission_on_global_webhook() {
+    WebhookDto dto = webhookDbTester.insertGlobalWebhook();
+    userSession.logIn();
+    TestRequest request = wsActionTester.newRequest()
+      .setParam("webhook", dto.getUuid())
+      .setParam("name", NAME_WEBHOOK_EXAMPLE_001)
+      .setParam("url", "http://169.254.169.254/latest/meta-data/");
+
+    assertThatThrownBy(request::execute)
+      .isInstanceOf(ForbiddenException.class)
+      .hasMessage("Insufficient privileges");
+    assertWebhookIsUnchanged(dto);
+  }
+
+  @Test
+  public void fail_with_not_found_error_before_url_validation_when_webhook_does_not_exist() {
+    userSession.logIn();
+    TestRequest request = wsActionTester.newRequest()
+      .setParam("webhook", "inexistent-webhook-uuid")
+      .setParam("name", NAME_WEBHOOK_EXAMPLE_001)
+      .setParam("url", "http://169.254.169.254/latest/meta-data/");
+
+    assertThatThrownBy(request::execute)
+      .isInstanceOf(NotFoundException.class)
+      .hasMessage("No webhook with key 'inexistent-webhook-uuid'");
+  }
+
+  @Test
+  public void fail_with_permission_error_before_secret_validation_when_no_permission() {
+    WebhookDto dto = webhookDbTester.insertGlobalWebhook();
+    userSession.logIn();
+    TestRequest request = wsActionTester.newRequest()
+      .setParam("webhook", dto.getUuid())
+      .setParam("name", NAME_WEBHOOK_EXAMPLE_001)
+      .setParam("url", URL_WEBHOOK_EXAMPLE_001)
+      .setParam("secret", "short");
+
+    assertThatThrownBy(request::execute)
+      .isInstanceOf(ForbiddenException.class)
+      .hasMessage("Insufficient privileges");
+  }
+
+  @Test
+  public void fail_if_url_of_global_webhook_targets_the_cloud_metadata_endpoint() {
+    WebhookDto dto = webhookDbTester.insertGlobalWebhook();
+    userSession.logIn().addPermission(GlobalPermission.ADMINISTER);
+    TestRequest request = wsActionTester.newRequest()
+      .setParam("webhook", dto.getUuid())
+      .setParam("name", NAME_WEBHOOK_EXAMPLE_001)
+      .setParam("url", "http://169.254.169.254/latest/meta-data/");
+
+    assertThatThrownBy(request::execute)
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessage(WebhookAddressValidator.INVALID_ADDRESS_MESSAGE);
+    assertWebhookIsUnchanged(dto);
+  }
+
+  @Test
   public void fail_if_url_is_not_valid() {
     ProjectDto project = componentDbTester.insertPrivateProject().getProjectDto();
     WebhookDto dto = webhookDbTester.insertWebhook(project);
@@ -302,6 +376,13 @@ public class UpdateActionIT {
     assertThatThrownBy(request::execute)
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessage(WebhookAddressValidator.INVALID_ADDRESS_MESSAGE);
+  }
+
+  private void assertWebhookIsUnchanged(WebhookDto original) {
+    Optional<WebhookDto> reloaded = webhookDbTester.selectWebhook(original.getUuid());
+    assertThat(reloaded).isPresent();
+    assertThat(reloaded.get().getName()).isEqualTo(original.getName());
+    assertThat(reloaded.get().getUrl()).isEqualTo(original.getUrl());
   }
 
 }

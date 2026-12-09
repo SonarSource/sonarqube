@@ -108,10 +108,6 @@ public class UpdateAction implements WebhooksWsAction {
     String url = request.mandatoryParam(URL_PARAM);
     String secret = request.param(SECRET_PARAM);
 
-    validateSecretLength(secret);
-
-    webhookSupport.checkUrlPattern(url, "Url parameter with value '%s' is not a valid url", url);
-
     try (DbSession dbSession = dbClient.openSession(false)) {
 
       Optional<WebhookDto> dtoOptional = dbClient.webhookDao().selectByUuid(dbSession, webhookKey);
@@ -142,6 +138,8 @@ public class UpdateAction implements WebhooksWsAction {
 
   private void updateWebhook(DbSession dbSession, WebhookDto dto, String name, String url, @Nullable String secret,
     @Nullable String projectKey, @Nullable String projectName) {
+    validateSecretLength(secret);
+    webhookSupport.checkUrlPattern(url, "Url parameter with value '%s' is not a valid url", url);
     dto
       .setName(name)
       .setUrl(url);
