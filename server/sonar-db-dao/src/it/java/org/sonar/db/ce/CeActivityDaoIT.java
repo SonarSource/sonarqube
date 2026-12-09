@@ -689,7 +689,7 @@ class CeActivityDaoIT {
 
     List<CeActivityDto> dtos = underTest.selectOlderThan(db.getSession(), 1_465_000_000_000L);
     assertThat(dtos).hasSize(2);
-    dtos.forEach((dto) -> assertThat(dto.isHasScannerContext()).isEqualTo(dto.getUuid().equals("TASK_2")));
+    dtos.forEach(dto -> assertThat(dto.isHasScannerContext()).isEqualTo(dto.getUuid().equals("TASK_2")));
   }
 
   @Test

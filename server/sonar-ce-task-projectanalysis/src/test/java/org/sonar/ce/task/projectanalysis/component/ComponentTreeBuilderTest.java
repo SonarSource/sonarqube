@@ -55,7 +55,7 @@ import static org.sonar.scanner.protocol.output.ScannerReport.Component.newBuild
 class ComponentTreeBuilderTest {
 
   private static final ComponentKeyGenerator KEY_GENERATOR = (projectKey, path) -> "generated_" + ComponentKeys.createEffectiveKey(projectKey, path);
-  private static final UnaryOperator<String> UUID_SUPPLIER = (componentKey) -> componentKey + "_uuid";
+  private static final UnaryOperator<String> UUID_SUPPLIER = componentKey -> componentKey + "_uuid";
   private static final EnumSet<ScannerReport.Component.ComponentType> REPORT_TYPES = EnumSet.of(PROJECT, FILE);
   private static final String NO_SCM_BASE_PATH = "";
   private static final ProjectAttributes SOME_PROJECT_ATTRIBUTES = new ProjectAttributes("1.0", null, "1def5123", null);
@@ -68,10 +68,10 @@ class ComponentTreeBuilderTest {
   @Test
   void build_throws_IAE_for_all_types_except_PROJECT_and_FILE() {
     Arrays.stream(ScannerReport.Component.ComponentType.values())
-      .filter((type) -> type != UNRECOGNIZED)
-      .filter((type) -> !REPORT_TYPES.contains(type))
+      .filter(type -> type != UNRECOGNIZED)
+      .filter(type -> !REPORT_TYPES.contains(type))
       .forEach(
-        (type) -> {
+        type -> {
           scannerComponentProvider.clear();
           ScannerReport.Component project = newBuilder()
             .setType(PROJECT)
@@ -97,10 +97,10 @@ class ComponentTreeBuilderTest {
   @Test
   void build_throws_IAE_if_root_is_not_PROJECT() {
     Arrays.stream(ScannerReport.Component.ComponentType.values())
-      .filter((type) -> type != UNRECOGNIZED)
-      .filter((type) -> !REPORT_TYPES.contains(type))
+      .filter(type -> type != UNRECOGNIZED)
+      .filter(type -> !REPORT_TYPES.contains(type))
       .forEach(
-        (type) -> {
+        type -> {
           ScannerReport.Component component = newBuilder().setType(type).build();
           try {
             call(component);

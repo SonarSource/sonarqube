@@ -190,17 +190,17 @@ public class IndexDefinitionHashTest {
     String fieldName = "field1";
 
     computeAndVerifyAllDifferentHashesOnMapping(mainType,
-      (mapping) -> mapping.createBooleanField(fieldName),
-      (mapping) -> mapping.createIntegerField(fieldName),
-      (mapping) -> mapping.createByteField(fieldName),
-      (mapping) -> mapping.createDateTimeField(fieldName),
-      (mapping) -> mapping.createDoubleField(fieldName),
-      (mapping) -> mapping.createLongField(fieldName),
-      (mapping) -> mapping.createShortField(fieldName),
-      (mapping) -> mapping.createUuidPathField(fieldName),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).build(),
-      (mapping) -> mapping.textFieldBuilder(fieldName).build(),
-      (mapping) -> mapping.nestedFieldBuilder(fieldName).addKeywordField("bar").build());
+      mapping -> mapping.createBooleanField(fieldName),
+      mapping -> mapping.createIntegerField(fieldName),
+      mapping -> mapping.createByteField(fieldName),
+      mapping -> mapping.createDateTimeField(fieldName),
+      mapping -> mapping.createDoubleField(fieldName),
+      mapping -> mapping.createLongField(fieldName),
+      mapping -> mapping.createShortField(fieldName),
+      mapping -> mapping.createUuidPathField(fieldName),
+      mapping -> mapping.keywordFieldBuilder(fieldName).build(),
+      mapping -> mapping.textFieldBuilder(fieldName).build(),
+      mapping -> mapping.nestedFieldBuilder(fieldName).addKeywordField("bar").build());
   }
 
   @Test
@@ -210,14 +210,14 @@ public class IndexDefinitionHashTest {
     String fieldName = "field1";
 
     computeAndVerifyAllDifferentHashesOnMapping(mainType,
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).build(),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableSortingAndAggregating().build(),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableSortingAndAggregating().disableNorms().build(),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableSortingAndAggregating().disableSearch().build(),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableSortingAndAggregating().disableNorms().disableSearch().build(),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableNorms().build(),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableNorms().disableSearch().build(),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableSearch().build());
+      mapping -> mapping.keywordFieldBuilder(fieldName).build(),
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableSortingAndAggregating().build(),
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableSortingAndAggregating().disableNorms().build(),
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableSortingAndAggregating().disableSearch().build(),
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableSortingAndAggregating().disableNorms().disableSearch().build(),
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableNorms().build(),
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableNorms().disableSearch().build(),
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableSearch().build());
   }
 
   @Test
@@ -227,20 +227,20 @@ public class IndexDefinitionHashTest {
     String fieldName = "field1";
 
     computeAndVerifyAllSameHashesOnMapping(mainType,
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableSortingAndAggregating().disableNorms().build(),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableNorms().disableSortingAndAggregating().build());
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableSortingAndAggregating().disableNorms().build(),
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableNorms().disableSortingAndAggregating().build());
     computeAndVerifyAllSameHashesOnMapping(mainType,
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableSortingAndAggregating().disableSearch().build(),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableSearch().disableSortingAndAggregating().build());
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableSortingAndAggregating().disableSearch().build(),
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableSearch().disableSortingAndAggregating().build());
     computeAndVerifyAllSameHashesOnMapping(mainType,
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableSearch().disableNorms().build(),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableNorms().disableSearch().build());
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableSearch().disableNorms().build(),
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableNorms().disableSearch().build());
     computeAndVerifyAllSameHashesOnMapping(mainType,
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableSortingAndAggregating().disableSearch().disableNorms().build(),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableSearch().disableNorms().disableSortingAndAggregating().build(),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableNorms().disableSearch().disableSortingAndAggregating().build(),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableNorms().disableSortingAndAggregating().disableSearch().build(),
-      (mapping) -> mapping.keywordFieldBuilder(fieldName).disableSearch().disableSortingAndAggregating().disableNorms().build());
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableSortingAndAggregating().disableSearch().disableNorms().build(),
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableSearch().disableNorms().disableSortingAndAggregating().build(),
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableNorms().disableSearch().disableSortingAndAggregating().build(),
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableNorms().disableSortingAndAggregating().disableSearch().build(),
+      mapping -> mapping.keywordFieldBuilder(fieldName).disableSearch().disableSortingAndAggregating().disableNorms().build());
   }
 
   @Test
@@ -250,10 +250,10 @@ public class IndexDefinitionHashTest {
     String fieldName = "field1";
 
     computeAndVerifyAllDifferentHashesOnMapping(mainType,
-      (mapping) -> mapping.textFieldBuilder(fieldName).build(),
-      (mapping) -> mapping.textFieldBuilder(fieldName).disableSearch().build(),
-      (mapping) -> mapping.textFieldBuilder(fieldName).disableNorms().build(),
-      (mapping) -> mapping.textFieldBuilder(fieldName).disableNorms().disableSearch().build());
+      mapping -> mapping.textFieldBuilder(fieldName).build(),
+      mapping -> mapping.textFieldBuilder(fieldName).disableSearch().build(),
+      mapping -> mapping.textFieldBuilder(fieldName).disableNorms().build(),
+      mapping -> mapping.textFieldBuilder(fieldName).disableNorms().disableSearch().build());
   }
 
   @Test
@@ -263,8 +263,8 @@ public class IndexDefinitionHashTest {
     String fieldName = "field1";
 
     computeAndVerifyAllSameHashesOnMapping(mainType,
-      (mapping) -> mapping.textFieldBuilder(fieldName).disableSearch().disableNorms().build(),
-      (mapping) -> mapping.textFieldBuilder(fieldName).disableNorms().disableSearch().build());
+      mapping -> mapping.textFieldBuilder(fieldName).disableSearch().disableNorms().build(),
+      mapping -> mapping.textFieldBuilder(fieldName).disableNorms().disableSearch().build());
   }
 
   @SafeVarargs

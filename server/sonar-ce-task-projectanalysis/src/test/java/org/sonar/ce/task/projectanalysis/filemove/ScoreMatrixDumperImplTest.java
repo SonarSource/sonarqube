@@ -69,7 +69,7 @@ public class ScoreMatrixDumperImplTest {
   @After
   public void cleanUp() {
     try {
-      Files.list(tempDir.toAbsolutePath()).filter(p -> p.getFileName().toString().contains("score-matrix-")).forEach((p) -> {
+      Files.list(tempDir.toAbsolutePath()).filter(p -> p.getFileName().toString().contains("score-matrix-")).forEach(p -> {
         try {
           Files.deleteIfExists(p);
         } catch (Exception e) {

@@ -511,7 +511,7 @@ class UserPermissionDaoIT {
     dbSession.commit();
 
     assertThat(db.select("select user_uuid as \"userUuid\", entity_uuid as \"entityUuid\", role as \"permission\" from user_roles"))
-      .extracting((row) -> row.get("userUuid"), (row) -> row.get("entityUuid"), (row) -> row.get("permission"))
+      .extracting(row -> row.get("userUuid"), row -> row.get("entityUuid"), row -> row.get("permission"))
       .containsOnly(tuple(user2.getUuid(), null, GlobalPermission.SCAN.getKey()), tuple(user2.getUuid(), project.getUuid(),
         GlobalPermission.ADMINISTER_QUALITY_GATES.getKey()));
   }

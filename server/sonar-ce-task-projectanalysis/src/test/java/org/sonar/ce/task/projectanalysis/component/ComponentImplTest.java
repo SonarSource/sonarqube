@@ -108,7 +108,7 @@ public class ComponentImplTest {
   public void getFileAttributes_throws_ISE_if_BatchComponent_does_not_have_type_FILE() {
     Arrays.stream(Component.Type.values())
       .filter(type -> type != FILE)
-      .forEach((componentType) -> {
+      .forEach(componentType -> {
         ComponentImpl component = buildSimpleComponent(componentType, componentType.name()).build();
         try {
           component.getFileAttributes();
@@ -123,7 +123,7 @@ public class ComponentImplTest {
   public void getSubViewAttributes_throws_ISE_if_component_is_not_have_type_SUBVIEW() {
     Arrays.stream(Component.Type.values())
       .filter(type -> type != FILE)
-      .forEach((componentType) -> {
+      .forEach(componentType -> {
         ComponentImpl component = buildSimpleComponent(componentType, componentType.name()).build();
         try {
           component.getSubViewAttributes();
@@ -138,7 +138,7 @@ public class ComponentImplTest {
   public void getViewAttributes_throws_ISE_if_component_is_not_have_type_VIEW() {
     Arrays.stream(Component.Type.values())
       .filter(type -> type != FILE)
-      .forEach((componentType) -> {
+      .forEach(componentType -> {
         ComponentImpl component = buildSimpleComponent(componentType, componentType.name()).build();
         try {
           component.getViewAttributes();
