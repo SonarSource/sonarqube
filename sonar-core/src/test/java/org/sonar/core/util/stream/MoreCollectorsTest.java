@@ -27,7 +27,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.Test;
@@ -41,7 +40,7 @@ import static org.sonar.core.util.stream.MoreCollectors.unorderedIndex;
 
 public class MoreCollectorsTest {
 
-  private static final List<String> HUGE_LIST = IntStream.range(0, 2_000).mapToObj(String::valueOf).collect(java.util.stream.Collectors.toList());
+  private static final List<String> HUGE_LIST = IntStream.range(0, 2_000).mapToObj(String::valueOf).toList();
   private static final Set<String> HUGE_SET = new HashSet<>(HUGE_LIST);
   private static final MyObj MY_OBJ_1_A = new MyObj(1, "A");
   private static final MyObj MY_OBJ_1_C = new MyObj(1, "C");
@@ -333,7 +332,7 @@ public class MoreCollectorsTest {
 
     public MyObj2(int id, String... texts) {
       this.id = id;
-      this.texts = Arrays.stream(texts).collect(Collectors.toList());
+      this.texts = Arrays.stream(texts).toList();
     }
 
     public int getId() {

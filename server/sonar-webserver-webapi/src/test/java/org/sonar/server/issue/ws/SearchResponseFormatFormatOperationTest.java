@@ -51,7 +51,6 @@ import org.sonarqube.ws.Issues.Issue;
 import org.sonarqube.ws.Issues.Operation;
 
 import static java.lang.System.currentTimeMillis;
-import static java.util.stream.Collectors.toList;
 import static org.apache.commons.lang3.RandomStringUtils.secure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.groups.Tuple.tuple;
@@ -161,7 +160,7 @@ class SearchResponseFormatFormatOperationTest {
         .entrySet()
         .stream()
         .map(entry -> tuple(Common.SoftwareQuality.valueOf(entry.getKey().name()), Common.ImpactSeverity.valueOf(entry.getValue().name())))
-        .collect(toList()));
+        .toList());
   }
 
   @Test

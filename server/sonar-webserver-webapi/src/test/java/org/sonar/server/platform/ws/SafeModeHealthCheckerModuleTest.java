@@ -20,7 +20,6 @@
 package org.sonar.server.platform.ws;
 
 import java.util.List;
-import java.util.stream.Collectors;
 import org.junit.Test;
 import org.sonar.core.platform.ListContainer;
 import org.sonar.server.common.health.DbConnectionNodeCheck;
@@ -55,9 +54,9 @@ public class SafeModeHealthCheckerModuleTest {
 
     List<Class<?>> checks = container.getAddedObjects().stream()
       .filter(Class.class::isInstance)
-      .map(o -> (Class<?>) o)
+      .<Class<?>>map(o -> (Class<?>) o)
       .filter(NodeHealthCheck.class::isAssignableFrom)
-      .collect(Collectors.toList());
+      .toList();
     assertThat(checks).containsOnly(WebServerSafemodeNodeCheck.class, DbConnectionNodeCheck.class, EsStatusNodeCheck.class);
   }
 }

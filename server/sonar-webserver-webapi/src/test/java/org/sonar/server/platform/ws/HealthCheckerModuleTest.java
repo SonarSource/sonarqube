@@ -21,7 +21,6 @@ package org.sonar.server.platform.ws;
 
 import java.util.List;
 import java.util.Random;
-import java.util.stream.Collectors;
 import org.junit.Test;
 import org.sonar.core.platform.ListContainer;
 import org.sonar.server.common.health.AppNodeClusterCheck;
@@ -68,8 +67,8 @@ public class HealthCheckerModuleTest {
 
     List<Class<?>> checks = container.getAddedObjects().stream()
       .filter(Class.class::isInstance)
-      .map(o -> (Class<?>) o)
-      .filter(NodeHealthCheck.class::isAssignableFrom).collect(Collectors.toList());
+      .<Class<?>>map(o -> (Class<?>) o)
+      .filter(NodeHealthCheck.class::isAssignableFrom).toList();
     assertThat(checks).containsOnly(WebServerStatusNodeCheck.class, DbConnectionNodeCheck.class, EsStatusNodeCheck.class, CeStatusNodeCheck.class);
   }
 
@@ -82,8 +81,8 @@ public class HealthCheckerModuleTest {
 
     List<Class<?>> checks = container.getAddedObjects().stream()
       .filter(Class.class::isInstance)
-      .map(o -> (Class<?>) o)
-      .filter(NodeHealthCheck.class::isAssignableFrom).collect(Collectors.toList());
+      .<Class<?>>map(o -> (Class<?>) o)
+      .filter(NodeHealthCheck.class::isAssignableFrom).toList();
     assertThat(checks).containsOnly(WebServerStatusNodeCheck.class, DbConnectionNodeCheck.class, CeStatusNodeCheck.class);
   }
 
@@ -96,8 +95,8 @@ public class HealthCheckerModuleTest {
 
     List<Class<?>> checks = container.getAddedObjects().stream()
       .filter(o -> o instanceof Class<?>)
-      .map(o -> (Class<?>) o)
-      .filter(ClusterHealthCheck.class::isAssignableFrom).collect(Collectors.toList());
+      .<Class<?>>map(o -> (Class<?>) o)
+      .filter(ClusterHealthCheck.class::isAssignableFrom).toList();
     assertThat(checks).isEmpty();
   }
 
@@ -110,8 +109,8 @@ public class HealthCheckerModuleTest {
 
     List<Class<?>> checks = container.getAddedObjects().stream()
       .filter(o -> o instanceof Class<?>)
-      .map(o -> (Class<?>) o)
-      .filter(ClusterHealthCheck.class::isAssignableFrom).collect(Collectors.toList());
+      .<Class<?>>map(o -> (Class<?>) o)
+      .filter(ClusterHealthCheck.class::isAssignableFrom).toList();
     assertThat(checks).containsOnly(EsStatusClusterCheck.class, AppNodeClusterCheck.class);
   }
 }

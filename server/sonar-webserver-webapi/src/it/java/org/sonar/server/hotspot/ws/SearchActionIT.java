@@ -662,7 +662,7 @@ class SearchActionIT {
 
     assertThat(responseApplication1.getHotspotsList())
       .extracting(SearchWsResponse.Hotspot::getKey)
-      .doesNotContainAnyElementsOf(Arrays.stream(hotspots2).map(IssueDto::getKey).collect(toList()));
+      .doesNotContainAnyElementsOf(Arrays.stream(hotspots2).map(IssueDto::getKey).toList());
     assertThat(responseApplication1.getComponentsList())
       .extracting(Component::getKey)
       .containsOnly(project1.projectKey(), file1.getKey());
@@ -708,7 +708,7 @@ class SearchActionIT {
 
     assertThat(responseApplication.getHotspotsList())
       .extracting(SearchWsResponse.Hotspot::getKey)
-      .doesNotContainAnyElementsOf(Arrays.stream(hotspots2).map(IssueDto::getKey).collect(toList()));
+      .doesNotContainAnyElementsOf(Arrays.stream(hotspots2).map(IssueDto::getKey).toList());
     assertThat(responseApplication.getComponentsList())
       .extracting(Component::getKey)
       .containsOnly(project1.getKey(), file1.getKey());
@@ -865,7 +865,7 @@ class SearchActionIT {
     indexPermissions();
     ComponentDto file = dbTester.components().insertComponent(newFileDto(project));
     List<IssueDto> hotspots = insertRandomNumberOfHotspotsOfAllSupportedStatusesAndResolutions(project, file)
-      .collect(toList());
+      .toList();
     indexIssues();
 
     SearchWsResponse response = newRequest(project)
@@ -886,7 +886,7 @@ class SearchActionIT {
     ComponentDto file = dbTester.components().insertComponent(newFileDto(project));
     List<IssueDto> reviewedHotspots = insertRandomNumberOfHotspotsOfAllSupportedStatusesAndResolutions(project, file)
       .filter(t -> STATUS_REVIEWED.equals(t.getStatus()))
-      .collect(toList());
+      .toList();
     indexIssues();
 
     SearchWsResponse response = newRequest(project, STATUS_REVIEWED, null, null, null)
@@ -907,7 +907,7 @@ class SearchActionIT {
     ComponentDto file = dbTester.components().insertComponent(newFileDto(project));
     List<IssueDto> safeHotspots = insertRandomNumberOfHotspotsOfAllSupportedStatusesAndResolutions(project, file)
       .filter(t -> STATUS_REVIEWED.equals(t.getStatus()) && RESOLUTION_SAFE.equals(t.getResolution()))
-      .collect(toList());
+      .toList();
     indexIssues();
 
     SearchWsResponse response = newRequest(project, STATUS_REVIEWED, RESOLUTION_SAFE, null, null)
@@ -928,7 +928,7 @@ class SearchActionIT {
     ComponentDto file = dbTester.components().insertComponent(newFileDto(project));
     List<IssueDto> fixedHotspots = insertRandomNumberOfHotspotsOfAllSupportedStatusesAndResolutions(project, file)
       .filter(t -> STATUS_REVIEWED.equals(t.getStatus()) && RESOLUTION_FIXED.equals(t.getResolution()))
-      .collect(toList());
+      .toList();
     indexIssues();
 
     SearchWsResponse response = newRequest(project, STATUS_REVIEWED, RESOLUTION_FIXED, null, null)
@@ -1316,7 +1316,7 @@ class SearchActionIT {
       newHotspotLocation(anotherFile.uuid(), "security hotspot flow message 2", 5, 5, 0, 15),
       newHotspotLocation(anotherFile.uuid(), "security hotspot flow message 3", 7, 7, 0, 18),
       newHotspotLocation(null, "security hotspot flow message 4", 12, 12, 2, 8))
-      .collect(toList());
+      .toList();
 
     DbIssues.Locations.Builder locations = DbIssues.Locations.newBuilder().addFlow(DbIssues.Flow.newBuilder().addAllLocation(hotspotLocations));
 
@@ -1359,7 +1359,7 @@ class SearchActionIT {
     int total = 436;
     List<IssueDto> hotspots = IntStream.range(0, total)
       .mapToObj(i -> dbTester.issues().insertHotspot(rule, project, file, t -> t.setLine(i)))
-      .collect(toList());
+      .toList();
     indexIssues();
 
     TestRequest request = newRequest(project);
@@ -1405,7 +1405,7 @@ class SearchActionIT {
   private void verifyPaging(ComponentDto project, ComponentDto file, RuleDto rule, int total, int pageSize) {
     List<IssueDto> hotspots = IntStream.range(0, total)
       .mapToObj(i -> dbTester.issues().insertHotspot(rule, project, file, t -> t.setLine(i).setKee("issue_" + i)))
-      .collect(toList());
+      .toList();
     indexIssues();
 
     SearchWsResponse response = newRequest(project)
@@ -1459,7 +1459,7 @@ class SearchActionIT {
       .forEach(i -> dbTester.issues().insertHotspot(rule, project, file, t -> t.setLine(i)));
     indexIssues();
 
-    SearchWsResponse response = newRequest(IntStream.range(0, 1 + RANDOM.nextInt(30)).mapToObj(i -> "key_" + i).collect(toList()))
+    SearchWsResponse response = newRequest(IntStream.range(0, 1 + RANDOM.nextInt(30)).mapToObj(i -> "key_" + i).toList())
       .executeProtobuf(SearchWsResponse.class);
 
     verify(issueIndexSyncProgressChecker).checkIfIssueSyncInProgress(any());
@@ -1480,10 +1480,10 @@ class SearchActionIT {
       .mapToObj(i -> dbTester.issues().insertHotspot(rule, project, file, t -> t.setLine(i)))
       .collect(toList());
     Collections.shuffle(hotspots);
-    List<IssueDto> selectedHotspots = hotspots.stream().limit(total == 1 ? 1 : 1 + RANDOM.nextInt(total - 1)).collect(toList());
+    List<IssueDto> selectedHotspots = hotspots.stream().limit(total == 1 ? 1 : 1 + RANDOM.nextInt(total - 1)).toList();
     indexIssues();
 
-    SearchWsResponse response = newRequest(selectedHotspots.stream().map(IssueDto::getKey).collect(toList()))
+    SearchWsResponse response = newRequest(selectedHotspots.stream().map(IssueDto::getKey).toList())
       .executeProtobuf(SearchWsResponse.class);
 
     assertThat(response.getHotspotsList())
@@ -1871,19 +1871,19 @@ class SearchActionIT {
         return dbTester.issues().insertHotspot(rule, project, file,
           t -> t.setLine(i).setIssueCreationTime(issueCreationDate));
       })
-      .collect(toList());
+      .toList();
     // included because
     List<IssueDto> atLeakPeriod = IntStream.range(0, 1 + RANDOM.nextInt(20))
       .mapToObj(i -> dbTester.issues().insertHotspot(rule, project, file,
         t -> t.setType(SECURITY_HOTSPOT).setLine(i).setIssueCreationTime(periodDate)))
-      .collect(toList());
+      .toList();
     List<IssueDto> hotspotsBefore = IntStream.range(0, 1 + RANDOM.nextInt(20))
       .mapToObj(i -> {
         long issueCreationDate = periodDate - ONE_MINUTE - (RANDOM.nextInt(300) * ONE_MINUTE);
         return dbTester.issues().insertHotspot(rule, project, file,
           t -> t.setLine(i).setIssueCreationTime(issueCreationDate));
       })
-      .collect(toList());
+      .toList();
     indexIssues();
 
     SearchWsResponse responseAll = newRequest(project)
@@ -1922,13 +1922,13 @@ class SearchActionIT {
     RuleDto rule = newRule(SECURITY_HOTSPOT);
     List<IssueDto> hotspotsInLeakPeriod = IntStream.range(0, 1 + RANDOM.nextInt(20))
       .mapToObj(i -> dbTester.issues().insertHotspot(rule, project, file, t -> t.setLine(i)))
-      .collect(toList());
+      .toList();
 
     hotspotsInLeakPeriod.stream().forEach(i -> dbTester.issues().insertNewCodeReferenceIssue(newCodeReferenceIssue(i)));
 
     List<IssueDto> hotspotsNotInLeakPeriod = IntStream.range(0, 1 + RANDOM.nextInt(20))
       .mapToObj(i -> dbTester.issues().insertHotspot(rule, project, file, t -> t.setLine(i)))
-      .collect(toList());
+      .toList();
     indexIssues();
 
     SearchWsResponse responseAll = newRequest(project)
