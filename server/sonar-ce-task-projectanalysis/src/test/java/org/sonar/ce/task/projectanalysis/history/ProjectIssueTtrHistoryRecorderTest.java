@@ -25,6 +25,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.sonar.ce.task.projectanalysis.issue.fixedissues.FixedIssueForHistoryRepository;
 import org.sonar.ce.task.projectanalysis.issue.introducedissues.IntroducedIssueVisitor;
+import org.sonarsource.history.model.BranchType;
 import org.sonarsource.history.model.FixedIssueForHistory;
 import org.sonarsource.history.model.IntroducedIssueForHistory;
 import org.sonarsource.history.server.service.IssueIntroductionHistoryRecordingService;
@@ -57,7 +58,9 @@ class ProjectIssueTtrHistoryRecorderTest {
         "branchUuid",
         "issueSeverity",
         Map.of("SECURITY", "MAJOR"),
-        "OPEN"
+        "OPEN",
+        BranchType.LONG,
+        null
       )
     );
     when(fixedIssueForHistoryRepository.getFixedIssues()).thenReturn(fixedIssues);
