@@ -186,8 +186,8 @@ public class PluginDownloaderTest {
   public void throw_exception_if_download_dir_is_invalid() throws Exception {
     ServerFileSystem fs = mock(ServerFileSystem.class);
     // download dir is a file instead of being a directory
-    File downloadDir = testFolder.newFile();
-    when(fs.getDownloadedPluginsDir()).thenReturn(downloadDir);
+    File invalidDownloadDir = testFolder.newFile();
+    when(fs.getDownloadedPluginsDir()).thenReturn(invalidDownloadDir);
 
     pluginDownloader = new PluginDownloader(updateCenterMatrixFactory, httpDownloader, fs);
     try {

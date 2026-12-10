@@ -116,10 +116,10 @@ public class PackedMemoryCloneIndexTest {
    */
   @Test
   public void should_increase_capacity() {
-    CloneIndex index = new PackedMemoryCloneIndex(8, 1);
-    index.insert(newBlock("a", 1));
-    index.insert(newBlock("a", 2));
-    assertThat(index.getByResourceId("a").size(), is(2));
+    CloneIndex localIndex = new PackedMemoryCloneIndex(8, 1);
+    localIndex.insert(newBlock("a", 1));
+    localIndex.insert(newBlock("a", 2));
+    assertThat(localIndex.getByResourceId("a").size(), is(2));
   }
 
   /**
@@ -128,8 +128,8 @@ public class PackedMemoryCloneIndexTest {
    */
   @Test(expected = IllegalArgumentException.class)
   public void attempt_to_insert_hash_of_incorrect_size() {
-    CloneIndex index = new PackedMemoryCloneIndex(4, 1);
-    index.insert(newBlock("a", 1));
+    CloneIndex localIndex = new PackedMemoryCloneIndex(4, 1);
+    localIndex.insert(newBlock("a", 1));
   }
 
   /**
@@ -138,8 +138,8 @@ public class PackedMemoryCloneIndexTest {
    */
   @Test(expected = IllegalArgumentException.class)
   public void attempt_to_find_hash_of_incorrect_size() {
-    CloneIndex index = new PackedMemoryCloneIndex(4, 1);
-    index.getBySequenceHash(new ByteArray(1L));
+    CloneIndex localIndex = new PackedMemoryCloneIndex(4, 1);
+    localIndex.getBySequenceHash(new ByteArray(1L));
   }
 
   private static Block newBlock(String resourceId, long hash) {

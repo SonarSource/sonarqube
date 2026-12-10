@@ -58,10 +58,10 @@ public class WsParameterBuilderTest {
       + "<ul><li>Q1 - null</li>"
       + "<li>Q2 - null</li></ul>"))).thenReturn(newParam);
     when(newParam.setPossibleValues(any(Collection.class))).thenReturn(newParam);
-    NewParam newParam = WsParameterBuilder
+    NewParam actualParam = WsParameterBuilder
       .createRootQualifierParameter(newAction, newQualifierParameterContext(i18n, componentTypes));
 
-    assertThat(newParam).isNotNull();
+    assertThat(actualParam).isNotNull();
   }
 
   @Test
@@ -73,10 +73,10 @@ public class WsParameterBuilderTest {
       + "<ul><li>Q1 - null</li>"
       + "<li>Q2 - null</li></ul>"))).thenReturn(newParam);
     when(newParam.setPossibleValues(any(Collection.class))).thenReturn(newParam);
-    NewParam newParam = WsParameterBuilder
+    NewParam actualParam = WsParameterBuilder
       .createRootQualifiersParameter(newAction, newQualifierParameterContext(i18n, componentTypes));
 
-    assertThat(newParam).isNotNull();
+    assertThat(actualParam).isNotNull();
   }
 
   @Test
@@ -88,10 +88,10 @@ public class WsParameterBuilderTest {
       + "<ul><li>Q1 - null</li>"
       + "<li>Q2 - null</li></ul>"))).thenReturn(newParam);
     when(newParam.setPossibleValues(any(Collection.class))).thenReturn(newParam);
-    NewParam newParam = WsParameterBuilder
+    NewParam actualParam = WsParameterBuilder
       .createDefaultTemplateQualifierParameter(newAction, newQualifierParameterContext(i18n, componentTypes));
 
-    assertThat(newParam).isNotNull();
+    assertThat(actualParam).isNotNull();
   }
 
   @Test
@@ -103,10 +103,10 @@ public class WsParameterBuilderTest {
       + "<ul><li>Q1 - null</li>"
       + "<li>Q2 - null</li></ul>"))).thenReturn(newParam);
     when(newParam.setPossibleValues(any(Collection.class))).thenReturn(newParam);
-    NewParam newParam = WsParameterBuilder
+    NewParam actualParam = WsParameterBuilder
       .createQualifiersParameter(newAction, newQualifierParameterContext(i18n, componentTypes));
 
-    assertThat(newParam).isNotNull();
+    assertThat(actualParam).isNotNull();
   }
 
   @Test
@@ -117,10 +117,10 @@ public class WsParameterBuilderTest {
       + "Possible values are:"
       + "<ul><li>Q1 - null</li></ul>"))).thenReturn(newParam);
     when(newParam.setPossibleValues(any(Collection.class))).thenReturn(newParam);
-    NewParam newParam = WsParameterBuilder
+    NewParam actualParam = WsParameterBuilder
       .createQualifiersParameter(newAction, newQualifierParameterContext(i18n, componentTypes), Sets.newHashSet(Q1.getQualifier()));
 
-    assertThat(newParam).isNotNull();
+    assertThat(actualParam).isNotNull();
   }
 
 

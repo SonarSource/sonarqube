@@ -106,9 +106,9 @@ public class RequestIdFilterTest {
     ExtensionContainer container = mock(ExtensionContainer.class);
     when(container.getOptionalComponentByType(RequestIdGenerator.class)).thenReturn(Optional.empty());
     when(platform.getContainer()).thenReturn(container);
-    RequestIdFilter underTest = new RequestIdFilter(platform);
+    RequestIdFilter filterWithoutGenerator = new RequestIdFilter(platform);
 
-    underTest.doFilter(servletRequest, servletResponse, filterChain);
+    filterWithoutGenerator.doFilter(servletRequest, servletResponse, filterChain);
 
     verify(filterChain).doFilter(servletRequest, servletResponse);
   }
@@ -118,9 +118,9 @@ public class RequestIdFilterTest {
     ExtensionContainer container = mock(ExtensionContainer.class);
     when(container.getOptionalComponentByType(RequestIdGenerator.class)).thenReturn(Optional.empty());
     when(platform.getContainer()).thenReturn(container);
-    RequestIdFilter underTest = new RequestIdFilter(platform);
+    RequestIdFilter filterWithoutGenerator = new RequestIdFilter(platform);
 
-    underTest.doFilter(servletRequest, servletResponse, filterChain);
+    filterWithoutGenerator.doFilter(servletRequest, servletResponse, filterChain);
 
     verify(servletRequest, times(0)).setAttribute(anyString(), anyString());
   }

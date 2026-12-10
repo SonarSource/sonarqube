@@ -83,15 +83,15 @@ public class CachingRuleFinderIT {
 
   @Test
   public void constructor_reads_rules_from_DB() {
-    DbClient dbClient = mock(DbClient.class);
+    DbClient dbClientMock = mock(DbClient.class);
     DbSession dbSession = mock(DbSession.class);
     RuleDao ruleDao = mock(RuleDao.class);
-    when(dbClient.openSession(anyBoolean())).thenReturn(dbSession);
-    when(dbClient.ruleDao()).thenReturn(ruleDao);
+    when(dbClientMock.openSession(anyBoolean())).thenReturn(dbSession);
+    when(dbClientMock.ruleDao()).thenReturn(ruleDao);
 
-    new CachingRuleFinder(dbClient, ruleDescriptionFormatter);
+    new CachingRuleFinder(dbClientMock, ruleDescriptionFormatter);
 
-    verify(dbClient).openSession(anyBoolean());
+    verify(dbClientMock).openSession(anyBoolean());
     verify(ruleDao).selectAll(dbSession);
     verify(ruleDao).selectAllRuleParams(dbSession);
     verifyNoMoreInteractions(ruleDao);
@@ -99,15 +99,15 @@ public class CachingRuleFinderIT {
 
   @Test
   public void constructor_reads_parameters_from_DB() {
-    DbClient dbClient = mock(DbClient.class);
+    DbClient dbClientMock = mock(DbClient.class);
     DbSession dbSession = mock(DbSession.class);
     RuleDao ruleDao = mock(RuleDao.class);
-    when(dbClient.openSession(anyBoolean())).thenReturn(dbSession);
-    when(dbClient.ruleDao()).thenReturn(ruleDao);
+    when(dbClientMock.openSession(anyBoolean())).thenReturn(dbSession);
+    when(dbClientMock.ruleDao()).thenReturn(ruleDao);
     List<RuleKey> ruleKeys = Arrays.asList(RuleKey.of("A", "B"), RuleKey.of("C", "D"), RuleKey.of("E", "F"));
     when(ruleDao.selectAll(dbSession)).thenReturn(ruleKeys.stream().map(RuleTesting::newRule).toList());
 
-    new CachingRuleFinder(dbClient, ruleDescriptionFormatter);
+    new CachingRuleFinder(dbClientMock, ruleDescriptionFormatter);
 
     verify(ruleDao).selectAllRuleParams(dbSession);
   }

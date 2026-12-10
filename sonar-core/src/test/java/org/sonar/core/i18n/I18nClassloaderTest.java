@@ -42,9 +42,9 @@ public class I18nClassloaderTest {
   public void aggregate_plugin_classloaders() {
     URLClassLoader checkstyle = newCheckstyleClassloader();
 
-    I18nClassloader i18nClassloader = new I18nClassloader(Lists.newArrayList(checkstyle));
-    assertThat(i18nClassloader.getResource("org/sonar/l10n/checkstyle.properties")).isNotNull();
-    assertThat(i18nClassloader.getResource("org/sonar/l10n/checkstyle.properties").getFile()).endsWith("checkstyle.properties");
+    I18nClassloader aggregatedClassloader = new I18nClassloader(Lists.newArrayList(checkstyle));
+    assertThat(aggregatedClassloader.getResource("org/sonar/l10n/checkstyle.properties")).isNotNull();
+    assertThat(aggregatedClassloader.getResource("org/sonar/l10n/checkstyle.properties").getFile()).endsWith("checkstyle.properties");
   }
 
   @Test

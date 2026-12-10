@@ -61,31 +61,31 @@ public class EsIndexesSectionTest {
   @Test
   public void attributes_displays_exception_message_when_cause_null_when_client_fails() {
     EsClient esClientMock = mock(EsClient.class);
-    EsIndexesSection underTest = new EsIndexesSection(esClientMock);
+    EsIndexesSection failingSection = new EsIndexesSection(esClientMock);
     when(esClientMock.indicesStats()).thenThrow(new RuntimeException("RuntimeException with no cause"));
 
-    ProtobufSystemInfo.Section section = underTest.toProtobuf();
+    ProtobufSystemInfo.Section section = failingSection.toProtobuf();
     assertThatAttributeIs(section, "Error", "RuntimeException with no cause");
   }
 
   @Test
   public void attributes_displays_exception_message_when_cause_is_not_ElasticSearchException_when_client_fails() {
     EsClient esClientMock = mock(EsClient.class);
-    EsIndexesSection underTest = new EsIndexesSection(esClientMock);
+    EsIndexesSection failingSection = new EsIndexesSection(esClientMock);
     when(esClientMock.indicesStats()).thenThrow(new RuntimeException("RuntimeException with cause not ES", new IllegalArgumentException("some cause message")));
 
-    ProtobufSystemInfo.Section section = underTest.toProtobuf();
+    ProtobufSystemInfo.Section section = failingSection.toProtobuf();
     assertThatAttributeIs(section, "Error", "RuntimeException with cause not ES");
   }
 
   @Test
   public void attributes_displays_cause_message_when_cause_is_ElasticSearchException_when_client_fails() {
     EsClient esClientMock = mock(EsClient.class);
-    EsIndexesSection underTest = new EsIndexesSection(esClientMock);
+    EsIndexesSection failingSection = new EsIndexesSection(esClientMock);
     ErrorResponse errorResponse = ErrorResponse.of(r -> r.status(500).error(e -> e.type("some_error").reason("some cause message")));
     when(esClientMock.indicesStats()).thenThrow(new RuntimeException("RuntimeException with ES cause", new ElasticsearchException("/_stats", errorResponse)));
 
-    ProtobufSystemInfo.Section section = underTest.toProtobuf();
+    ProtobufSystemInfo.Section section = failingSection.toProtobuf();
     assertThatAttributeIs(section, "Error", "some cause message");
   }
 }

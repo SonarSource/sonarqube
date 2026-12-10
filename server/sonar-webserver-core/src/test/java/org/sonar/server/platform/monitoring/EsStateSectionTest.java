@@ -66,32 +66,32 @@ public class EsStateSectionTest {
   @Test
   public void attributes_displays_exception_message_when_cause_null_when_client_fails() {
     EsClient esClientMock = mock(EsClient.class);
-    EsStateSection underTest = new EsStateSection(esClientMock);
+    EsStateSection failingSection = new EsStateSection(esClientMock);
     when(esClientMock.clusterHealthV2(any())).thenThrow(new RuntimeException("RuntimeException with no cause"));
 
-    ProtobufSystemInfo.Section section = underTest.toProtobuf();
+    ProtobufSystemInfo.Section section = failingSection.toProtobuf();
     assertThatAttributeIs(section, "State", "RuntimeException with no cause");
   }
 
   @Test
   public void attributes_displays_exception_message_when_cause_is_not_ElasticSearchException_when_client_fails() {
     EsClient esClientMock = mock(EsClient.class);
-    EsStateSection underTest = new EsStateSection(esClientMock);
+    EsStateSection failingSection = new EsStateSection(esClientMock);
     when(esClientMock.clusterHealthV2(any())).thenThrow(new RuntimeException("RuntimeException with cause not ES", new IllegalArgumentException("some cause message")));
 
-    ProtobufSystemInfo.Section section = underTest.toProtobuf();
+    ProtobufSystemInfo.Section section = failingSection.toProtobuf();
     assertThatAttributeIs(section, "State", "RuntimeException with cause not ES");
   }
 
   @Test
   public void attributes_displays_cause_message_when_cause_is_ElasticSearchException_when_client_fails() {
     EsClient esClientMock = mock(EsClient.class);
-    EsStateSection underTest = new EsStateSection(esClientMock);
+    EsStateSection failingSection = new EsStateSection(esClientMock);
     ElasticsearchException esCause = mock(ElasticsearchException.class);
     when(esCause.getMessage()).thenReturn("some cause message");
     when(esClientMock.clusterHealthV2(any())).thenThrow(new RuntimeException("RuntimeException with ES cause", esCause));
 
-    ProtobufSystemInfo.Section section = underTest.toProtobuf();
+    ProtobufSystemInfo.Section section = failingSection.toProtobuf();
     assertThatAttributeIs(section, "State", "some cause message");
   }
 }

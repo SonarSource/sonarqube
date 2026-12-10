@@ -149,18 +149,18 @@ public class CredentialsLocalAuthenticationIT {
   @Test
   public void authentication_with_pbkdf2_with_default_number_of_iterations() {
     settings.clear();
-    CredentialsLocalAuthentication underTest = new CredentialsLocalAuthentication(db.getDbClient(), settings.asConfig());
+    CredentialsLocalAuthentication defaultIterationsAuthentication = new CredentialsLocalAuthentication(db.getDbClient(), settings.asConfig());
 
     String password = secure().nextAlphanumeric(60);
     UserDto user = newUserDto()
       .setHashMethod(PBKDF2.name());
 
-    underTest.storeHashPassword(user, password);
+    defaultIterationsAuthentication.storeHashPassword(user, password);
     assertThat(user.getCryptedPassword()).hasSize(88 + 7);
     assertThat(user.getCryptedPassword()).startsWith("100000$");
     assertThat(user.getSalt()).hasSize(28);
 
-    underTest.authenticate(db.getSession(), user, password, AuthenticationEvent.Method.BASIC);
+    defaultIterationsAuthentication.authenticate(db.getSession(), user, password, AuthenticationEvent.Method.BASIC);
   }
 
   @Test
