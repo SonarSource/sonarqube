@@ -176,7 +176,7 @@ But if your contribution also contains UI changes, you must clone the `sonarqube
 Here is an example of how to do it:
 
 ```bash
-cd /path/to/sonarqube-webapp/server/sonar-web
+cd /path/to/sonarqube-webapp/apps/sq-server
 # do your changes
 
 # install dependencies, only needed the first time
@@ -189,30 +189,35 @@ yarn build
 cd /path/to/sonarqube
 
 # build the sonarqube repository using the custom build of the webapp
-WEBAPP_BUILD_PATH=/path/to/sonarqube-webapp/server/sonar-web/build/webapp ./gradlew build
+WEBAPP_BUILD_PATH=/path/to/sonarqube-webapp/apps/sq-server/build/webapp ./gradlew build
 ```
 
 You can also target a specific version of the webapp by updating the `webappVersion` property in the `./gradle.properties` file and then building the `sonarqube` repository normally.
 
-## Translations files
+## Translation files
 
-Historically our translations were stored in `sonar-core/src/main/resources/org/sonar/l10n/core.properties`, but this file is now deprecated and not updated anymore.
-Default translations (in English) are now defined in the webapp repository, here:
-https://github.com/SonarSource/sonarqube-webapp/blob/master/libs/sq-server-shared/src/l10n/default.ts
+The webapp repository stores default English UI messages in JSON catalogs grouped by feature. Use the catalog that matches where the message is used.
 
-The format has changed but you can still have it as a `.properties` file format by running the following command:
+- For messages specific to SonarQube Server, use the feature catalogs under [`libs/sq-server-commons/src/l10n/`](https://github.com/SonarSource/sonarqube-webapp/tree/master/libs/sq-server-commons/src/l10n).
+- For public features that use the same message in Server and Cloud, use the [public shared catalogs](https://github.com/SonarSource/sonarqube-webapp/tree/master/libs/shared/src/l10n/messages). Community Build also loads these catalogs.
+- For private features that use the same message in commercial Server and Cloud, use `private/libs/shared/src/l10n/messages/` in the full `sonarcloud-webapp` checkout. Commercial Server loads these messages through its webapp addons.
+
+A product catalog can override a shared message when the wording needs to differ. See the [webapp translation catalog guide](https://github.com/SonarSource/sonarqube-webapp/blob/master/config/vite/README.md) for catalog groups and loading order.
+
+### Export a translation template
+
+Run these commands in the webapp checkout for the version you want to translate.
 
 ```bash
-cd /path/to/sonarqube-webapp/server/sonar-web
+cd /path/to/sonarcloud-webapp/apps/sq-server
 
-# install dependencies, only needed the first time
+# Install dependencies the first time.
 yarn
 
-# generate a backward compatible .properties file with all the translation keys
-yarn generate-translation-keys
+yarn generate-translation-keys translations.properties
 ```
 
-Note that contributing extensions for translations into other languages still work the same way as before. It's just the source of truth for the default translations that changed.
+The exporter includes commercial Server messages when the private sources are present. For Community Build, run `EDITION=public yarn generate-translation-keys translations.properties`. Language pack extensions can still provide translations in `.properties` format.
 
 ## License
 
