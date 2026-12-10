@@ -82,7 +82,7 @@ public class MeasureComputerDefinitionImpl implements MeasureComputer.MeasureCom
 
   public static class BuilderImpl implements Builder {
 
-    private String[] inputMetricKeys = new String[] {};
+    private String[] inputMetricKeys = {};
     @CheckForNull
     private String[] outputMetrics = null;
 

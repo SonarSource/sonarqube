@@ -183,7 +183,7 @@ public abstract class IssueChangesEmailTemplate implements EmailTemplate {
       sb.append("See ").append(formatIssuesOrHotspots(ruleType));
       List<List<ChangedIssue>> issueGroups = Lists.partition(ImmutableList.copyOf(sortedIssues), MAX_ISSUES_BY_LINK);
       Iterator<List<ChangedIssue>> issueGroupsIterator = issueGroups.iterator();
-      int[] groupIndex = new int[] {0};
+      int[] groupIndex = {0};
       while (issueGroupsIterator.hasNext()) {
         List<ChangedIssue> issueGroup = issueGroupsIterator.next();
         sb.append(' ');

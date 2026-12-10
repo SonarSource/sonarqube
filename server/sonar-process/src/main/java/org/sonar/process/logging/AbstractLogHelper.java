@@ -27,7 +27,7 @@ import org.sonar.process.Props;
 import static java.lang.String.format;
 
 public abstract class AbstractLogHelper {
-  static final Level[] ALLOWED_ROOT_LOG_LEVELS = new Level[] {Level.TRACE, Level.DEBUG, Level.INFO};
+  static final Level[] ALLOWED_ROOT_LOG_LEVELS = {Level.TRACE, Level.DEBUG, Level.INFO};
 
   public static final String PREFIX_LOG_FORMAT = "%d{yyyy.MM.dd HH:mm:ss} %-5level ";
   public static final String SUFFIX_LOG_FORMAT = " %msg%n";

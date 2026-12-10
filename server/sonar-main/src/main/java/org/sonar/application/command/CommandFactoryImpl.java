@@ -63,7 +63,7 @@ public class CommandFactoryImpl implements CommandFactory {
   /**
    * Properties about proxy that must be set as system properties
    */
-  private static final String[] PROXY_PROPERTY_KEYS = new String[] {
+  private static final String[] PROXY_PROPERTY_KEYS = {
     HTTP_PROXY_HOST.getKey(),
     HTTP_PROXY_PORT.getKey(),
     HTTP_NON_PROXY_HOSTS.getKey(),
