@@ -35,6 +35,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.sonar.api.impl.utils.AlwaysIncreasingSystem2;
 import org.sonar.api.utils.System2;
@@ -1603,6 +1604,32 @@ class ComponentDaoIT {
 
     List<ComponentDto> result = underTest.selectDescendants(dbSession, query);
     assertThat(result).extracting("uuid").containsOnly("file-1-uuid", "file-2-uuid", "dir-1-uuid");
+  }
+
+  @ParameterizedTest
+  @EnumSource(ComponentTreeQuery.Strategy.class)
+  void select_descendants_returns_empty_list_if_qualifiers_filter_is_empty(ComponentTreeQuery.Strategy strategy) {
+    ComponentDto project = newPrivateProjectDto(PROJECT_UUID);
+    db.components().insertProjectAndSnapshot(project);
+    db.components().insertComponent(newFileDto(project, null, FILE_1_UUID));
+    db.commit();
+
+    ComponentTreeQuery query = newTreeQuery(PROJECT_UUID).setStrategy(strategy).setQualifiers(emptyList()).build();
+
+    assertThat(underTest.selectDescendants(dbSession, query)).isEmpty();
+  }
+
+  @ParameterizedTest
+  @EnumSource(ComponentTreeQuery.Strategy.class)
+  void select_descendants_returns_empty_list_if_scopes_filter_is_empty(ComponentTreeQuery.Strategy strategy) {
+    ComponentDto project = newPrivateProjectDto(PROJECT_UUID);
+    db.components().insertProjectAndSnapshot(project);
+    db.components().insertComponent(newFileDto(project, null, FILE_1_UUID));
+    db.commit();
+
+    ComponentTreeQuery query = newTreeQuery(PROJECT_UUID).setStrategy(strategy).setScopes(emptyList()).build();
+
+    assertThat(underTest.selectDescendants(dbSession, query)).isEmpty();
   }
 
   @Test

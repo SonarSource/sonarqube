@@ -208,9 +208,13 @@ public class ComponentDao implements Dao {
    * Select the children or the leaves of a base component, given by its UUID. The components that are not present in last
    * analysis are ignored.
    * <p>
-   * An empty list is returned if the base component does not exist or if the base component is a leaf.
+   * An empty list is returned if the base component does not exist, if the base component is a leaf, or if the qualifiers
+   * or scopes filter is empty.
    */
   public List<ComponentDto> selectDescendants(DbSession dbSession, ComponentTreeQuery query) {
+    if (isEmptyFilter(query.getQualifiers()) || isEmptyFilter(query.getScopes())) {
+      return emptyList();
+    }
     Optional<ComponentDto> componentOpt = selectByUuid(dbSession, query.getBaseUuid());
     if (!componentOpt.isPresent()) {
       return emptyList();
@@ -354,6 +358,10 @@ public class ComponentDao implements Dao {
   /*
      UTIL
    */
+  private static boolean isEmptyFilter(@Nullable Collection<String> filter) {
+    return filter != null && filter.isEmpty();
+  }
+
   private static ComponentMapper mapper(DbSession session) {
     return session.getMapper(ComponentMapper.class);
   }

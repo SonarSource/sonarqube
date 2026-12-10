@@ -25,6 +25,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.util.Date;
+import java.util.List;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
 import org.apache.commons.io.IOUtils;
@@ -64,6 +65,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.mock;
 import static org.sonar.db.component.ComponentQualifiers.APP;
 import static org.sonar.db.component.ComponentQualifiers.FILE;
+import static org.sonar.db.component.ComponentQualifiers.PROJECT;
 import static org.sonar.db.component.ComponentQualifiers.UNIT_TEST_FILE;
 import static org.sonar.db.component.BranchDto.DEFAULT_MAIN_BRANCH_NAME;
 import static org.sonar.db.component.BranchType.PULL_REQUEST;
@@ -239,6 +241,49 @@ public class TreeActionIT {
     assertThat(response.getComponentsCount()).isEqualTo(3);
     assertThat(response.getPaging().getTotal()).isEqualTo(3);
     assertThat(response.getComponentsList()).extracting("key").containsExactly("file-key-1", "file-key-2", "file-key-3");
+  }
+
+  @Test
+  public void return_leaves_matching_requested_qualifiers() {
+    ProjectData projectData = db.components().insertPrivateProject();
+    ComponentDto mainBranch = projectData.getMainBranchComponent();
+    db.components().insertSnapshot(mainBranch);
+    db.components().insertComponent(newFileDto(mainBranch, 1));
+    db.components().insertComponent(newDirectory(mainBranch, "directory-path-1"));
+    db.commit();
+    logInWithBrowsePermission(projectData);
+
+    TreeWsResponse response = ws.newRequest()
+      .setParam(PARAM_STRATEGY, "leaves")
+      .setParam(PARAM_COMPONENT, mainBranch.getKey())
+      .setParam(PARAM_QUALIFIERS, PROJECT + "," + FILE).executeProtobuf(TreeWsResponse.class);
+
+    assertThat(response.getPaging().getTotal()).isOne();
+    assertThat(response.getComponentsList()).extracting("key").containsExactly("file-key-1");
+  }
+
+  @Test
+  public void return_empty_page_when_requested_qualifiers_match_no_descendant() {
+    ProjectData projectData = db.components().insertPrivateProject();
+    ComponentDto mainBranch = projectData.getMainBranchComponent();
+    db.components().insertSnapshot(mainBranch);
+    ComponentDto directory = db.components().insertComponent(newDirectory(mainBranch, "directory-path-1"));
+    db.components().insertComponent(newFileDto(mainBranch, directory, 1));
+    db.commit();
+    logInWithBrowsePermission(projectData);
+
+    for (String strategy : List.of("children", "all", "leaves")) {
+      TreeWsResponse response = ws.newRequest()
+        .setParam(PARAM_STRATEGY, strategy)
+        .setParam(PARAM_COMPONENT, mainBranch.getKey())
+        .setParam(PARAM_QUALIFIERS, PROJECT).executeProtobuf(TreeWsResponse.class);
+
+      assertThat(response.getBaseComponent().getKey()).as(strategy).isEqualTo(mainBranch.getKey());
+      assertThat(response.getComponentsList()).as(strategy).isEmpty();
+      assertThat(response.getPaging().getTotal()).as(strategy).isZero();
+      assertThat(response.getPaging().getPageIndex()).as(strategy).isOne();
+      assertThat(response.getPaging().getPageSize()).as(strategy).isEqualTo(100);
+    }
   }
 
   @Test
