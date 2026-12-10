@@ -28,6 +28,8 @@ public class DbVersion202701 implements DbVersion {
   @SuppressWarnings("java:S3937")
   public void addSteps(MigrationStepRegistry registry) {
     registry
-      .add(2027_01_000, "Add recent resolution columns to 'sca_ttr_history'", AddRecentColumnsToScaTtrHistoryTable.class);
+      .add(2027_01_000, "Add recent resolution columns to 'sca_ttr_history'", AddRecentColumnsToScaTtrHistoryTable.class)
+      .add(2027_01_001, "Create table 'issue_count_latest'", CreateIssueCountLatestTable.class)
+      .add(2027_01_002, "Populate 'issue_count_latest' from 'issue_count_history'", PopulateIssueCountLatest.class);
   }
 }
