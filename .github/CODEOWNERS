@@ -22,7 +22,7 @@
 /server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/duplication/ @sonarsource/code-orchestration-analysis-processing-squad
 /server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/filemove/ @sonarsource/code-orchestration-analysis-processing-squad
 /server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/formula/ @sonarsource/code-orchestration-analysis-processing-squad
-/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/history/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/history/ @sonarsource/code-orchestration-organization-reporting-squad
 /server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/issue/ @sonarsource/code-orchestration-analysis-processing-squad
 /server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/language/ @sonarsource/code-orchestration-analysis-processing-squad
 /server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/locations/ @sonarsource/code-orchestration-analysis-processing-squad
