@@ -82,9 +82,10 @@ public class DefaultIssueResolutionHistoryController implements IssueResolutionH
     @Nullable List<IssueType> issueTypes,
     @Nullable List<IssueSeverity> severities,
     @Nullable List<IssueTypeSeverity> typeSeverities,
-    @Nullable IssueResolutionSliceBy sliceBy) {
-    LOG.debug("getIssueResolutionHistory invoked: entityId={}, entityType={}, startDate={}, endDate={}, filters=[{}]",
-      entityId, entityType, startDate, endDate, Arrays.asList(sliceBy, impacts, issueTypes, severities, typeSeverities));
+    @Nullable IssueResolutionSliceBy sliceBy,
+    @Nullable Integer windowDays) {
+    LOG.debug("getIssueResolutionHistory invoked: entityId={}, entityType={}, startDate={}, endDate={}, filters=[{}], windowDays={}",
+      entityId, entityType, startDate, endDate, Arrays.asList(sliceBy, impacts, issueTypes, severities, typeSeverities), windowDays);
 
     EntityType entityTypeEnum = HistoryControllerUtils.ensureValidEntityType(entityType);
     HistoryDateRange dateRange = HistoryControllerUtils.ensureValidDateRange(startDate, endDate, clock);
@@ -101,6 +102,7 @@ public class DefaultIssueResolutionHistoryController implements IssueResolutionH
       .endDate(dateRange.end())
       .sliceBy(HistoryModelConverter.toCoreIssueResolutionSliceBy(sliceBy))
       .filters(filters)
+      .windowDays(windowDays == null ? IssueResolutionHistoryQuery.DEFAULT_WINDOW_DAYS : windowDays)
       .build();
     var response = new org.sonarsource.history.model.IssueResolutionHistoryResponse(
       HistoryModelConverter.toCoreIssueResolutionStatistic(statistic),

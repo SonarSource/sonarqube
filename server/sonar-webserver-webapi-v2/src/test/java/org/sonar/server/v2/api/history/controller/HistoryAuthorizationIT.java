@@ -138,7 +138,7 @@ class HistoryAuthorizationIT {
     assertThat(new DefaultIssueResolutionHistoryController(
       anonymousUserSession, db.getDbClient(), issueResolutionHistoryService, clock)
       .getIssueResolutionHistory(publicPortfolio.uuid(), HistoryEntityType.PORTFOLIO,
-        IssueResolutionStatistic.MTTR, START_DATE, null, null, null, null, null, null)
+        IssueResolutionStatistic.MTTR, START_DATE, null, null, null, null, null, null, null)
       .getStatusCode()).isEqualTo(HttpStatus.OK);
     assertThat(new DefaultMeasuresHistoryController(
       anonymousUserSession, db.getDbClient(), measuresHistoryService, clock, new HistoryRequestValidator())

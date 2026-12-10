@@ -112,7 +112,8 @@ public class DefaultIssueResolutionHistoryControllerTest {
         && query.startDate().equals(START.toInstant())
         && query.endDate().equals(END.toInstant())
         && query.sliceBy().equals("SEVERITY")
-        && query.filters().equals(new IssueCountHistoryFilters(null, List.of(4), List.of(3), null, null, List.of("CRITICAL"))))))
+        && query.filters().equals(new IssueCountHistoryFilters(null, List.of(4), List.of(3), null, null, List.of("CRITICAL")))
+        && query.windowDays() == IssueResolutionHistoryQuery.DEFAULT_WINDOW_DAYS)))
       .thenReturn(List.of(new IssueResolutionHistoryPoint(END.toInstant(), List.of())));
 
     ResponseEntity<IssueResolutionHistoryResponse> response = underTest.getIssueResolutionHistory(
@@ -125,12 +126,36 @@ public class DefaultIssueResolutionHistoryControllerTest {
       List.of(IssueType.VULNERABILITY),
       List.of(IssueSeverity.HIGH),
       List.of(IssueTypeSeverity.CRITICAL),
-      IssueResolutionSliceBy.SEVERITY);
+      IssueResolutionSliceBy.SEVERITY,
+      null);
 
     assertThat(response.getStatusCode()).isEqualTo(OK);
     assertThat(response.getBody().getStatistic()).isEqualTo(IssueResolutionStatistic.MTTR);
     assertThat(response.getBody().getIssueResolutionHistory()).hasSize(1);
     verify(userSession).checkEntityPermission(ProjectPermission.USER, portfolio);
+  }
+
+  @Test
+  public void getIssueResolutionHistory_whenWindowDaysIsProvided_shouldForwardWindowDaysToService() throws Exception {
+    PortfolioDto portfolio = portfolio();
+    when(portfolioDao.selectByUuid(dbSession, ENTITY_ID)).thenReturn(Optional.of(portfolio));
+    when(issueTtrHistoryService.query(
+      eq(org.sonarsource.history.model.IssueResolutionStatistic.MTTR),
+      argThat(query -> query.windowDays() == 90)))
+      .thenReturn(List.of(new IssueResolutionHistoryPoint(END.toInstant(), List.of())));
+
+    mockMvc.perform(get("/history/issue-resolution-history")
+        .queryParam("entityId", ENTITY_ID)
+        .queryParam("entityType", "PORTFOLIO")
+        .queryParam("statistic", "MTTR")
+        .queryParam("startDate", START.toString())
+        .queryParam("endDate", END.toString())
+        .queryParam("windowDays", "90"))
+      .andExpect(status().isOk());
+
+    verify(issueTtrHistoryService).query(
+      eq(org.sonarsource.history.model.IssueResolutionStatistic.MTTR),
+      argThat(query -> query.windowDays() == 90));
   }
 
   @Test
@@ -226,6 +251,7 @@ public class DefaultIssueResolutionHistoryControllerTest {
       null,
       null,
       null,
+      null,
       null);
 
     assertThat(response.getStatusCode()).isEqualTo(OK);
@@ -251,6 +277,7 @@ public class DefaultIssueResolutionHistoryControllerTest {
       IssueResolutionStatistic.MTTR,
       START,
       END,
+      null,
       null,
       null,
       null,
