@@ -32,6 +32,7 @@ import org.sonar.server.platform.db.migration.version.v202602.DbVersion202602;
 import org.sonar.server.platform.db.migration.version.v202603.DbVersion202603;
 import org.sonar.server.platform.db.migration.version.v202604.DbVersion202604;
 import org.sonar.server.platform.db.migration.version.v202605.DbVersion202605;
+import org.sonar.server.platform.db.migration.version.v202606.DbVersion202606;
 
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -63,7 +64,8 @@ class MigrationNumberingConsistencyTest {
     entry(DbVersion202602.class, 2),
     entry(DbVersion202603.class, 8),
     entry(DbVersion202604.class, 22),
-    entry(DbVersion202605.class, 91));
+    entry(DbVersion202605.class, 91),
+    entry(DbVersion202606.class, 38));
 
   @Test
   void VALUE_matches_the_highest_migration_number_actually_registered() throws ReflectiveOperationException {

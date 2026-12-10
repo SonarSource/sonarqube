@@ -34,6 +34,7 @@ import org.sonar.server.platform.db.migration.version.v202603.DbVersion202603;
 import org.sonar.server.platform.db.migration.version.v202604.DbVersion202604;
 import org.sonar.server.platform.db.migration.version.v202605.DbVersion202605;
 import org.sonar.server.platform.db.migration.version.v202606.DbVersion202606;
+import org.sonar.server.platform.db.migration.version.v202701.DbVersion202701;
 
 public class MigrationConfigurationModule extends Module {
   @Override
@@ -48,6 +49,7 @@ public class MigrationConfigurationModule extends Module {
       DbVersion202604.class,
       DbVersion202605.class,
       DbVersion202606.class,
+      DbVersion202701.class,
 
       // migration steps
       MigrationStepRegistryImpl.class,

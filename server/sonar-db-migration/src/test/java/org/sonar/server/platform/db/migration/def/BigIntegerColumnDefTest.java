@@ -48,6 +48,20 @@ public class BigIntegerColumnDefTest {
 
     assertThat(def.getName()).isEqualTo("issues");
     assertThat(def.isNullable()).isTrue();
+    assertThat(def.getDefaultValue()).isNull();
+  }
+
+  @Test
+  public void build_column_def_with_explicit_default_value() {
+    BigIntegerColumnDef def = new BigIntegerColumnDef.Builder()
+      .setColumnName("issues")
+      .setIsNullable(false)
+      .setDefaultValue(0L)
+      .build();
+
+    assertThat(def.getName()).isEqualTo("issues");
+    assertThat(def.isNullable()).isFalse();
+    assertThat(def.getDefaultValue()).isEqualTo(0L);
   }
 
   @Test

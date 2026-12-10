@@ -20,6 +20,7 @@
 package org.sonar.server.platform.db.migration.def;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.Nullable;
 import javax.annotation.concurrent.Immutable;
 import org.sonar.db.dialect.Dialect;
 import org.sonar.db.dialect.Oracle;
@@ -30,7 +31,7 @@ import static org.sonar.server.platform.db.migration.def.Validations.validateCol
 public class BigIntegerColumnDef extends AbstractColumnDef {
 
   private BigIntegerColumnDef(Builder builder) {
-    super(builder.columnName, builder.isNullable, null);
+    super(builder.columnName, builder.isNullable, builder.defaultValue);
   }
 
   public static Builder newBigIntegerColumnDefBuilder() {
@@ -48,6 +49,9 @@ public class BigIntegerColumnDef extends AbstractColumnDef {
 
     private boolean isNullable = true;
 
+    @CheckForNull
+    private Long defaultValue = null;
+
     public Builder setColumnName(String columnName) {
       this.columnName = validateColumnName(columnName);
       return this;
@@ -55,6 +59,11 @@ public class BigIntegerColumnDef extends AbstractColumnDef {
 
     public Builder setIsNullable(boolean isNullable) {
       this.isNullable = isNullable;
+      return this;
+    }
+
+    public Builder setDefaultValue(@Nullable Long defaultValue) {
+      this.defaultValue = defaultValue;
       return this;
     }
 
