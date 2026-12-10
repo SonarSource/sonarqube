@@ -400,7 +400,7 @@ subprojects {
       dependency 'com.sonarsource.security:sonar-security-plugin:12.14.0.51823'
       dependency 'com.sonarsource.security:sonar-security-python-frontend-plugin:12.14.0.51823'
       dependency 'com.sonarsource.security:sonar-security-vbnet-frontend-plugin:12.14.0.51823'
-      dependency 'com.sonarsource.swift:sonar-swift-plugin:5.12.0.14923'
+      dependency 'com.sonarsource.swift:sonar-swift-plugin:5.13.0.15057'
       dependency 'com.sonarsource.tsql:sonar-tsql-plugin:1.20.0.9447'
       dependency 'org.sonarsource.dotnet:sonar-csharp-plugin:10.38.0.16364'
       dependency 'org.sonarsource.dotnet:sonar-vbnet-plugin:10.38.0.16364'
