@@ -241,7 +241,7 @@ class SearchProjectsActionIT {
     assertThat(def.isPost()).isFalse();
     assertThat(def.responseExampleAsString()).isNotEmpty();
     assertThat(def.params().stream().map(Param::key).toList()).containsOnly("filter", "facets", "s", "asc", "ps", "p", "f");
-    assertThat(def.changelog()).hasSize(10);
+    assertThat(def.changelog()).hasSize(11);
 
     Param sort = def.param("s");
     assertThat(sort.defaultValue()).isEqualTo("name");
@@ -448,6 +448,22 @@ class SearchProjectsActionIT {
   }
 
   @ParameterizedTest
+  @MethodSource("all_rating_metric_keys")
+  void filter_projects_by_several_exact_ratings(String metricKey) {
+    userSession.logIn();
+    MetricDto ratingMetric = db.measures().insertMetric(c -> c.setKey(metricKey).setValueType(INT.name()));
+    ComponentDto project1 = insertProject(c -> c.addValue(ratingMetric.getKey(), 1d));
+    insertProject(c -> c.addValue(ratingMetric.getKey(), 2d));
+    ComponentDto project3 = insertProject(c -> c.addValue(ratingMetric.getKey(), 3d));
+    insertProject(c -> c.addValue(ratingMetric.getKey(), 4d));
+    index();
+
+    SearchProjectsWsResponse result = call(request.setFilter(metricKey + " in (1, 3)"));
+
+    assertThat(result.getComponentsList()).extracting(Component::getKey).containsExactlyInAnyOrder(project1.getKey(), project3.getKey());
+  }
+
+  @ParameterizedTest
   @MethodSource("all_new_rating_metric_keys")
   void filter_projects_by_new_rating(String newMetricKey) {
     userSession.logIn();
@@ -515,6 +531,38 @@ class SearchProjectsActionIT {
     SearchProjectsWsResponse result = call(request.setFilter("duplicated_lines_density <= 80"));
 
     assertThat(result.getComponentsList()).extracting(Component::getKey).containsExactlyInAnyOrder(project1.getKey(), project3.getKey());
+  }
+
+  @Test
+  void filter_projects_by_several_coverage_ranges() {
+    userSession.logIn();
+    MetricDto coverage = db.measures().insertMetric(c -> c.setKey(COVERAGE).setValueType("PERCENT"));
+    MetricDto duplications = db.measures().insertMetric(c -> c.setKey(DUPLICATED_LINES_DENSITY_KEY).setValueType("PERCENT"));
+    ComponentDto project1 = insertProject(c -> c.addValue(coverage.getKey(), 10d));
+    insertProject(c -> c.addValue(coverage.getKey(), 40d));
+    ComponentDto project3 = insertProject(c -> c.addValue(coverage.getKey(), 80d));
+    ComponentDto project4 = insertProject(c -> c.addValue(duplications.getKey(), 5d));
+    index();
+
+    SearchProjectsWsResponse result = call(request.setFilter("coverage in (*-30.0, 80.0-*, NO_DATA)"));
+
+    assertThat(result.getComponentsList()).extracting(Component::getKey)
+      .containsExactlyInAnyOrder(project1.getKey(), project3.getKey(), project4.getKey());
+  }
+
+  @Test
+  void filter_projects_by_several_duplication_ranges() {
+    userSession.logIn();
+    MetricDto duplications = db.measures().insertMetric(c -> c.setKey(DUPLICATED_LINES_DENSITY_KEY).setValueType("PERCENT"));
+    insertProject(c -> c.addValue(duplications.getKey(), 1d));
+    ComponentDto project2 = insertProject(c -> c.addValue(duplications.getKey(), 4d));
+    insertProject(c -> c.addValue(duplications.getKey(), 7d));
+    ComponentDto project4 = insertProject(c -> c.addValue(duplications.getKey(), 15d));
+    index();
+
+    SearchProjectsWsResponse result = call(request.setFilter("duplicated_lines_density in (3.0-5.0, 10.0-20.0)"));
+
+    assertThat(result.getComponentsList()).extracting(Component::getKey).containsExactlyInAnyOrder(project2.getKey(), project4.getKey());
   }
 
   @Test

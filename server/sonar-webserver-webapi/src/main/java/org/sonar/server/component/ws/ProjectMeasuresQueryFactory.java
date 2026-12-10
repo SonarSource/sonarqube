@@ -21,6 +21,7 @@ package org.sonar.server.component.ws;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -28,13 +29,17 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
 import org.sonar.api.measures.Metric.Level;
 import org.sonar.db.component.ComponentQualifiers;
 import org.sonar.server.component.ws.FilterParser.Criterion;
 import org.sonar.server.measure.index.ProjectMeasuresQuery;
 import org.sonar.server.measure.index.ProjectMeasuresQuery.Operator;
+import org.sonar.server.measure.index.ProjectMeasuresQuery.ValueRange;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.lang.String.format;
@@ -53,6 +58,9 @@ class ProjectMeasuresQueryFactory {
   public static final String IS_FAVORITE_CRITERION = "isFavorite";
   public static final String QUERY_KEY = "query";
   private static final String NO_DATA = "NO_DATA";
+  private static final String OPEN_RANGE_BOUND = "*";
+  private static final String RANGE_BOUND_REGEX = "(\\*|-?+\\d++(?:\\.\\d++)?+)";
+  private static final Pattern RANGE_PATTERN = Pattern.compile(RANGE_BOUND_REGEX + "-" + RANGE_BOUND_REGEX);
 
   private static final Map<String, BiConsumer<Criterion, ProjectMeasuresQuery>> CRITERION_PROCESSORS = ImmutableMap.<String, BiConsumer<Criterion, ProjectMeasuresQuery>>builder()
     .put(IS_FAVORITE_CRITERION.toLowerCase(ENGLISH), (criterion, query) -> processIsFavorite(criterion))
@@ -148,16 +156,61 @@ class ProjectMeasuresQueryFactory {
 
   private static void processMetricCriterion(Criterion criterion, ProjectMeasuresQuery query) {
     checkOperator(criterion);
-    checkValue(criterion);
-    query.addMetricCriterion(createMetricCriterion(criterion, criterion.getKey().toLowerCase(ENGLISH), criterion.getOperator()));
+    String metricKey = criterion.getKey().toLowerCase(ENGLISH);
+    if (IN.equals(criterion.getOperator())) {
+      query.addMetricCriterion(createInMetricCriterion(criterion, metricKey));
+      return;
+    }
+    query.addMetricCriterion(createMetricCriterion(criterion, metricKey));
   }
 
-  private static MetricCriterion createMetricCriterion(Criterion criterion, String metricKey, Operator operator) {
-    if (NO_DATA.equalsIgnoreCase(criterion.getValue())) {
+  private static MetricCriterion createInMetricCriterion(Criterion criterion, String metricKey) {
+    checkArgument(!criterion.getValues().isEmpty(), "Values cannot be empty for '%s'", criterion.getKey());
+    List<Double> values = new ArrayList<>();
+    List<ValueRange> ranges = new ArrayList<>();
+    boolean includeNoData = false;
+    for (String value : criterion.getValues()) {
+      if (NO_DATA.equalsIgnoreCase(value)) {
+        includeNoData = true;
+      } else if (isNumber(value)) {
+        values.add(Double.parseDouble(value));
+      } else {
+        ranges.add(parseRange(value));
+      }
+    }
+    return MetricCriterion.createIn(metricKey, values, ranges, includeNoData);
+  }
+
+  private static boolean isNumber(String value) {
+    try {
+      Double.parseDouble(value);
+      return true;
+    } catch (NumberFormatException e) {
+      return false;
+    }
+  }
+
+  private static ValueRange parseRange(String value) {
+    Matcher matcher = RANGE_PATTERN.matcher(value);
+    checkArgument(matcher.matches(), "Value '%s' is not a number, a range or %s", value, NO_DATA);
+    return new ValueRange(parseRangeBound(matcher.group(1)), parseRangeBound(matcher.group(2)));
+  }
+
+  @CheckForNull
+  private static Double parseRangeBound(String bound) {
+    return OPEN_RANGE_BOUND.equals(bound) ? null : Double.parseDouble(bound);
+  }
+
+  private static MetricCriterion createMetricCriterion(Criterion criterion, String metricKey) {
+    Operator operator = criterion.getOperator();
+    String value = criterion.getValue();
+    checkArgument(operator != null, "Operator cannot be null for '%s'", criterion.getKey());
+    checkArgument(value != null, "Value cannot be null for '%s'", criterion.getKey());
+    if (NO_DATA.equalsIgnoreCase(value)) {
       checkArgument(EQ.equals(operator), "%s can only be used with equals operator", NO_DATA);
       return MetricCriterion.createNoData(metricKey);
     }
-    return MetricCriterion.create(metricKey, operator, parseValue(criterion.getValue()));
+    return MetricCriterion.create(metricKey, operator, parseValue(value));
   }
 
   private static double parseValue(String value) {

@@ -19,6 +19,7 @@
  */
 package org.sonar.server.measure.index;
 
+import co.elastic.clients.elasticsearch._types.FieldValue;
 import co.elastic.clients.elasticsearch._types.SortOrder;
 import co.elastic.clients.elasticsearch._types.aggregations.Aggregation;
 import co.elastic.clients.elasticsearch._types.aggregations.NestedAggregate;
@@ -29,6 +30,7 @@ import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.util.NamedValue;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -60,6 +62,8 @@ import org.sonar.server.es.searchrequest.TopAggregationDefinition.NestedFieldFil
 import org.sonar.server.es.searchrequest.TopAggregationDefinition.SimpleFieldFilterScope;
 import org.sonar.server.es.searchrequest.TopAggregationHelper;
 import org.sonar.server.measure.index.ProjectMeasuresQuery.MetricCriterion;
+import org.sonar.server.measure.index.ProjectMeasuresQuery.Operator;
+import org.sonar.server.measure.index.ProjectMeasuresQuery.ValueRange;
 import org.sonar.server.permission.index.WebAuthorizationTypeSupport;
 
 import static com.google.common.base.Preconditions.checkArgument;
@@ -392,18 +396,60 @@ public class ProjectMeasuresIndex {
 
   private static Query toQueryV2(MetricCriterion criterion) {
     if (criterion.isNoData()) {
-      return ES8QueryHelper.boolQuery(b -> b.mustNot(
-        ES8QueryHelper.nestedQuery(
-          FIELD_MEASURES,
-          ES8QueryHelper.termQuery(FIELD_MEASURES_MEASURE_KEY, criterion.getMetricKey()),
-          ChildScoreMode.Avg)));
+      return toNoDataQueryV2(criterion.getMetricKey());
     }
+    if (criterion.getOperator() == Operator.IN) {
+      return toInQueryV2(criterion);
+    }
+    return toMeasureValueQueryV2(criterion.getMetricKey(), toValueQueryV2(criterion));
+  }
+
+  private static Query toNoDataQueryV2(String metricKey) {
+    return ES8QueryHelper.boolQuery(b -> b.mustNot(
+      ES8QueryHelper.nestedQuery(
+        FIELD_MEASURES,
+        ES8QueryHelper.termQuery(FIELD_MEASURES_MEASURE_KEY, metricKey),
+        ChildScoreMode.Avg)));
+  }
+
+  private static Query toMeasureValueQueryV2(String metricKey, Query valueQuery) {
     return ES8QueryHelper.nestedQuery(
       FIELD_MEASURES,
       ES8QueryHelper.boolQuery(b -> b
-        .filter(ES8QueryHelper.termQuery(FIELD_MEASURES_MEASURE_KEY, criterion.getMetricKey()))
-        .filter(toValueQueryV2(criterion))),
+        .filter(ES8QueryHelper.termQuery(FIELD_MEASURES_MEASURE_KEY, metricKey))
+        .filter(valueQuery)),
       ChildScoreMode.Avg);
+  }
+
+  private static Query toInQueryV2(MetricCriterion criterion) {
+    List<Query> valueQueries = new ArrayList<>();
+    if (!criterion.getValues().isEmpty()) {
+      List<FieldValue> values = criterion.getValues().stream().map(v -> FieldValue.of(v.doubleValue())).toList();
+      valueQueries.add(Query.of(q -> q.terms(t -> t.field(FIELD_MEASURES_MEASURE_VALUE).terms(v -> v.value(values)))));
+    }
+    criterion.getRanges().forEach(range -> valueQueries.add(toRangeQueryV2(range)));
+
+    List<Query> alternatives = new ArrayList<>();
+    if (!valueQueries.isEmpty()) {
+      alternatives.add(toMeasureValueQueryV2(criterion.getMetricKey(), ES8QueryHelper.boolQuery(b -> b.should(valueQueries).minimumShouldMatch("1"))));
+    }
+    if (criterion.isIncludeNoData()) {
+      alternatives.add(toNoDataQueryV2(criterion.getMetricKey()));
+    }
+    return ES8QueryHelper.boolQuery(b -> b.should(alternatives).minimumShouldMatch("1"));
+  }
+
+  private static Query toRangeQueryV2(ValueRange range) {
+    return Query.of(q -> q.range(r -> r.number(n -> {
+      n.field(FIELD_MEASURES_MEASURE_VALUE);
+      if (range.from() != null) {
+        n.gte(range.from());
+      }
+      if (range.to() != null) {
+        n.lt(range.to());
+      }
+      return n;
+    })));
   }
 
   private static Query toValueQueryV2(MetricCriterion criterion) {

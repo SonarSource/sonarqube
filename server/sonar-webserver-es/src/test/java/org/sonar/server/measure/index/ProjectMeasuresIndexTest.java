@@ -42,6 +42,7 @@ import org.sonar.server.es.Facets;
 import org.sonar.server.es.SearchIdResult;
 import org.sonar.server.es.SearchOptions;
 import org.sonar.server.measure.index.ProjectMeasuresQuery.MetricCriterion;
+import org.sonar.server.measure.index.ProjectMeasuresQuery.ValueRange;
 import org.sonar.server.permission.index.IndexPermissions;
 import org.sonar.server.permission.index.PermissionIndexerTester;
 import org.sonar.server.permission.index.WebAuthorizationTypeSupport;
@@ -296,6 +297,127 @@ class ProjectMeasuresIndexTest {
       .addMetricCriterion(MetricCriterion.create(COVERAGE, Operator.EQ, 80d));
 
     assertResults(query, PROJECT2);
+  }
+
+  @Test
+  void filter_with_in() {
+    ComponentDto project4 = newPrivateProjectDto();
+    ComponentDto project5 = newPrivateProjectDto();
+    index(
+      newDoc(PROJECT1, RELIABILITY_RATING, 1d),
+      newDoc(PROJECT2, RELIABILITY_RATING, 2d),
+      newDoc(PROJECT3, RELIABILITY_RATING, 3d),
+      newDoc(project4, RELIABILITY_RATING, 4d),
+      newDoc(project5, RELIABILITY_RATING, 5d));
+
+    ProjectMeasuresQuery query = new ProjectMeasuresQuery()
+      .addMetricCriterion(MetricCriterion.createIn(RELIABILITY_RATING, List.of(1d, 3d)));
+
+    assertResults(query, PROJECT1, PROJECT3);
+  }
+
+  @Test
+  void filter_with_in_does_not_return_projects_without_the_measure() {
+    index(
+      newDoc(PROJECT1, RELIABILITY_RATING, 1d),
+      newDoc(PROJECT2, NCLOC, 1d));
+
+    ProjectMeasuresQuery query = new ProjectMeasuresQuery()
+      .addMetricCriterion(MetricCriterion.createIn(RELIABILITY_RATING, List.of(1d, 2d)));
+
+    assertResults(query, PROJECT1);
+  }
+
+  @Test
+  void filter_with_in_ranges() {
+    ComponentDto project4 = newPrivateProjectDto().setUuid("Project-4").setName("Project 4").setKey("key-4");
+    index(
+      newDoc(PROJECT1, COVERAGE, 29.9d),
+      newDoc(PROJECT2, COVERAGE, 30d),
+      newDoc(PROJECT3, COVERAGE, 79.9d),
+      newDoc(project4, COVERAGE, 80d));
+
+    ProjectMeasuresQuery query = new ProjectMeasuresQuery()
+      .addMetricCriterion(MetricCriterion.createIn(COVERAGE, List.of(), List.of(new ValueRange(null, 30d), new ValueRange(80d, null)), false));
+
+    assertResults(query, PROJECT1, project4);
+  }
+
+  @Test
+  void filter_with_in_ranges_and_no_data() {
+    ComponentDto project4 = newPrivateProjectDto().setUuid("Project-4").setName("Project 4").setKey("key-4");
+    index(
+      newDoc(PROJECT1, COVERAGE, 10d, NCLOC, 1d),
+      newDoc(PROJECT2, COVERAGE, 40d, NCLOC, 1d),
+      newDoc(PROJECT3, NCLOC, 1d),
+      newDoc(project4, COVERAGE, 60d, NCLOC, 1d));
+
+    ProjectMeasuresQuery query = new ProjectMeasuresQuery()
+      .addMetricCriterion(MetricCriterion.createIn(COVERAGE, List.of(60d), List.of(new ValueRange(null, 30d)), true));
+
+    assertResults(query, PROJECT1, PROJECT3, project4);
+  }
+
+  @Test
+  void filter_with_in_only_no_data() {
+    index(
+      newDoc(PROJECT1, COVERAGE, 10d, NCLOC, 1d),
+      newDoc(PROJECT2, NCLOC, 1d));
+
+    ProjectMeasuresQuery query = new ProjectMeasuresQuery()
+      .addMetricCriterion(MetricCriterion.createIn(COVERAGE, List.of(), List.of(), true));
+
+    assertResults(query, PROJECT2);
+  }
+
+  @Test
+  void facet_on_coverage_is_sticky_when_filtering_with_in_ranges() {
+    index(
+      newDoc(NCLOC, 1d, COVERAGE, 10d),
+      newDoc(NCLOC, 1d, COVERAGE, 40d),
+      newDoc(NCLOC, 1d, COVERAGE, 60d),
+      newDoc(NCLOC, 1d, COVERAGE, 75d),
+      newDoc(NCLOC, 1d, COVERAGE, 90d),
+      newDoc(NCLOC, 1d));
+
+    SearchIdResult<String> result = underTest.searchV2(new ProjectMeasuresQuery()
+      .addMetricCriterion(MetricCriterion.createIn(COVERAGE, List.of(), List.of(new ValueRange(null, 30d), new ValueRange(80d, null)), true)),
+      new SearchOptions().addFacets(COVERAGE));
+
+    assertThat(result.getTotal()).isEqualTo(3);
+    assertThat(result.getFacets().get(COVERAGE)).containsOnly(
+      entry("NO_DATA", 1L),
+      entry("*-30.0", 1L),
+      entry("30.0-50.0", 1L),
+      entry("50.0-70.0", 1L),
+      entry("70.0-80.0", 1L),
+      entry("80.0-*", 1L));
+  }
+
+  @ParameterizedTest
+  @MethodSource("rating_metric_keys")
+  void facet_on_rating_is_sticky_when_filtering_with_in(String metricKey) {
+    index(
+      newDoc(metricKey, 1d),
+      newDoc(metricKey, 1d),
+      newDoc(metricKey, 2d),
+      newDoc(metricKey, 3d),
+      newDoc(metricKey, 3d),
+      newDoc(metricKey, 3d),
+      newDoc(metricKey, 4d),
+      newDoc(metricKey, 5d));
+
+    SearchIdResult<String> result = underTest.searchV2(new ProjectMeasuresQuery()
+      .addMetricCriterion(MetricCriterion.createIn(metricKey, List.of(1d, 3d))),
+      new SearchOptions().addFacets(metricKey));
+
+    assertThat(result.getTotal()).isEqualTo(5);
+    assertThat(result.getFacets().get(metricKey)).containsExactly(
+      entry("1", 2L),
+      entry("2", 1L),
+      entry("3", 3L),
+      entry("4", 1L),
+      entry("5", 1L));
   }
 
   @Test

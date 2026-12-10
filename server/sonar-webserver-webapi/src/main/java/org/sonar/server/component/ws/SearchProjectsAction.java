@@ -137,6 +137,7 @@ public class SearchProjectsAction implements ComponentsWsAction {
       .addPagingParams(DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE)
       .setInternal(true)
       .setChangelog(
+        new Change("2027.1", "Add support for the 'in' operator on metric filters, with exact values, ranges and NO_DATA."),
         new Change("2025.6", "Field 'uuid' response field has been added."),
         new Change("2025.1", "Field 'containsAiCode' response field has added."),
         new Change("2025.1", "Field 'isAiCodeAssured' response field has been removed."),
@@ -172,12 +173,17 @@ public class SearchProjectsAction implements ComponentsWsAction {
         "   <code>filter=\"alert_status = ERROR and isFavorite and coverage >= 60 and coverage < 80\"</code></li>" +
         " <li>to filter projects with a reliability, security and maintainability rating equals or worse than B:<br>" +
         "   <code>filter=\"reliability_rating>=2 and security_rating>=2 and sqale_rating>=2\"</code></li>" +
+        " <li>to filter projects with a reliability rating of exactly A or C:<br>" +
+        "   <code>filter=\"reliability_rating in (1, 3)\"</code></li>" +
+        " <li>to filter projects with a coverage lower than 30%, of at least 80%, or without coverage data:<br>" +
+        "   <code>filter=\"coverage in (*-30, 80-*, NO_DATA)\"</code></li>" +
         " <li>to filter projects without duplication data:<br>" +
         "   <code>filter=\"duplicated_lines_density = NO_DATA\"</code></li>" +
         HTML_UL_END_TAG +
         "To filter on project name or key, use the 'query' keyword, for instance : <code>filter='query = \"Sonar\"'</code>.<br>" +
         "<br>" +
-        "To filter on a numeric metric, provide the metric key.<br>" +
+        "To filter on a numeric metric, provide the metric key. Use the 'in' operator to match any of several exact values, ranges or NO_DATA. " +
+        "A range is written 'from-to': 'from' is inclusive, 'to' is exclusive, and '*' leaves a bound open.<br>" +
         "These are the supported metric keys:<br>" +
         HTML_UL_START_TAG +
         METRIC_KEYS.stream().sorted().map(key -> "<li>" + key + "</li>").collect(Collectors.joining()) +

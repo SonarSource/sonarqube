@@ -25,6 +25,7 @@ import org.junit.Test;
 import org.sonar.server.component.ws.FilterParser.Criterion;
 import org.sonar.server.measure.index.ProjectMeasuresQuery;
 import org.sonar.server.measure.index.ProjectMeasuresQuery.MetricCriterion;
+import org.sonar.server.measure.index.ProjectMeasuresQuery.ValueRange;
 
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
@@ -331,6 +332,77 @@ public class ProjectMeasuresQueryFactoryTest {
     assertThat(underTest.getMetricCriteria())
       .extracting(MetricCriterion::getMetricKey, MetricCriterion::isNoData)
       .containsOnly(tuple("duplicated_lines_density", true));
+  }
+
+  @Test
+  public void create_query_on_metric_using_in_operator() {
+    List<Criterion> criteria = singletonList(Criterion.builder().setKey("Reliability_Rating").setOperator(IN).setValues(asList("1", "3")).build());
+
+    ProjectMeasuresQuery underTest = newProjectMeasuresQuery(criteria, emptySet());
+
+    assertThat(underTest.getMetricCriteria())
+      .extracting(MetricCriterion::getMetricKey, MetricCriterion::getOperator, MetricCriterion::getValues)
+      .containsOnly(tuple("reliability_rating", IN, asList(1d, 3d)));
+  }
+
+  @Test
+  public void fail_to_use_in_operator_on_metric_without_values() {
+    List<Criterion> criteria = singletonList(Criterion.builder().setKey("reliability_rating").setOperator(IN).setValues(emptyList()).build());
+
+    assertThatThrownBy(() -> newProjectMeasuresQuery(criteria, emptySet()))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessage("Values cannot be empty for 'reliability_rating'");
+  }
+
+  @Test
+  public void create_query_on_metric_using_in_operator_with_ranges_and_no_data() {
+    List<Criterion> criteria = singletonList(Criterion.builder().setKey("coverage").setOperator(IN)
+      .setValues(asList("*-30.0", "50-70", "80.0-*", "no_data", "100")).build());
+
+    ProjectMeasuresQuery underTest = newProjectMeasuresQuery(criteria, emptySet());
+
+    assertThat(underTest.getMetricCriteria())
+      .extracting(MetricCriterion::getMetricKey, MetricCriterion::getValues, MetricCriterion::getRanges, MetricCriterion::isIncludeNoData)
+      .containsOnly(tuple("coverage", List.of(100d),
+        List.of(new ValueRange(null, 30d), new ValueRange(50d, 70d), new ValueRange(80d, null)), true));
+  }
+
+  @Test
+  public void create_query_on_metric_using_in_operator_with_only_no_data() {
+    List<Criterion> criteria = singletonList(Criterion.builder().setKey("coverage").setOperator(IN).setValues(singletonList("NO_DATA")).build());
+
+    ProjectMeasuresQuery underTest = newProjectMeasuresQuery(criteria, emptySet());
+
+    assertThat(underTest.getMetricCriteria())
+      .extracting(MetricCriterion::getValues, MetricCriterion::getRanges, MetricCriterion::isIncludeNoData)
+      .containsOnly(tuple(List.of(), List.of(), true));
+  }
+
+  @Test
+  public void fail_to_use_in_operator_with_unbounded_range() {
+    List<Criterion> criteria = singletonList(Criterion.builder().setKey("coverage").setOperator(IN).setValues(singletonList("*-*")).build());
+
+    assertThatThrownBy(() -> newProjectMeasuresQuery(criteria, emptySet()))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessage("A range needs at least one bound");
+  }
+
+  @Test
+  public void fail_to_use_in_operator_with_inverted_range() {
+    List<Criterion> criteria = singletonList(Criterion.builder().setKey("coverage").setOperator(IN).setValues(singletonList("70-50")).build());
+
+    assertThatThrownBy(() -> newProjectMeasuresQuery(criteria, emptySet()))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessage("Range lower bound 70.0 must be lower than upper bound 50.0");
+  }
+
+  @Test
+  public void fail_to_use_in_operator_on_metric_with_non_numeric_value() {
+    List<Criterion> criteria = singletonList(Criterion.builder().setKey("reliability_rating").setOperator(IN).setValues(asList("1", "C")).build());
+
+    assertThatThrownBy(() -> newProjectMeasuresQuery(criteria, emptySet()))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessage("Value 'C' is not a number, a range or NO_DATA");
   }
 
   @Test

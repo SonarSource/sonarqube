@@ -26,6 +26,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import org.sonar.api.measures.Metric;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 import static java.lang.String.format;
 import static java.util.Arrays.stream;
@@ -151,14 +152,22 @@ public class ProjectMeasuresQuery {
 
   public static class MetricCriterion {
     private final String metricKey;
+    @Nullable
     private final Operator operator;
     @Nullable
     private final Double value;
+    private final List<Double> values;
+    private final List<ValueRange> ranges;
+    private final boolean includeNoData;
 
-    private MetricCriterion(String metricKey, @Nullable Operator operator, @Nullable Double value) {
+    private MetricCriterion(String metricKey, @Nullable Operator operator, @Nullable Double value, List<Double> values, List<ValueRange> ranges,
+      boolean includeNoData) {
       this.metricKey = metricKey;
       this.operator = operator;
       this.value = value;
+      this.values = values;
+      this.ranges = ranges;
+      this.includeNoData = includeNoData;
     }
 
     public String getMetricKey() {
@@ -172,23 +181,65 @@ public class ProjectMeasuresQuery {
 
     public double getValue() {
       checkDataAvailable();
+      checkState(operator != Operator.IN, "The criterion for metric %s has multiple values", metricKey);
       return value;
     }
 
+    public List<Double> getValues() {
+      checkInOperator();
+      return values;
+    }
+
+    public List<ValueRange> getRanges() {
+      checkInOperator();
+      return ranges;
+    }
+
+    public boolean isIncludeNoData() {
+      checkInOperator();
+      return includeNoData;
+    }
+
     public boolean isNoData() {
-      return value == null;
+      return operator == null;
     }
 
     public static MetricCriterion createNoData(String metricKey) {
-      return new MetricCriterion(requireNonNull(metricKey), null, null);
+      return new MetricCriterion(requireNonNull(metricKey), null, null, List.of(), List.of(), false);
     }
 
     public static MetricCriterion create(String metricKey, Operator operator, double value) {
-      return new MetricCriterion(requireNonNull(metricKey), requireNonNull(operator), value);
+      checkArgument(requireNonNull(operator) != Operator.IN, "Use createIn() for the IN operator");
+      return new MetricCriterion(requireNonNull(metricKey), operator, value, List.of(), List.of(), false);
+    }
+
+    public static MetricCriterion createIn(String metricKey, List<Double> values) {
+      return createIn(metricKey, values, List.of(), false);
+    }
+
+    public static MetricCriterion createIn(String metricKey, List<Double> values, List<ValueRange> ranges, boolean includeNoData) {
+      checkArgument(!requireNonNull(values).isEmpty() || !requireNonNull(ranges).isEmpty() || includeNoData,
+        "Values cannot be empty for metric %s", metricKey);
+      return new MetricCriterion(requireNonNull(metricKey), Operator.IN, null, List.copyOf(values), List.copyOf(ranges), includeNoData);
     }
 
     private void checkDataAvailable() {
       checkState(!isNoData(), "The criterion for metric %s has no data", metricKey);
+    }
+
+    private void checkInOperator() {
+      checkDataAvailable();
+      checkState(operator == Operator.IN, "The criterion for metric %s has a single value", metricKey);
+    }
+  }
+
+  /**
+   * Same bounds as the range facets: {@code from} is inclusive, {@code to} is exclusive, a null bound is open.
+   */
+  public record ValueRange(@Nullable Double from, @Nullable Double to) {
+    public ValueRange {
+      checkArgument(from != null || to != null, "A range needs at least one bound");
+      checkArgument(from == null || to == null || from < to, "Range lower bound %s must be lower than upper bound %s", from, to);
     }
   }
 
