@@ -43,7 +43,7 @@ public interface RuleController {
 
   @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
   @ResponseStatus(HttpStatus.OK)
-  @Operation(summary = "Custom rule creation", description = """
+  @Operation(operationId = "create_6", summary = "Custom rule creation", description = """
       Create a custom rule.
       Requires the 'Administer Quality Profiles' permission.
     """,

@@ -81,7 +81,7 @@ public interface GitlabConfigurationController {
   GitlabConfigurationRestResponse updateGitlabConfiguration(@PathVariable("id") String id, @Valid @RequestBody GitlabConfigurationUpdateRestRequest updateRequest);
 
   @PostMapping
-  @Operation(summary = "Create Gitlab configuration", description = """
+  @Operation(operationId = "create_5", summary = "Create Gitlab configuration", description = """
       Create a new Gitlab configuration.
       Note that only a single configuration can exist at a time.
       Requires 'Administer System' permission.

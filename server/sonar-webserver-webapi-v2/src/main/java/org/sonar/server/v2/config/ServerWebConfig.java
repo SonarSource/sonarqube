@@ -19,12 +19,17 @@
  */
 package org.sonar.server.v2.config;
 
+import java.util.Map;
 import org.sonar.api.internal.MetadataLoader;
 import org.sonar.api.utils.System2;
 import org.sonar.api.utils.Version;
+import org.sonar.core.platform.EditionProvider.Edition;
+import org.sonar.core.platform.PlatformEditionProvider;
 import org.sonar.server.v2.common.UnknownRequestParameterHandler;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.properties.SpringDocConfigProperties;
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -41,6 +46,13 @@ import io.swagger.v3.oas.models.info.Info;
 @PropertySource("classpath:springdoc.properties")
 @EnableWebMvc
 public class ServerWebConfig extends CommonWebConfig {
+  private static final Map<String, String> COMMUNITY_OPERATION_IDS = Map.of(
+    "create_5", "create_1",
+    "create_6", "create_2",
+    "create_7", "create_3",
+    "create_8", "create_4",
+    "search_6", "search_3",
+    "delete_3", "delete");
 
   @Override
   public void addInterceptors(InterceptorRegistry registry) {
@@ -62,6 +74,28 @@ public class ServerWebConfig extends CommonWebConfig {
                     While not all endpoints of the former Web API are available yet, the ones available are stable and can be used in production environments.
                     """)
             .version(sqVersion.toString()));
+  }
+
+  @Bean
+  public OpenApiCustomizer communityOperationIdCustomizer(ObjectProvider<PlatformEditionProvider> editionProvider) {
+    return openAPI -> {
+      PlatformEditionProvider platformEditionProvider = editionProvider.getIfAvailable();
+      if (openAPI.getPaths() == null ||
+        (platformEditionProvider != null && platformEditionProvider.get().filter(Edition.COMMUNITY::equals).isEmpty())) {
+        return;
+      }
+      openAPI.getPaths().values().stream()
+        .flatMap(pathItem -> pathItem.readOperations().stream())
+        .forEach(operation -> {
+          String operationId = operation.getOperationId();
+          if (operationId != null) {
+            String communityOperationId = COMMUNITY_OPERATION_IDS.get(operationId);
+            if (communityOperationId != null) {
+              operation.setOperationId(communityOperationId);
+            }
+          }
+        });
+    };
   }
 
   @Bean

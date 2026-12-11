@@ -42,7 +42,7 @@ public interface AgenticJobsController {
 
   @GetMapping(produces = APPLICATION_JSON_VALUE)
   @ResponseStatus(HttpStatus.OK)
-  @Operation(summary = "Search agentic jobs", description = """
+  @Operation(operationId = "search_6", summary = "Search agentic jobs", description = """
     List agentic orchestration jobs (Hunter and Remediation agents), most recent first.
     Requires system administration permission.
     """)

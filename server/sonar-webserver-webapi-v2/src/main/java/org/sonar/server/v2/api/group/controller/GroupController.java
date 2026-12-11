@@ -75,7 +75,7 @@ public interface GroupController {
 
   @PostMapping(consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
   @ResponseStatus(HttpStatus.CREATED)
-  @Operation(summary = "Create a new group", description = "Create a new group.")
+  @Operation(operationId = "create_7", summary = "Create a new group", description = "Create a new group.")
   GroupRestResponse create(@Valid @RequestBody GroupCreateRestRequest request);
 
   @DeleteMapping(path = "/{id}")

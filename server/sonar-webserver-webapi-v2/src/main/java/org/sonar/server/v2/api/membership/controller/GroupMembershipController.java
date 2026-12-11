@@ -59,12 +59,12 @@ public interface GroupMembershipController {
 
   @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
   @ResponseStatus(HttpStatus.CREATED)
-  @Operation(summary = "Add a group membership", description = "Add a user to a group.")
+  @Operation(operationId = "create_8", summary = "Add a group membership", description = "Add a user to a group.")
   GroupMembershipRestResponse create(@Valid @RequestBody GroupMembershipCreateRestRequest request);
 
   @DeleteMapping(path = "/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  @Operation(summary = "Remove a group membership", description = "Remove a user from a group")
+  @Operation(operationId = "delete_3", summary = "Remove a group membership", description = "Remove a user from a group")
   void delete(@PathVariable("id") @Parameter(description = "The ID of the group membership to delete.", required = true, in = ParameterIn.PATH) String id);
 
 
