@@ -523,6 +523,91 @@ class HistoryRepositoriesIT {
       .containsExactly(3);
   }
 
+  @Test
+  void findLatestDimensionCountsForBranches_shouldSumLatestProjectBranchSnapshotsAcrossBatches() {
+    IssueCountDimension bug = insertDimension("java:S1234", IssueType.BUG, (short) 1, (short) 2, (short) 3);
+    IssueCountDimension smell = insertDimension("java:S5678", IssueType.CODE_SMELL, (short) 2, (short) 1, (short) 1);
+    IssueCountDimension resolved = insertDimension("java:S9999", IssueType.VULNERABILITY, (short) 1, (short) 4, (short) 1);
+
+    // branch-1: bug updated 10 -> 4; smell stayed at 2; resolved dropped 3 -> 0
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("branch-1", EntityType.PROJECT_BRANCH, bug.id(), FIRST_DAY, 10));
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("branch-1", EntityType.PROJECT_BRANCH, bug.id(), SECOND_DAY, 4));
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("branch-1", EntityType.PROJECT_BRANCH, smell.id(), FIRST_DAY, 2));
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("branch-1", EntityType.PROJECT_BRANCH, resolved.id(), FIRST_DAY, 3));
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("branch-1", EntityType.PROJECT_BRANCH, resolved.id(), SECOND_DAY, 0));
+
+    // branch-2: bug is 3; smell dropped 5 -> 0
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("branch-2", EntityType.PROJECT_BRANCH, bug.id(), FIRST_DAY, 3));
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("branch-2", EntityType.PROJECT_BRANCH, smell.id(), FIRST_DAY, 5));
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("branch-2", EntityType.PROJECT_BRANCH, smell.id(), SECOND_DAY, 0));
+
+    // non-PROJECT_BRANCH and unselected branch rows must be ignored
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("branch-1", EntityType.PORTFOLIO, bug.id(), SECOND_DAY, 99));
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("branch-1", EntityType.APPLICATION, bug.id(), SECOND_DAY, 88));
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("other-branch", EntityType.PROJECT_BRANCH, bug.id(), SECOND_DAY, 77));
+
+    assertThat(issueCountHistory.findLatestDimensionCountsForBranches(db.getSession(), List.of())).isEmpty();
+    assertThat(issueCountHistory.findLatestDimensionCountsForBranches(db.getSession(), List.of("branch-1", "branch-2", "branch-1")))
+      .containsOnly(
+        Map.entry(bug.id(), 7L),
+        Map.entry(smell.id(), 2L),
+        Map.entry(resolved.id(), 0L));
+
+    // Span the 1,000-element executeLargeInputs partition boundary (which sorts inputs) so branch-1 and branch-2 land in different batches
+    List<String> largeBranchList = new ArrayList<>(1_005);
+    largeBranchList.add("branch-1");
+    for (int i = 0; i < 1_003; i++) {
+      largeBranchList.add("branch-1-empty-" + i);
+    }
+    largeBranchList.add("branch-2");
+
+    assertThat(issueCountHistory.findLatestDimensionCountsForBranches(db.getSession(), largeBranchList))
+      .containsOnly(
+        Map.entry(bug.id(), 7L),
+        Map.entry(smell.id(), 2L),
+        Map.entry(resolved.id(), 0L));
+  }
+
+  @Test
+  void issueCountLatestReaders_shouldSurviveAgePurgeAndClearOnEntityDeletion() {
+    IssueCountDimension bug = insertDimension("java:S1357", IssueType.BUG, (short) 2, (short) 3, (short) 4);
+    IssueCountDimension smell = insertDimension("java:S2468", IssueType.CODE_SMELL, (short) 2, (short) 3, (short) 4);
+
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("active-branch", EntityType.PROJECT_BRANCH, bug.id(), FIRST_DAY, 2));
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("active-branch", EntityType.PROJECT_BRANCH, bug.id(), SECOND_DAY, 6));
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("active-branch", EntityType.PROJECT_BRANCH, smell.id(), FIRST_DAY, 3));
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("dormant-branch", EntityType.PROJECT_BRANCH, bug.id(), FIRST_DAY, 4));
+    issueCountHistory.upsert(db.getSession(), new IssueCountHistoryRow("dormant-branch", EntityType.PROJECT_BRANCH, smell.id(), FIRST_DAY, 0));
+
+    issueCountHistory.deleteAllHistoryFromOnOrBefore(db.getSession(), FIRST_DAY);
+
+    assertThat(db.countRowsOfTable(db.getSession(), "issue_count_history")).isOne();
+    assertThat(issueCountHistory.findLatestDimensionCountsForEntity(db.getSession(), "dormant-branch", EntityType.PROJECT_BRANCH))
+      .containsOnly(
+        Map.entry(bug.id(), new IssueCountHistoryRow("dormant-branch", EntityType.PROJECT_BRANCH, bug.id(), FIRST_DAY, 4)),
+        Map.entry(smell.id(), new IssueCountHistoryRow("dormant-branch", EntityType.PROJECT_BRANCH, smell.id(), FIRST_DAY, 0)));
+    assertThat(issueCountHistory.findLatestDimensionCountsForBranches(db.getSession(), List.of("active-branch", "dormant-branch")))
+      .containsOnly(
+        Map.entry(bug.id(), 10L),
+        Map.entry(smell.id(), 3L));
+    assertThat(issueCountHistory.findLatestProjectIssueCounts(
+      db.getSession(), List.of("active-branch", "dormant-branch"), noFilters(), null))
+      .containsOnly(
+        Map.entry("active-branch", 9L),
+        Map.entry("dormant-branch", 4L));
+    assertThat(issueCountHistory.findLatestProjectIssueCounts(
+      db.getSession(), List.of("active-branch", "dormant-branch"), noFilters(), FIRST_DAY))
+      .isEmpty();
+
+    issueCountHistory.deleteHistoryForEntity(db.getSession(), "dormant-branch", EntityType.PROJECT_BRANCH);
+    assertThat(issueCountHistory.findLatestDimensionCountsForEntity(db.getSession(), "dormant-branch", EntityType.PROJECT_BRANCH))
+      .isEmpty();
+    assertThat(issueCountHistory.findLatestDimensionCountsForBranches(db.getSession(), List.of("active-branch", "dormant-branch")))
+      .containsOnly(
+        Map.entry(bug.id(), 6L),
+        Map.entry(smell.id(), 3L));
+  }
+
   private IssueCountDimension insertDimension(String ruleKey, IssueType issueType, short maintainability, short security, short reliability) {
     return dimensions.getOrCreate(db.getSession(), List.of(new IssueCountDimensionKey(
       null,

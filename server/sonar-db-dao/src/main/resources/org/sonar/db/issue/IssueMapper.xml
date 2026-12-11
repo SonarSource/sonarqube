@@ -863,6 +863,26 @@
       </foreach>
   </select>
 
+  <select id="selectIssueCountDimensionsByIds" parameterType="map" resultType="org.sonarsource.history.model.IssueCountDimension">
+    select
+      id as id,
+      hotspot_resolution as hotspotResolution,
+      issue_code_scope as issueCodeScope,
+      issue_severity as issueSeverity,
+      issue_status as issueStatus,
+      status as status,
+      issue_type as issueType,
+      rule_key as ruleKey,
+      maintainability_rating as maintainabilityRating,
+      security_rating as securityRating,
+      reliability_rating as reliabilityRating
+    from issue_count_dimensions
+    where id in
+      <foreach collection="dimensionIds" open="(" close=")" item="dimensionId" separator=",">
+        #{dimensionId,jdbcType=INTEGER}
+      </foreach>
+  </select>
+
   <select id="aggregateIssueStatsForBranchUuidAndRuleKey" parameterType="map" resultType="org.sonar.db.issue.AggregatedIssueStatsDto">
     select
       max(case when i.issue_type = 4 then 0 else

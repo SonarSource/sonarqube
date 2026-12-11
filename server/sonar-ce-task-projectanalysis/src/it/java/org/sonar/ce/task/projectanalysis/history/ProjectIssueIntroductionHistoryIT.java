@@ -202,7 +202,7 @@ class ProjectIssueIntroductionHistoryIT {
       new PrResolutionHistoryRecordingService(historyDb, writer, prRepository));
     var recorder = new ProjectIssueTtrHistoryRecorder(new FixedIssueForHistoryRepository(), resolution, visitor,
       new IssueIntroductionHistoryRecordingService(historyDb, writer, introductionRepository));
-    return new RecordHistoryDelegateImpl(db.getDbClient(), new IssueCountHistoryRecordingService(historyDb),
+    return new RecordHistoryDelegateImpl(db.getDbClient(), historyDb, new IssueCountHistoryRecordingService(historyDb),
       new MeasuresHistoryRecordingService(historyDb, List.of()), recorder, null);
   }
 

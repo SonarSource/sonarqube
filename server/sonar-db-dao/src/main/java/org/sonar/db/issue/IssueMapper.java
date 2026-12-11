@@ -28,6 +28,7 @@ import org.apache.ibatis.cursor.Cursor;
 import org.apache.ibatis.session.ResultHandler;
 import org.sonar.db.Pagination;
 import org.sonar.db.component.ComponentDto;
+import org.sonarsource.history.model.IssueCountDimension;
 
 public interface IssueMapper {
 
@@ -112,6 +113,8 @@ public interface IssueMapper {
   List<IssueCountByRuleDto> selectIssueCountsByRuleForBranches(@Param("branchUuids") List<String> branchUuids);
 
   List<IssueCountRuleImpactDto> selectIssueCountRuleImpacts(@Param("ruleUuids") List<String> ruleUuids);
+
+  List<IssueCountDimension> selectIssueCountDimensionsByIds(@Param("dimensionIds") List<Integer> dimensionIds);
 
   AggregatedIssueStatsDto aggregateIssueStatsForBranchUuidAndRuleKey(@Param("branchUuid") String branchUuid,
     @Param("ruleRepository") String repository, @Param("ruleKey") String rule);

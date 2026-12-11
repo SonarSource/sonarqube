@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,8 +38,10 @@ import org.sonar.db.DbSession;
 import org.sonar.db.measure.MeasureDto;
 import org.sonar.db.metric.MetricDto;
 import org.sonarsource.history.model.EntityType;
+import org.sonarsource.history.model.IssueCountDimension;
 import org.sonarsource.history.model.IssueCountDimensionKey;
 import org.sonarsource.history.model.Measure;
+import org.sonarsource.history.server.db.HistoryDbClient;
 import org.sonarsource.history.server.service.IssueCountHistoryRecordingService;
 import org.sonarsource.history.server.service.MeasuresHistoryRecordingService;
 
@@ -55,6 +58,7 @@ public class RecordHistoryDelegateImpl implements RecordHistoryDelegate {
   };
 
   private final DbClient dbClient;
+  private final HistoryDbClient historyDbClient;
   private final IssueCountHistoryRecordingService issueHistoryService;
   private final MeasuresHistoryRecordingService measuresHistoryService;
   private final IssueTtrHistoryRecorder issueTtrHistoryRecorder;
@@ -62,11 +66,13 @@ public class RecordHistoryDelegateImpl implements RecordHistoryDelegate {
 
   public RecordHistoryDelegateImpl(
     DbClient dbClient,
+    HistoryDbClient historyDbClient,
     IssueCountHistoryRecordingService issueHistoryService,
     MeasuresHistoryRecordingService measuresHistoryService,
     IssueTtrHistoryRecorder issueTtrHistoryRecorder,
     @Nullable ScaTtrHistoryRecorder scaTtrHistoryRecorder) {
     this.dbClient = dbClient;
+    this.historyDbClient = historyDbClient;
     this.issueHistoryService = issueHistoryService;
     this.measuresHistoryService = measuresHistoryService;
     this.issueTtrHistoryRecorder = issueTtrHistoryRecorder;
@@ -125,7 +131,9 @@ public class RecordHistoryDelegateImpl implements RecordHistoryDelegate {
     PhaseDurations durations) {
     try (DbSession session = dbClient.openSession(false)) {
       long queryStartNanos = System.nanoTime();
-      Map<IssueCountDimensionKey, Integer> issueCounts = dbClient.issueDao().selectIssueCountDimensionsForBranches(session, issueSourceBranchUuids);
+      Map<IssueCountDimensionKey, Integer> issueCounts = entityType == EntityType.PROJECT_BRANCH
+        ? dbClient.issueDao().selectIssueCountDimensionsForBranches(session, issueSourceBranchUuids)
+        : rollUpBranchHistory(session, issueSourceBranchUuids);
       durations.issueQueryMs = elapsedMillis(queryStartNanos);
       durations.dimensions = issueCounts.size();
 
@@ -133,6 +141,20 @@ public class RecordHistoryDelegateImpl implements RecordHistoryDelegate {
       issueHistoryService.recordIssueHistory(entityUuid, entityType, issueCounts, today);
       durations.issueHistoryMs = elapsedMillis(historyStartNanos);
     }
+  }
+
+  // Portfolios and applications sum each branch's latest recorded snapshot instead of rescanning raw issues.
+  private Map<IssueCountDimensionKey, Integer> rollUpBranchHistory(DbSession session, Collection<String> branchUuids) {
+    Map<Integer, Long> totals = historyDbClient.issueCountHistoryRepository().findLatestDimensionCountsForBranches(session, branchUuids);
+    List<Integer> nonZeroDimensionIds = totals.entrySet().stream()
+      .filter(entry -> entry.getValue() > 0)
+      .map(Map.Entry::getKey)
+      .toList();
+    if (nonZeroDimensionIds.isEmpty()) {
+      return Map.of();
+    }
+    return dbClient.issueDao().selectIssueCountDimensionsByIds(session, nonZeroDimensionIds).stream()
+      .collect(Collectors.toMap(IssueCountDimension::key, dimension -> Math.toIntExact(totals.get(dimension.id()))));
   }
 
   private static long elapsedMillis(long startNanos) {

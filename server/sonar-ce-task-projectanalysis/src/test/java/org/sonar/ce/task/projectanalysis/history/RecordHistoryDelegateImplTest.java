@@ -20,7 +20,9 @@
 package org.sonar.ce.task.projectanalysis.history;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -43,8 +45,11 @@ import org.sonar.db.measure.MeasureDto;
 import org.sonar.db.metric.MetricDao;
 import org.sonar.db.metric.MetricDto;
 import org.sonarsource.history.model.EntityType;
+import org.sonarsource.history.model.IssueCountDimension;
 import org.sonarsource.history.model.IssueCountDimensionKey;
 import org.sonarsource.history.model.Measure;
+import org.sonarsource.history.server.db.HistoryDbClient;
+import org.sonarsource.history.server.db.repository.IssueCountHistoryRepository;
 import org.sonarsource.history.server.service.IssueCountHistoryRecordingService;
 import org.sonarsource.history.server.service.MeasuresHistoryRecordingService;
 
@@ -54,6 +59,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -72,12 +78,14 @@ class RecordHistoryDelegateImplTest {
   private final IssueDao issueDao = mock(IssueDao.class);
   private final MeasureDao measureDao = mock(MeasureDao.class);
   private final MetricDao metricDao = mock(MetricDao.class);
+  private final HistoryDbClient historyDbClient = mock(HistoryDbClient.class);
+  private final IssueCountHistoryRepository issueCountHistoryRepository = mock(IssueCountHistoryRepository.class);
   private final IssueCountHistoryRecordingService issueHistoryService = mock(IssueCountHistoryRecordingService.class);
   private final MeasuresHistoryRecordingService measuresHistoryService = mock(MeasuresHistoryRecordingService.class);
   private final IssueTtrHistoryRecorder issueTtrHistoryRecorder = mock();
   private final ScaTtrHistoryRecorder scaTtrHistoryRecorder = mock();
   private final RecordHistoryDelegateImpl underTest = new RecordHistoryDelegateImpl(
-    dbClient, issueHistoryService, measuresHistoryService, issueTtrHistoryRecorder, scaTtrHistoryRecorder);
+    dbClient, historyDbClient, issueHistoryService, measuresHistoryService, issueTtrHistoryRecorder, scaTtrHistoryRecorder);
 
   @BeforeEach
   void setUp() {
@@ -88,6 +96,7 @@ class RecordHistoryDelegateImplTest {
     when(dbClient.issueDao()).thenReturn(issueDao);
     when(dbClient.measureDao()).thenReturn(measureDao);
     when(dbClient.metricDao()).thenReturn(metricDao);
+    when(historyDbClient.issueCountHistoryRepository()).thenReturn(issueCountHistoryRepository);
     when(measureDao.selectByComponentUuid(dbSession, ENTITY_UUID)).thenReturn(Optional.empty());
   }
 
@@ -108,17 +117,52 @@ class RecordHistoryDelegateImplTest {
     order.verify(dbSession).close();
   }
 
-  @ParameterizedTest
-  @MethodSource("historyEntityTypes")
-  void recordHistory_shouldRecordDimensionCountsReturnedByDao(EntityType entityType) {
+  @Test
+  void recordHistory_whenProjectBranch_shouldRecordDimensionCountsReturnedByDao() {
     Map<IssueCountDimensionKey, Integer> daoCounts = Map.of(
       DIMENSION, 3,
       new IssueCountDimensionKey(null, "TEST", "CRITICAL", "FALSE_POSITIVE", "RESOLVED", 2, "java:S1234", Map.of("SECURITY", "HIGH")), 1);
     givenDimensionCounts(List.of(ENTITY_UUID), daoCounts);
 
-    underTest.recordHistory(ENTITY_UUID, entityType, List.of(ENTITY_UUID));
+    recordBranchHistory();
 
-    assertThat(capturedIssueCounts(entityType)).isEqualTo(daoCounts);
+    assertThat(capturedIssueCounts(EntityType.PROJECT_BRANCH)).isEqualTo(daoCounts);
+    verifyNoInteractions(issueCountHistoryRepository);
+  }
+
+  @ParameterizedTest
+  @MethodSource("aggregatedEntityTypes")
+  void recordHistory_whenAggregatedEntity_shouldRollUpNonZeroCountsFromBranchHistory(EntityType entityType) {
+    IssueCountDimensionKey secondDimension = new IssueCountDimensionKey(
+      null, "TEST", "CRITICAL", "FALSE_POSITIVE", "RESOLVED", 2, "java:S1234", Map.of("SECURITY", "HIGH"));
+    Map<Integer, Long> totals = new LinkedHashMap<>();
+    totals.put(10, 3L);
+    totals.put(20, 1L);
+    totals.put(30, 0L);
+    when(issueCountHistoryRepository.findLatestDimensionCountsForBranches(dbSession, List.of("branch-1", "branch-2")))
+      .thenReturn(totals);
+    when(issueDao.selectIssueCountDimensionsByIds(dbSession, List.of(10, 20)))
+      .thenReturn(List.of(dimension(10, DIMENSION), dimension(20, secondDimension)));
+
+    underTest.recordHistory(ENTITY_UUID, entityType, List.of("branch-1", "branch-2"));
+
+    assertThat(capturedIssueCounts(entityType)).containsOnly(
+      Map.entry(DIMENSION, 3),
+      Map.entry(secondDimension, 1));
+    verify(issueDao, never()).selectIssueCountDimensionsForBranches(any(), any());
+  }
+
+  @ParameterizedTest
+  @MethodSource("aggregatedEntityTypes")
+  void recordHistory_whenAggregatedEntityHasOnlyZeroTotals_shouldRecordEmptyCountsWithoutLoadingDimensions(EntityType entityType) {
+    when(issueCountHistoryRepository.findLatestDimensionCountsForBranches(dbSession, List.of("branch-1")))
+      .thenReturn(Map.of(10, 0L));
+
+    underTest.recordHistory(ENTITY_UUID, entityType, List.of("branch-1"));
+
+    assertThat(capturedIssueCounts(entityType)).isEmpty();
+    verify(issueDao, never()).selectIssueCountDimensionsByIds(any(), any());
+    verify(issueDao, never()).selectIssueCountDimensionsForBranches(any(), any());
   }
 
   @Test
@@ -146,7 +190,7 @@ class RecordHistoryDelegateImplTest {
 
   @Test
   void recordHistory_whenApplication_shouldRecordCountsOfAllSourceBranches() {
-    givenDimensionCounts(List.of("branch-1", "branch-2"), Map.of(DIMENSION, 5));
+    givenHistoryCounts(List.of("branch-1", "branch-2"), Map.of(DIMENSION, 5));
     MeasureDto measureDto = new MeasureDto().addValue("ncloc", 84.0);
     when(measureDao.selectByComponentUuid(dbSession, ENTITY_UUID)).thenReturn(Optional.of(measureDto));
     when(metricDao.selectByKeys(eq(dbSession), any())).thenReturn(List.of(
@@ -155,6 +199,7 @@ class RecordHistoryDelegateImplTest {
     underTest.recordHistory(ENTITY_UUID, EntityType.APPLICATION, List.of("branch-1", "branch-2"));
 
     assertThat(capturedIssueCounts(EntityType.APPLICATION)).containsExactly(Map.entry(DIMENSION, 5));
+    verify(issueDao, never()).selectIssueCountDimensionsForBranches(any(), any());
     ArgumentCaptor<List<Measure>> measuresCaptor = ArgumentCaptor.forClass(List.class);
     verify(measuresHistoryService).recordMeasureHistory(
       eq(ENTITY_UUID), eq(EntityType.APPLICATION), measuresCaptor.capture(), any(LocalDate.class));
@@ -164,7 +209,7 @@ class RecordHistoryDelegateImplTest {
 
   @Test
   void recordHistory_whenPortfolio_shouldRecordScaTtrHistoryForAggregation() {
-    givenDimensionCounts(List.of(ENTITY_UUID), Map.of(DIMENSION, 1));
+    givenHistoryCounts(List.of(ENTITY_UUID), Map.of(DIMENSION, 1));
 
     underTest.recordHistory(ENTITY_UUID, EntityType.PORTFOLIO, List.of(ENTITY_UUID));
 
@@ -173,9 +218,9 @@ class RecordHistoryDelegateImplTest {
 
   @Test
   void recordHistory_whenScaTtrHistoryRecorderIsMissing_shouldNotFail() {
-    givenDimensionCounts(List.of(ENTITY_UUID), Map.of(DIMENSION, 1));
+    givenHistoryCounts(List.of(ENTITY_UUID), Map.of(DIMENSION, 1));
     RecordHistoryDelegateImpl delegateWithoutScaTtrHistoryRecorder = new RecordHistoryDelegateImpl(
-      dbClient, issueHistoryService, measuresHistoryService, issueTtrHistoryRecorder, null);
+      dbClient, historyDbClient, issueHistoryService, measuresHistoryService, issueTtrHistoryRecorder, null);
 
     assertThatCode(() -> delegateWithoutScaTtrHistoryRecorder.recordHistory(
       ENTITY_UUID, EntityType.PORTFOLIO, List.of(ENTITY_UUID)))
@@ -236,7 +281,7 @@ class RecordHistoryDelegateImplTest {
 
   @Test
   void recordHistory_whenPortfolio_shouldLogTheDurationOfEachPhaseInTheCompletionLine() {
-    givenDimensionCounts(List.of("branch-1", "branch-2"), Map.of(DIMENSION, 5));
+    givenHistoryCounts(List.of("branch-1", "branch-2"), Map.of(DIMENSION, 5));
 
     underTest.recordHistory(ENTITY_UUID, EntityType.PORTFOLIO, List.of("branch-1", "branch-2"));
 
@@ -269,6 +314,34 @@ class RecordHistoryDelegateImplTest {
     when(issueDao.selectIssueCountDimensionsForBranches(dbSession, branchUuids)).thenReturn(counts);
   }
 
+  private void givenHistoryCounts(Collection<String> branchUuids, Map<IssueCountDimensionKey, Integer> counts) {
+    Map<Integer, Long> totals = new LinkedHashMap<>();
+    List<IssueCountDimension> dimensions = new ArrayList<>(counts.size());
+    int id = 1;
+    for (Map.Entry<IssueCountDimensionKey, Integer> entry : counts.entrySet()) {
+      totals.put(id, entry.getValue().longValue());
+      dimensions.add(dimension(id, entry.getKey()));
+      id++;
+    }
+    when(issueCountHistoryRepository.findLatestDimensionCountsForBranches(dbSession, branchUuids)).thenReturn(totals);
+    when(issueDao.selectIssueCountDimensionsByIds(dbSession, List.copyOf(totals.keySet()))).thenReturn(dimensions);
+  }
+
+  private static IssueCountDimension dimension(int id, IssueCountDimensionKey key) {
+    return new IssueCountDimension(
+      id,
+      key.hotspotResolution(),
+      key.issueCodeScope(),
+      key.issueSeverity(),
+      key.issueStatus(),
+      key.status(),
+      key.issueType(),
+      key.ruleKey(),
+      key.maintainabilityRating(),
+      key.securityRating(),
+      key.reliabilityRating());
+  }
+
   private Map<IssueCountDimensionKey, Integer> capturedIssueCounts(EntityType entityType) {
     ArgumentCaptor<Map<IssueCountDimensionKey, Integer>> issueCountsCaptor = ArgumentCaptor.forClass(Map.class);
     verify(issueHistoryService).recordIssueHistory(
@@ -276,8 +349,8 @@ class RecordHistoryDelegateImplTest {
     return issueCountsCaptor.getValue();
   }
 
-  private static Stream<EntityType> historyEntityTypes() {
-    return Stream.of(EntityType.PROJECT_BRANCH, EntityType.APPLICATION, EntityType.PORTFOLIO);
+  private static Stream<EntityType> aggregatedEntityTypes() {
+    return Stream.of(EntityType.APPLICATION, EntityType.PORTFOLIO);
   }
 
   private List<Measure> capturedMeasures() {

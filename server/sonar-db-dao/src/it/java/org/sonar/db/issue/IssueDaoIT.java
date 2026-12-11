@@ -66,6 +66,7 @@ import org.sonar.db.protobuf.DbIssues;
 import org.sonar.db.rule.RuleDto;
 import org.sonar.db.rule.RuleTesting;
 import org.sonar.db.user.UserDto;
+import org.sonarsource.history.model.IssueCountDimension;
 import org.sonarsource.history.model.IssueCountDimensionKey;
 
 import static java.util.Arrays.asList;
@@ -529,6 +530,27 @@ class IssueDaoIT {
 
     assertThat(underTest.selectIssueCountDimensionsForBranches(db.getSession(), List.of(project.branchUuid()))).isEmpty();
     assertThat(underTest.selectIssueCountDimensionsForBranches(db.getSession(), List.of())).isEmpty();
+  }
+
+  @Test
+  void selectIssueCountDimensionsByIds_shouldReturnMatchingDimensionsAndIgnoreMissingIds() {
+    IssueCountDimensionKey bugKey = dimensionKey("MAIN", "MAJOR", "OPEN", "OPEN", RuleType.BUG, "java:S1234",
+      Map.of("RELIABILITY", "HIGH"));
+    IssueCountDimensionKey smellKey = dimensionKey("TEST", "MINOR", "FALSE_POSITIVE", "RESOLVED", RuleType.CODE_SMELL, "java:S5678",
+      Map.of("MAINTAINABILITY", "LOW", "SECURITY", "MEDIUM"));
+    IssueCountDimensionKey unselectedKey = dimensionKey("MAIN", "CRITICAL", "OPEN", "OPEN", RuleType.VULNERABILITY, "java:S9999",
+      Map.of("SECURITY", "BLOCKER"));
+
+    int bugDimId = insertIssueCountDimension(bugKey);
+    int smellDimId = insertIssueCountDimension(smellKey);
+    insertIssueCountDimension(unselectedKey);
+
+    assertThat(underTest.selectIssueCountDimensionsByIds(db.getSession(), List.of())).isEmpty();
+    assertThat(underTest.selectIssueCountDimensionsByIds(db.getSession(), List.of(bugDimId, smellDimId, -1)))
+      .extracting(IssueCountDimension::id, IssueCountDimension::key)
+      .containsExactlyInAnyOrder(
+        tuple(bugDimId, bugKey),
+        tuple(smellDimId, smellKey));
   }
 
   @Test
@@ -2470,6 +2492,24 @@ class IssueDaoIT {
   private static IssueCountDimensionKey dimensionKey(String codeScope, String severity, String issueStatus, String status, RuleType type, String ruleKey,
     Map<String, String> impacts) {
     return new IssueCountDimensionKey(null, codeScope, severity, issueStatus, status, type.getDbConstant(), ruleKey, impacts);
+  }
+
+  private int insertIssueCountDimension(IssueCountDimensionKey key) {
+    String hash = key.computeHash();
+    db.executeInsert("issue_count_dimensions",
+      "hotspot_resolution", key.hotspotResolution(),
+      "issue_code_scope", key.issueCodeScope(),
+      "issue_severity", key.issueSeverity(),
+      "issue_status", key.issueStatus(),
+      "status", key.status(),
+      "issue_type", key.issueType(),
+      "rule_key", key.ruleKey(),
+      "dimension_hash", hash,
+      "maintainability_rating", key.maintainabilityRating(),
+      "security_rating", key.securityRating(),
+      "reliability_rating", key.reliabilityRating());
+    return ((Number) db.selectFirst(db.getSession(),
+      "select id as \"id\" from issue_count_dimensions where dimension_hash = '" + hash + "'").get("id")).intValue();
   }
 
   private static IssueQueryParams buildSelectByBranchQuery(ComponentDto branch, boolean resolvedOnly, Long changedSince) {

@@ -36,6 +36,7 @@ import org.sonar.db.Pagination;
 import org.sonar.db.RowNotFoundException;
 import org.sonar.db.component.ComponentDto;
 import org.sonarsource.history.model.IssueCountByRule;
+import org.sonarsource.history.model.IssueCountDimension;
 import org.sonarsource.history.model.IssueCountDimensionKey;
 import org.sonarsource.history.model.IssueCountRule;
 
@@ -226,6 +227,10 @@ public class IssueDao implements Dao {
       }
     }
     return IssueCountByRule.toDimensionCounts(counts, rulesByUuid);
+  }
+
+  public List<IssueCountDimension> selectIssueCountDimensionsByIds(DbSession dbSession, Collection<Integer> dimensionIds) {
+    return executeLargeInputs(dimensionIds, mapper(dbSession)::selectIssueCountDimensionsByIds);
   }
 
   public AggregatedIssueStatsDto aggregateIssueStatsForBranchUuidAndRuleKey(DbSession dbSession,

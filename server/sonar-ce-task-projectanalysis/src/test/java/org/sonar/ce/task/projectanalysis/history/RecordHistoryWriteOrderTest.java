@@ -38,6 +38,7 @@ import org.sonarsource.history.model.EntityType;
 import org.sonarsource.history.model.MeasureHistoryRow;
 import org.sonarsource.history.model.MeasureKeyMapping;
 import org.sonarsource.history.server.db.HistoryDbClient;
+import org.sonarsource.history.server.db.repository.IssueCountHistoryRepository;
 import org.sonarsource.history.server.db.repository.MeasureHistoryRepository;
 import org.sonarsource.history.server.db.repository.MeasureKeyMappingRepository;
 import org.sonarsource.history.server.service.IssueCountHistoryRecordingService;
@@ -66,23 +67,25 @@ class RecordHistoryWriteOrderTest {
     when(core.issueDao()).thenReturn(issues);
     when(core.measureDao()).thenReturn(measures);
     when(core.metricDao()).thenReturn(metrics);
-    when(issues.selectIssueCountDimensionsForBranches(any(), any())).thenReturn(Map.of());
     when(measures.selectByComponentUuid(coreSession, "portfolio")).thenReturn(Optional.of(values));
     when(metrics.selectByKeys(eq(coreSession), any())).thenReturn(List.of(
       new MetricDto().setKey("ncloc").setValueType("INT"), new MetricDto().setKey("lines").setValueType("INT")));
 
     HistoryDbClient history = mock(HistoryDbClient.class);
     DbSession historySession = mock(DbSession.class);
+    IssueCountHistoryRepository issueCounts = mock(IssueCountHistoryRepository.class);
     MeasureHistoryRepository rows = mock(MeasureHistoryRepository.class);
     MeasureKeyMappingRepository keys = mock(MeasureKeyMappingRepository.class);
     when(history.openReadWriteSessionWithBatchMode()).thenReturn(historySession);
+    when(history.issueCountHistoryRepository()).thenReturn(issueCounts);
+    when(issueCounts.findLatestDimensionCountsForBranches(any(), any())).thenReturn(Map.of());
     when(history.measureHistoryRepository()).thenReturn(rows);
     when(history.measureKeyMappingRepository()).thenReturn(keys);
     when(keys.findByMetricNames(any(), any())).thenReturn(Set.of(
       new MeasureKeyMapping(1, "ncloc", "INT"), new MeasureKeyMapping(17, "lines", "INT")));
     when(rows.findLatestMeasureValuesForEntity(any(), any(), any())).thenReturn(Map.of());
     var recorder = new MeasuresHistoryRecordingService(history, List.of(key -> true));
-    var delegate = new RecordHistoryDelegateImpl(core, mock(IssueCountHistoryRecordingService.class), recorder,
+    var delegate = new RecordHistoryDelegateImpl(core, history, mock(IssueCountHistoryRecordingService.class), recorder,
       mock(IssueTtrHistoryRecorder.class), mock(ScaTtrHistoryRecorder.class));
 
     for (boolean reverse : List.of(false, true)) {
