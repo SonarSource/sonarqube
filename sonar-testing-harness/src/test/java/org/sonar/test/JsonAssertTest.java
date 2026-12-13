@@ -35,8 +35,9 @@ public class JsonAssertTest {
   public void isSimilarAs_strings() {
     assertJson("{}").isSimilarTo("{}");
 
+    JsonAssert jsonAssert = assertJson("{}");
     try {
-      assertJson("{}").isSimilarTo("[]");
+      jsonAssert.isSimilarTo("[]");
       fail();
     } catch (ComparisonFailure error) {
       assertThat(error.getMessage()).isEqualTo("Not a super-set of expected JSON - expected:<[[]]> but was:<[{}]>");

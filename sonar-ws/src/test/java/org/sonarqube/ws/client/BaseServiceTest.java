@@ -19,6 +19,7 @@
  */
 package org.sonarqube.ws.client;
 
+import com.google.protobuf.Parser;
 import org.junit.Test;
 import org.sonarqube.ws.MediaTypes;
 import org.sonarqube.ws.Testing;
@@ -76,8 +77,9 @@ public class BaseServiceTest {
         GetRequest get = new GetRequest(path("issue")).setParam("key", "ABC");
         when(wsConnector.call(get)).thenReturn(new MockWsResponse().setCode(403).setRequestUrl("https://local/foo").setContent("error"));
 
+        Parser<Testing.Fake> parser = Testing.Fake.parser();
         try {
-          call(get, Testing.Fake.parser());
+          call(get, parser);
           fail();
         } catch (HttpException e) {
           assertThat(e.code()).isEqualTo(403);
@@ -95,8 +97,9 @@ public class BaseServiceTest {
         GetRequest get = new GetRequest(path("issue")).setParam("key", "ABC");
         when(wsConnector.call(get)).thenReturn(MockWsResponse.createJson("{}").setRequestUrl("http://local/api/issues/issue?key=ABC"));
 
+        Parser<Testing.Fake> parser = Testing.Fake.parser();
         try {
-          call(get, Testing.Fake.parser());
+          call(get, parser);
           fail();
         } catch (IllegalStateException e) {
           assertThat(e).hasMessage("Fail to parse protobuf response of http://local/api/issues/issue?key=ABC");

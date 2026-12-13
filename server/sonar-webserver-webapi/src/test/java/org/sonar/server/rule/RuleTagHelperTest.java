@@ -24,6 +24,7 @@ import org.junit.Test;
 import org.sonar.db.rule.RuleDto;
 
 import java.util.Collections;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.fail;
@@ -61,8 +62,9 @@ public class RuleTagHelperTest {
     assertThat(rule.getTags()).containsOnly("java8", "security");
     assertThat(changed).isTrue();
 
+    Set<String> invalidTags = Sets.newHashSet("Java Eight");
     try {
-      RuleTagHelper.applyTags(rule, Sets.newHashSet("Java Eight"));
+      RuleTagHelper.applyTags(rule, invalidTags);
       fail();
     } catch (IllegalArgumentException e) {
       assertThat(e.getMessage()).startsWith("Entry 'Java Eight' is invalid");
