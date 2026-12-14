@@ -33,7 +33,6 @@ import org.sonar.server.es.IndexType;
 import static org.apache.commons.lang3.RandomStringUtils.secure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Fail.fail;
 
 @RunWith(DataProviderRunner.class)
 public class AuthorizationDocTest {
@@ -147,18 +146,12 @@ public class AuthorizationDocTest {
 
     boolean authAllowAnyone = doc.getField("auth_allowAnyone");
     assertThat(authAllowAnyone).isTrue();
-    try {
-      doc.getField("auth_userIds");
-      fail("should have thrown IllegalStateException");
-    } catch (IllegalStateException e) {
-      assertThat(e).hasMessage("Field auth_userIds not specified in query options");
-    }
-    try {
-      doc.getField("auth_groupUuids");
-      fail("should have thrown IllegalStateException");
-    } catch (IllegalStateException e) {
-      assertThat(e).hasMessage("Field auth_groupUuids not specified in query options");
-    }
+    assertThatThrownBy(() -> doc.getField("auth_userIds"))
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessage("Field auth_userIds not specified in query options");
+    assertThatThrownBy(() -> doc.getField("auth_groupUuids"))
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessage("Field auth_groupUuids not specified in query options");
   }
 
   @DataProvider

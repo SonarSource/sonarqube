@@ -37,7 +37,7 @@ import org.sonar.server.qualityprofile.QPMeasureData;
 import org.sonar.server.qualityprofile.QualityProfile;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.sonar.api.measures.CoreMetrics.QUALITY_PROFILES;
 import static org.sonar.api.measures.CoreMetrics.QUALITY_PROFILES_KEY;
 import static org.sonar.ce.task.projectanalysis.component.Component.Type.DIRECTORY;
@@ -117,13 +117,8 @@ public class ComputeQProfileMeasureStepTest {
     QualityProfile qpJava = createQProfile(QP_NAME_1, LANGUAGE_KEY_1);
     analysisMetadataHolder.setQProfilesByLanguage(ImmutableMap.of(LANGUAGE_KEY_1, qpJava));
 
-    try {
-      underTest.execute(new TestComputationStepContext());
-      fail("Expected exception");
-    } catch (Exception e) {
-      assertThat(e).hasCause(new IllegalStateException("Report contains a file with language 'php' but no matching quality profile"));
-    }
-
+    assertThatThrownBy(() -> underTest.execute(new TestComputationStepContext()))
+      .hasCause(new IllegalStateException("Report contains a file with language 'php' but no matching quality profile"));
   }
 
   private static QualityProfile createQProfile(String qpName, String languageKey) {

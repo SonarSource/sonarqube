@@ -49,7 +49,6 @@ import static org.apache.commons.lang3.time.DateUtils.addDays;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.sonar.api.issue.Issue.RESOLUTION_FALSE_POSITIVE;
@@ -122,12 +121,9 @@ class IssueWorkflowForCodeQualityIssuesTest {
   @Test
   void outTransitionsKeys_whenUnknownStatus_shouldThrowException() {
     DefaultIssue issue = new DefaultIssue().setStatus("xxx");
-    try {
-      underTest.outTransitionsKeys(issue);
-      fail();
-    } catch (IllegalArgumentException e) {
-      assertThat(e).hasMessage("Unknown status: xxx");
-    }
+    assertThatThrownBy(() -> underTest.outTransitionsKeys(issue))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessage("Unknown status: xxx");
   }
 
   @Test

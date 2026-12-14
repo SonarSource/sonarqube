@@ -41,7 +41,6 @@ import static java.util.Collections.emptySet;
 import static java.util.stream.Collectors.toSet;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.fail;
 
 class DataChangeIT {
 
@@ -502,12 +501,9 @@ class DataChangeIT {
         massUpdate.execute((row, update) -> false);
       }
     };
-    try {
-      change.execute();
-      fail();
-    } catch (IllegalStateException e) {
-      assertThat(e).hasMessage("SELECT or UPDATE requests are not defined");
-    }
+    assertThatThrownBy(change::execute)
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessage("SELECT or UPDATE requests are not defined");
   }
 
   @Test

@@ -32,6 +32,7 @@ import org.sonar.ce.configuration.CeConfiguration;
 import org.sonar.ce.queue.InternalCeQueue;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
@@ -65,12 +66,7 @@ public class CeCleaningSchedulerImplTest {
     Error expected = new Error("faking Error thrown by cancelWornOuts");
     doThrow(expected).when(mockedInternalCeQueue).resetTasksWithUnknownWorkerUUIDs(any());
 
-    try {
-      underTest.startScheduling();
-      fail("the error should have been thrown");
-    } catch (Error e) {
-      assertThat(e).isSameAs(expected);
-    }
+    assertThatThrownBy(underTest::startScheduling).isSameAs(expected);
     verify(mockedInternalCeQueue).resetTasksWithUnknownWorkerUUIDs(any());
   }
 

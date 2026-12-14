@@ -65,7 +65,6 @@ import static java.util.stream.IntStream.rangeClosed;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.entry;
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -1548,13 +1547,10 @@ class RuleIndexIT {
   @Test
   void fail_sort_by_language() {
     RuleQuery query = new RuleQuery();
-    try {
-      // Sorting on a field not tagged as sortable
-      query.setSortField(RuleIndexDefinition.FIELD_RULE_LANGUAGE);
-      fail();
-    } catch (IllegalStateException e) {
-      assertThat(e).hasMessage("Field 'lang' is not sortable");
-    }
+    // Sorting on a field not tagged as sortable
+    assertThatThrownBy(() -> query.setSortField(RuleIndexDefinition.FIELD_RULE_LANGUAGE))
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessage("Field 'lang' is not sortable");
   }
 
   @Test

@@ -56,7 +56,6 @@ import static java.util.Arrays.asList;
 import static java.util.Collections.emptyMap;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
@@ -281,12 +280,9 @@ public class InternalCeQueueImplIT {
 
     InternalCeQueueImpl internalCeQueue = new InternalCeQueueImpl(system2, db.getDbClient(), null, queueStatusMock, null, null, nodeInformation);
 
-    try {
-      internalCeQueue.remove(task, CeActivityDto.Status.SUCCESS, null, null);
-      fail("remove should have thrown a IllegalStateException");
-    } catch (IllegalStateException e) {
-      verify(queueStatusMock).addSuccess(anyLong());
-    }
+    assertThatThrownBy(() -> internalCeQueue.remove(task, CeActivityDto.Status.SUCCESS, null, null))
+      .isInstanceOf(IllegalStateException.class);
+    verify(queueStatusMock).addSuccess(anyLong());
   }
 
   @Test
@@ -298,12 +294,9 @@ public class InternalCeQueueImplIT {
     db.commit();
     InternalCeQueueImpl internalCeQueue = new InternalCeQueueImpl(system2, db.getDbClient(), null, queueStatusMock, null, null, nodeInformation);
 
-    try {
-      internalCeQueue.remove(task, CeActivityDto.Status.FAILED, null, null);
-      fail("remove should have thrown a IllegalStateException");
-    } catch (IllegalStateException e) {
-      verify(queueStatusMock).addError(anyLong());
-    }
+    assertThatThrownBy(() -> internalCeQueue.remove(task, CeActivityDto.Status.FAILED, null, null))
+      .isInstanceOf(IllegalStateException.class);
+    verify(queueStatusMock).addError(anyLong());
   }
 
   @Test

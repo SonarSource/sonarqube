@@ -85,12 +85,9 @@ class ComponentTreeBuilderTest {
             .setType(type)
             .setProjectRelativePath("src")
             .setLines(1));
-          try {
-            call(project, NO_SCM_BASE_PATH, SOME_PROJECT_ATTRIBUTES);
-            fail("Should have thrown a IllegalArgumentException");
-          } catch (IllegalArgumentException e) {
-            assertThat(e).hasMessage("Unsupported component type '" + type + "'");
-          }
+          assertThatThrownBy(() -> call(project, NO_SCM_BASE_PATH, SOME_PROJECT_ATTRIBUTES))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Unsupported component type '" + type + "'");
         });
   }
 
@@ -102,12 +99,9 @@ class ComponentTreeBuilderTest {
       .forEach(
         type -> {
           ScannerReport.Component component = newBuilder().setType(type).build();
-          try {
-            call(component);
-            fail("Should have thrown a IllegalArgumentException");
-          } catch (IllegalArgumentException e) {
-            assertThat(e).hasMessage("Expected root component of type 'PROJECT'");
-          }
+          assertThatThrownBy(() -> call(component))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Expected root component of type 'PROJECT'");
         });
   }
 

@@ -42,7 +42,6 @@ import org.sonar.server.property.InternalProperties;
 import static org.apache.commons.lang3.RandomStringUtils.secure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -176,14 +175,11 @@ public class ServerIdManagerIT {
     mockChecksumOf(WITH_DATABASE_ID_SERVER_ID, CHECKSUM_1);
     when(nodeInformation.isStartupLeader()).thenReturn(false);
 
-    try {
-      test(SERVER);
-      fail("An ISE should have been raised");
-    } catch (IllegalStateException e) {
-      assertThat(e.getMessage()).isEqualTo("Server ID is invalid");
-      // no changes
-      verifyDb(dbChecksum);
-    }
+    assertThatThrownBy(() -> test(SERVER))
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessage("Server ID is invalid");
+    // no changes
+    verifyDb(dbChecksum);
   }
 
   @Test
@@ -217,14 +213,11 @@ public class ServerIdManagerIT {
     insertChecksum(dbChecksum);
     mockChecksumOf(WITH_DATABASE_ID_SERVER_ID, CHECKSUM_1);
 
-    try {
-      test(SERVER);
-      fail("An ISE should have been raised");
-    } catch (IllegalStateException e) {
-      assertThat(e.getMessage()).isEqualTo("Server ID is invalid");
-      // no changes
-      verifyDb(dbChecksum);
-    }
+    assertThatThrownBy(() -> test(SERVER))
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessage("Server ID is invalid");
+    // no changes
+    verifyDb(dbChecksum);
   }
 
   private void expectEmptyServerIdException(ThrowingCallable callback) {

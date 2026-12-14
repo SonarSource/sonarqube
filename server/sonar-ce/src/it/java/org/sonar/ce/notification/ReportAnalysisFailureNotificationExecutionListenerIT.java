@@ -54,7 +54,6 @@ import static java.util.Collections.singleton;
 import static org.apache.commons.lang3.RandomStringUtils.secure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.mock;
@@ -179,13 +178,10 @@ public class ReportAnalysisFailureNotificationExecutionListenerIT {
           .thenReturn(true);
 
         Duration randomDuration = randomDuration();
-        try {
-          underTest.onEnd(ceTaskMock, CeActivityDto.Status.FAILED, randomDuration, ceTaskResultMock, throwableMock);
-
-          fail("An IllegalArgumentException should have been thrown for component " + component);
-        } catch (IllegalStateException e) {
-          assertThat(e.getMessage()).isIn("Could not find project uuid " + component.uuid(), "Could not find a branch with uuid " + component.uuid());
-        }
+        assertThatThrownBy(() -> underTest.onEnd(ceTaskMock, CeActivityDto.Status.FAILED, randomDuration, ceTaskResultMock, throwableMock))
+          .isInstanceOf(IllegalStateException.class)
+          .extracting(Throwable::getMessage)
+          .isIn("Could not find project uuid " + component.uuid(), "Could not find a branch with uuid " + component.uuid());
       });
   }
 

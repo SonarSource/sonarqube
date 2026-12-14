@@ -74,7 +74,6 @@ import static java.util.Arrays.stream;
 import static java.util.Optional.of;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -183,12 +182,9 @@ public class UpdateVisibilityActionIT {
     Stream.of("PUBLIC", "pUBliC", "PRIVATE", "PrIVAtE")
       .forEach(visibility -> {
         request.setParam(PARAM_VISIBILITY, visibility);
-        try {
-          request.execute();
-          fail("An exception should have been raised");
-        } catch (IllegalArgumentException e) {
-          assertThat(e.getMessage()).isEqualTo(format("Value of parameter '%s' (%s) must be one of: [private, public]", PARAM_VISIBILITY, visibility));
-        }
+        assertThatThrownBy(request::execute)
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessage(format("Value of parameter '%s' (%s) must be one of: [private, public]", PARAM_VISIBILITY, visibility));
       });
   }
 
@@ -226,12 +222,9 @@ public class UpdateVisibilityActionIT {
         request.setParam(PARAM_PROJECT, nonRootComponent.getKey())
           .setParam(PARAM_VISIBILITY, randomVisibility);
 
-        try {
-          request.execute();
-          fail("a BadRequestException should have been raised");
-        } catch (BadRequestException e) {
-          assertThat(e.getMessage()).isEqualTo("Component must be a project, a portfolio or an application");
-        }
+        assertThatThrownBy(request::execute)
+          .isInstanceOf(BadRequestException.class)
+          .hasMessage("Component must be a project, a portfolio or an application");
       });
   }
 

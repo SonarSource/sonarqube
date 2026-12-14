@@ -23,8 +23,7 @@ import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 import org.junit.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Fail.fail;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class FieldAwareTest {
 
@@ -42,14 +41,9 @@ public class FieldAwareTest {
       c.accept(underTest, "notIndexType");
       // fails whatever the case
       Stream.of("indexType", "indextype", "InDexType", "INDEXTYPE")
-        .forEach(illegalFieldName -> {
-          try {
-            c.accept(underTest, illegalFieldName);
-            fail("should have thrown a IllegalArgumentException");
-          } catch (IllegalArgumentException e) {
-            assertThat(e).hasMessage("indexType is a reserved field name");
-          }
-        });
+        .forEach(illegalFieldName -> assertThatThrownBy(() -> c.accept(underTest, illegalFieldName))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessage("indexType is a reserved field name"));
     });
   }
 

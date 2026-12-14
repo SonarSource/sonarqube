@@ -49,7 +49,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -434,13 +433,11 @@ public class RootFilterTest {
 
   private static HttpServletRequest mockRequestWithBody() {
     HttpServletRequest httpServletRequest = mock(HttpServletRequest.class);
-    try {
+    assertThatCode(() -> {
       StringReader stringReader = new StringReader(PAYLOAD);
       BufferedReader bufferedReader = new BufferedReader(stringReader);
       when(httpServletRequest.getReader()).thenReturn(bufferedReader);
-    } catch (IOException e) {
-      fail("mockRequest threw an exception: " + e.getMessage());
-    }
+    }).doesNotThrowAnyException();
     return httpServletRequest;
   }
 

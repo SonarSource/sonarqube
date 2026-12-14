@@ -33,7 +33,6 @@ import org.sonar.ce.task.telemetry.MutableStepsTelemetryHolder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.doNothing;
@@ -162,16 +161,12 @@ public class ComputationStepExecutorTest {
       ChangeLogLevel logLevel3 = new ChangeLogLevel(step3.getClass(), LoggerLevel.INFO)) {
 
       ComputationStepExecutor underTest = new ComputationStepExecutor(mockComputationSteps(step1, step2, step3), taskInterrupter);
-      try {
-        underTest.execute();
-        fail("a RuntimeException should have been thrown");
-      } catch (RuntimeException e) {
-        List<String> infoLogs = logTester.logs(Level.INFO);
-        assertThat(infoLogs).hasSize(3);
-        assertThat(infoLogs.get(0)).contains("Step One | foo=100 | bar=20 | status=SUCCESS | time=");
-        assertThat(infoLogs.get(1)).contains("Step Two | foo=50 | baz=10 | status=SUCCESS | time=");
-        assertThat(infoLogs.get(2)).contains("Step Three | donut=crash | status=FAILED | time=");
-      }
+      assertThatThrownBy(underTest::execute).isInstanceOf(RuntimeException.class);
+      List<String> infoLogs = logTester.logs(Level.INFO);
+      assertThat(infoLogs).hasSize(3);
+      assertThat(infoLogs.get(0)).contains("Step One | foo=100 | bar=20 | status=SUCCESS | time=");
+      assertThat(infoLogs.get(1)).contains("Step Two | foo=50 | baz=10 | status=SUCCESS | time=");
+      assertThat(infoLogs.get(2)).contains("Step Three | donut=crash | status=FAILED | time=");
     }
   }
 
@@ -237,14 +232,9 @@ public class ComputationStepExecutorTest {
 
     ComputationStepExecutor underTest = new ComputationStepExecutor(mockComputationSteps(computationStep1, computationStep2), taskInterrupter,
       stepsTelemetryHolder, listener);
-    try {
-      underTest.execute();
-      fail("exception toBeThrown should have been raised");
-    } catch (RuntimeException e) {
-      assertThat(e).isSameAs(toBeThrown);
-      verify(listener).finished(false);
-      verifyNoMoreInteractions(listener);
-    }
+    assertThatThrownBy(underTest::execute).isSameAs(toBeThrown);
+    verify(listener).finished(false);
+    verifyNoMoreInteractions(listener);
   }
 
   @Test
@@ -275,12 +265,7 @@ public class ComputationStepExecutorTest {
       .when(taskInterrupter)
       .check(currentThread);
 
-    try {
-      underTest.execute();
-      fail("execute should have thrown an exception");
-    } catch (Exception e) {
-      assertThat(e).isSameAs(exception);
-    }
+    assertThatThrownBy(underTest::execute).isSameAs(exception);
   }
 
   @Test

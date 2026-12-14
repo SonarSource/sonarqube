@@ -42,7 +42,7 @@ import org.sonar.server.platform.db.migration.history.MigrationHistory;
 import static com.google.common.base.Preconditions.checkState;
 import static java.util.Arrays.asList;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -85,17 +85,14 @@ class MigrationStepsExecutorImplTest {
     List<RegisteredMigrationStep> steps = asList(registeredStepOf(1, MigrationStep1.class));
 
     ((SpringComponentContainer) migrationContainer).startComponents();
-    try {
-      underTest.execute(steps, migrationStatusListener);
-      fail("execute should have thrown a IllegalStateException");
-    } catch (IllegalStateException e) {
-      assertThat(e).hasMessage("Unable to load component " + MigrationStep1.class);
-    } finally {
-      verifyNoInteractions(migrationStatusListener);
-      assertThat(logTester.logs()).hasSize(2);
-      assertLogLevel(Level.INFO, "Executing 5 DB migrations...");
-      assertLogLevel(Level.ERROR, "Executed 2/5 DB migrations: failure | time=");
-    }
+    assertThatThrownBy(() -> underTest.execute(steps, migrationStatusListener))
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessage("Unable to load component " + MigrationStep1.class);
+
+    verifyNoInteractions(migrationStatusListener);
+    assertThat(logTester.logs()).hasSize(2);
+    assertLogLevel(Level.INFO, "Executing 5 DB migrations...");
+    assertLogLevel(Level.ERROR, "Executed 2/5 DB migrations: failure | time=");
   }
 
   private void assertLogLevel(Level level, String... expected) {
@@ -151,23 +148,20 @@ class MigrationStepsExecutorImplTest {
       registeredStepOf(3, MigrationStep3.class));
 
     ((SpringComponentContainer) migrationContainer).startComponents();
-    try {
-      underTest.execute(steps, migrationStatusListener);
-      fail("a MigrationStepExecutionException should have been thrown");
-    } catch (MigrationStepExecutionException e) {
-      assertThat(e).hasMessage("Execution of migration step #2 '2-SqlExceptionFailingMigrationStep' failed");
-      assertThat(e).hasCause(SqlExceptionFailingMigrationStep.THROWN_EXCEPTION);
-    } finally {
-      assertThat(logTester.logs()).hasSize(6);
-      assertLogLevel(Level.INFO,
-        "Executing 5 DB migrations...",
-        "3/5 #1 '1-MigrationStep2'...",
-        "3/5 #1 '1-MigrationStep2': success | time=",
-        "3/5 #2 '2-SqlExceptionFailingMigrationStep'...");
-      assertLogLevel(Level.ERROR,
-        "3/5 #2 '2-SqlExceptionFailingMigrationStep': failure | time=",
-        "Executed 2/5 DB migrations: failure | time=");
-    }
+    assertThatThrownBy(() -> underTest.execute(steps, migrationStatusListener))
+      .isInstanceOf(MigrationStepExecutionException.class)
+      .hasMessage("Execution of migration step #2 '2-SqlExceptionFailingMigrationStep' failed")
+      .hasCause(SqlExceptionFailingMigrationStep.THROWN_EXCEPTION);
+
+    assertThat(logTester.logs()).hasSize(6);
+    assertLogLevel(Level.INFO,
+      "Executing 5 DB migrations...",
+      "3/5 #1 '1-MigrationStep2'...",
+      "3/5 #1 '1-MigrationStep2': success | time=",
+      "3/5 #2 '2-SqlExceptionFailingMigrationStep'...");
+    assertLogLevel(Level.ERROR,
+      "3/5 #2 '2-SqlExceptionFailingMigrationStep': failure | time=",
+      "Executed 2/5 DB migrations: failure | time=");
     verify(migrationStatusListener, times(1)).onMigrationStepCompleted();
   }
 
@@ -181,14 +175,11 @@ class MigrationStepsExecutorImplTest {
       registeredStepOf(3, MigrationStep3.class));
 
     ((SpringComponentContainer) migrationContainer).startComponents();
-    try {
-      underTest.execute(steps, migrationStatusListener);
-      fail("should throw MigrationStepExecutionException");
-    } catch (MigrationStepExecutionException e) {
-      assertThat(e).hasMessage("Execution of migration step #2 '2-RuntimeExceptionFailingMigrationStep' failed");
-      assertThat(e.getCause()).isSameAs(RuntimeExceptionFailingMigrationStep.THROWN_EXCEPTION);
-      verify(migrationStatusListener, times(1)).onMigrationStepCompleted();
-    }
+    assertThatThrownBy(() -> underTest.execute(steps, migrationStatusListener))
+      .isInstanceOf(MigrationStepExecutionException.class)
+      .hasMessage("Execution of migration step #2 '2-RuntimeExceptionFailingMigrationStep' failed")
+      .cause().isSameAs(RuntimeExceptionFailingMigrationStep.THROWN_EXCEPTION);
+    verify(migrationStatusListener, times(1)).onMigrationStepCompleted();
   }
 
   private static RegisteredMigrationStep registeredStepOf(int migrationNumber, Class<? extends MigrationStep> migrationStep1Class) {

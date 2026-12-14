@@ -26,7 +26,6 @@ import org.sonar.ce.task.projectanalysis.component.ViewsComponent;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
 import static org.sonar.ce.task.projectanalysis.component.ReportComponent.builder;
 
 public class MutableMovedFilesRepositoryImplTest {
@@ -59,14 +58,9 @@ public class MutableMovedFilesRepositoryImplTest {
   @Test
   public void setOriginalFile_throws_IAE_when_type_is_no_FILE() {
     for (Component component : COMPONENTS_EXCEPT_FILE) {
-      try {
-        underTest.setOriginalFile(component, SOME_ORIGINAL_FILE);
-        fail("should have raised a NPE");
-      } catch (IllegalArgumentException e) {
-        assertThat(e)
-          .isInstanceOf(IllegalArgumentException.class)
-          .hasMessage("file must be of type FILE");
-      }
+      assertThatThrownBy(() -> underTest.setOriginalFile(component, SOME_ORIGINAL_FILE))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("file must be of type FILE");
     }
   }
 

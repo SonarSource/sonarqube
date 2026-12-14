@@ -47,8 +47,8 @@ import org.springframework.lang.Nullable;
 import static java.lang.String.format;
 import static java.util.Objects.requireNonNullElse;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
@@ -308,15 +308,13 @@ public class GithubWebhookAuthenticationIT {
 
   private static HttpRequest mockRequest(@Nullable String payload, @Nullable String gitHubSignature) {
     HttpRequest request = mock(HttpRequest.class, Mockito.RETURNS_DEEP_STUBS);
-    try {
+    assertThatCode(() -> {
       StringReader stringReader = new StringReader(requireNonNullElse(payload, ""));
       BufferedReader bufferedReader = new BufferedReader(stringReader);
       when(request.getReader()).thenReturn(bufferedReader);
       when(request.getHeader(GITHUB_SIGNATURE_HEADER)).thenReturn(gitHubSignature);
       when(request.getHeader(GITHUB_APP_ID_HEADER)).thenReturn(APP_ID);
-    } catch (IOException e) {
-      fail("mockRequest threw an exception: " + e.getMessage());
-    }
+    }).doesNotThrowAnyException();
     return request;
   }
 

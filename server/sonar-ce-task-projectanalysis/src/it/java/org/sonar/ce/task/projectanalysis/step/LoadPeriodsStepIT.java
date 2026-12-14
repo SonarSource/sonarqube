@@ -61,7 +61,7 @@ import org.sonar.server.project.Project;
 import static org.apache.commons.lang3.RandomStringUtils.secure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -443,13 +443,9 @@ public class LoadPeriodsStepIT extends BaseStepTest {
 
   private void verifyFailWithInvalidValueMessageException(String propertyValue, String debugLog, String... otherDebugLogs) {
     TestComputationStepContext context = new TestComputationStepContext();
-    try {
-      underTest.execute(context);
-      fail("a Message Exception should have been thrown");
-    } catch (MessageException e) {
-      verifyInvalidValueMessage(e, propertyValue);
-      verifyDebugLogs(debugLog, otherDebugLogs);
-    }
+    MessageException e = catchThrowableOfType(MessageException.class, () -> underTest.execute(context));
+    verifyInvalidValueMessage(e, propertyValue);
+    verifyDebugLogs(debugLog, otherDebugLogs);
   }
 
   @DataProvider

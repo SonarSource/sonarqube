@@ -31,8 +31,8 @@ import org.sonar.ce.taskprocessor.CeWorker;
 import org.sonar.ce.taskprocessor.CeWorkerFactory;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -84,21 +84,16 @@ public class StandaloneCeDistributedInformationTest {
 
     IntStream.range(0, 5 + Math.abs(new Random().nextInt(50)))
       .forEach(i -> {
-        try {
+        assertThatCode(() -> {
           assertThat(lock.tryLock()).isTrue();
           assertThat(lock.tryLock(1, TimeUnit.MINUTES)).isTrue();
           lock.lock();
           lock.lockInterruptibly();
           lock.unlock();
-        } catch (InterruptedException e) {
-          fail("no InterruptedException should be thrown");
-        }
-        try {
-          lock.newCondition();
-          fail("a UnsupportedOperationException should have been thrown");
-        } catch (UnsupportedOperationException e) {
-          assertThat(e.getMessage()).isEqualTo("newCondition not supported");
-        }
+        }).doesNotThrowAnyException();
+        assertThatThrownBy(lock::newCondition)
+          .isInstanceOf(UnsupportedOperationException.class)
+          .hasMessage("newCondition not supported");
       });
   }
 }

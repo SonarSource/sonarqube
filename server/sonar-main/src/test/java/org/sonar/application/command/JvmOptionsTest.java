@@ -44,7 +44,6 @@ import static java.lang.String.valueOf;
 import static org.apache.commons.lang3.RandomStringUtils.secure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
 
 @RunWith(DataProviderRunner.class)
 public class JvmOptionsTest {
@@ -173,12 +172,9 @@ public class JvmOptionsTest {
     JvmOptions jvmOptions = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
 
     for (String optionOverride : optionOverrides) {
-      try {
-        jvmOptions.add(optionOverride);
-        fail("an MessageException should have been thrown");
-      } catch (MessageException e) {
-        assertThat(e.getMessage()).isEqualTo("a JVM option can't overwrite mandatory JVM options. " + optionOverride + " overwrites " + randomPrefix + randomValue);
-      }
+      assertThatThrownBy(() -> jvmOptions.add(optionOverride))
+        .isInstanceOf(MessageException.class)
+        .hasMessage("a JVM option can't overwrite mandatory JVM options. " + optionOverride + " overwrites " + randomPrefix + randomValue);
     }
   }
 
@@ -277,14 +273,10 @@ public class JvmOptionsTest {
     for (String optionOverride : optionOverrides) {
       properties.put(randomPropertyName, optionOverride);
       Props props = new Props(properties);
-      try {
-        jvmOptions.addFromMandatoryProperty(props, randomPropertyName);
-        fail("an MessageException should have been thrown");
-      } catch (MessageException e) {
-        assertThat(e.getMessage())
-          .isEqualTo("a JVM option can't overwrite mandatory JVM options. " +
-            "The following JVM options defined by property '" + randomPropertyName + "' are invalid: " + optionOverride + " overwrites " + randomPrefix + randomValue);
-      }
+      assertThatThrownBy(() -> jvmOptions.addFromMandatoryProperty(props, randomPropertyName))
+        .isInstanceOf(MessageException.class)
+        .hasMessage("a JVM option can't overwrite mandatory JVM options. " +
+          "The following JVM options defined by property '" + randomPropertyName + "' are invalid: " + optionOverride + " overwrites " + randomPrefix + randomValue);
     }
   }
 

@@ -27,7 +27,6 @@ import org.sonar.process.ProcessId;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Fail.fail;
 import static org.sonar.process.logging.LogLevelConfig.newBuilder;
 
 public class LogLevelConfigTest {
@@ -183,11 +182,7 @@ public class LogLevelConfigTest {
   }
 
   private static void expectUnsupportedOperationException(Runnable runnable) {
-    try {
-      runnable.run();
-      fail("a UnsupportedOperationException should have been raised");
-    } catch (Exception e) {
-      assertThat(e).isInstanceOf(UnsupportedOperationException.class);
-    }
+    assertThatThrownBy(runnable::run)
+      .isInstanceOf(UnsupportedOperationException.class);
   }
 }

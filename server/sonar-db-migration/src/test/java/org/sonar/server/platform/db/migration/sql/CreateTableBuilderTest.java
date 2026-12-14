@@ -37,7 +37,6 @@ import org.sonar.server.platform.db.migration.def.TinyIntColumnDef;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 import static org.sonar.server.platform.db.migration.def.BigIntegerColumnDef.newBigIntegerColumnDefBuilder;
 import static org.sonar.server.platform.db.migration.def.BlobColumnDef.newBlobColumnDefBuilder;
@@ -183,14 +182,9 @@ public class CreateTableBuilderTest {
       newBlobColumnDefBuilder().setColumnName("id").build()
     };
     Arrays.stream(columnDefs)
-      .forEach(columnDef -> {
-        try {
-          underTest.addPkColumn(columnDef, AUTO_INCREMENT);
-          fail("A IllegalArgumentException should have been raised");
-        } catch (IllegalArgumentException e) {
-          assertThat(e).hasMessage("Auto increment column must either be BigInteger, Integer, or SmallInt");
-        }
-      });
+      .forEach(columnDef -> assertThatThrownBy(() -> underTest.addPkColumn(columnDef, AUTO_INCREMENT))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Auto increment column must either be BigInteger, Integer, or SmallInt"));
   }
 
   @Test
@@ -201,14 +195,9 @@ public class CreateTableBuilderTest {
       newBigIntegerColumnDefBuilder().setColumnName("id").build()
     };
     Arrays.stream(columnDefs)
-      .forEach(columnDef -> {
-        try {
-          underTest.addPkColumn(columnDef, AUTO_INCREMENT);
-          fail("A IllegalArgumentException should have been raised");
-        } catch (IllegalArgumentException e) {
-          assertThat(e).hasMessage("Auto increment column can't be nullable");
-        }
-      });
+      .forEach(columnDef -> assertThatThrownBy(() -> underTest.addPkColumn(columnDef, AUTO_INCREMENT))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Auto increment column can't be nullable"));
   }
 
   @Test

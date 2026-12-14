@@ -19,11 +19,11 @@
  */
 package org.sonar.db.qualityprofile;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.sonar.api.rule.RuleKey;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.sonar.db.qualityprofile.QualityProfileTesting.newQualityProfileDto;
 
 class ActiveRuleKeyTest {
@@ -58,12 +58,9 @@ class ActiveRuleKeyTest {
 
   @Test
   void parse_fail_when_less_than_three_colons() {
-    try {
-      ActiveRuleKey.parse("P1:xoo");
-      Assertions.fail();
-    } catch (IllegalArgumentException e) {
-      assertThat(e).hasMessage("Bad format of activeRule key: P1:xoo");
-    }
+    assertThatThrownBy(() -> ActiveRuleKey.parse("P1:xoo"))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessage("Bad format of activeRule key: P1:xoo");
   }
 
   @Test

@@ -28,7 +28,6 @@ import static com.google.common.base.Strings.repeat;
 import static org.apache.commons.lang3.RandomStringUtils.secure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
 import static org.sonar.ce.task.projectanalysis.component.Component.Type.FILE;
 import static org.sonar.ce.task.projectanalysis.component.Component.Type.PROJECT;
 import static org.sonar.ce.task.projectanalysis.component.ComponentImpl.builder;
@@ -110,12 +109,9 @@ public class ComponentImplTest {
       .filter(type -> type != FILE)
       .forEach(componentType -> {
         ComponentImpl component = buildSimpleComponent(componentType, componentType.name()).build();
-        try {
-          component.getFileAttributes();
-          fail("A IllegalStateException should have been raised");
-        } catch (IllegalStateException e) {
-          assertThat(e).hasMessage("Only component of type FILE have a FileAttributes object");
-        }
+        assertThatThrownBy(component::getFileAttributes)
+          .isInstanceOf(IllegalStateException.class)
+          .hasMessage("Only component of type FILE have a FileAttributes object");
       });
   }
 
@@ -125,12 +121,9 @@ public class ComponentImplTest {
       .filter(type -> type != FILE)
       .forEach(componentType -> {
         ComponentImpl component = buildSimpleComponent(componentType, componentType.name()).build();
-        try {
-          component.getSubViewAttributes();
-          fail("A IllegalStateException should have been raised");
-        } catch (IllegalStateException e) {
-          assertThat(e).hasMessage("Only component of type SUBVIEW have a SubViewAttributes object");
-        }
+        assertThatThrownBy(component::getSubViewAttributes)
+          .isInstanceOf(IllegalStateException.class)
+          .hasMessage("Only component of type SUBVIEW have a SubViewAttributes object");
       });
   }
 
@@ -140,12 +133,9 @@ public class ComponentImplTest {
       .filter(type -> type != FILE)
       .forEach(componentType -> {
         ComponentImpl component = buildSimpleComponent(componentType, componentType.name()).build();
-        try {
-          component.getViewAttributes();
-          fail("A IllegalStateException should have been raised");
-        } catch (IllegalStateException e) {
-          assertThat(e).hasMessage("Only component of type VIEW have a ViewAttributes object");
-        }
+        assertThatThrownBy(component::getViewAttributes)
+          .isInstanceOf(IllegalStateException.class)
+          .hasMessage("Only component of type VIEW have a ViewAttributes object");
       });
   }
 
