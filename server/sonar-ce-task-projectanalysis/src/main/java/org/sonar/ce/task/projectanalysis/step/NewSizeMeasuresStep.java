@@ -221,7 +221,7 @@ public class NewSizeMeasuresStep implements ComputationStep {
     }
 
     void addBlock(TextBlock textBlock) {
-      Boolean[] newBlock = new Boolean[] {false};
+      Boolean[] newBlock = {false};
       IntStream.rangeClosed(textBlock.getStart(), textBlock.getEnd())
         .filter(changedLines::contains)
         .forEach(line -> {

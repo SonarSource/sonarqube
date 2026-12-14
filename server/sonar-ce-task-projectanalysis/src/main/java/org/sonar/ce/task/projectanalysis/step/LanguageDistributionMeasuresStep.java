@@ -51,7 +51,7 @@ public class LanguageDistributionMeasuresStep implements ComputationStep {
 
   private static final List<Formula<?>> FORMULAS = List.of(new LanguageDistributionFormula());
 
-  private static final String[] LANGUAGE_DISTRIBUTION_FORMULA_METRICS = new String[] {NCLOC_LANGUAGE_DISTRIBUTION_KEY};
+  private static final String[] LANGUAGE_DISTRIBUTION_FORMULA_METRICS = {NCLOC_LANGUAGE_DISTRIBUTION_KEY};
 
   private final TreeRootHolder treeRootHolder;
   private final MetricRepository metricRepository;

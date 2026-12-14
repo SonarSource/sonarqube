@@ -34,7 +34,7 @@ class PurgeCommands {
 
   private static final int MAX_SNAPSHOTS_PER_QUERY = 1000;
   private static final int MAX_RESOURCES_PER_QUERY = 1000;
-  private static final String[] UNPROCESSED_STATUS = new String[]{"U"};
+  private static final String[] UNPROCESSED_STATUS = {"U"};
 
   private final DbSession session;
   private final PurgeMapper purgeMapper;

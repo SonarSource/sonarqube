@@ -117,7 +117,7 @@ public class SearchAction implements RulesWsAction {
   public static final String ACTION = "search";
 
   private static final Collection<String> DEFAULT_FACETS = Set.of(PARAM_LANGUAGES, PARAM_REPOSITORIES, "tags");
-  private static final String[] POSSIBLE_FACETS = new String[]{
+  private static final String[] POSSIBLE_FACETS = {
     FACET_LANGUAGES,
     FACET_REPOSITORIES,
     FACET_TAGS,
