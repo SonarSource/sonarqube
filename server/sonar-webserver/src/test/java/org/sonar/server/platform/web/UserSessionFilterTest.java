@@ -39,7 +39,7 @@ import org.sonar.server.platform.Platform;
 import org.sonar.server.setting.ThreadLocalSettings;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
@@ -111,13 +111,9 @@ public class UserSessionFilterTest {
   public void doFilter_unloads_Settings_even_if_chain_throws_exception() throws Exception {
     RuntimeException thrown = mockChainDoFilterError();
 
-    try {
-      underTest.doFilter(request, response, chain);
-      fail("A RuntimeException should have been thrown");
-    } catch (RuntimeException e) {
-      assertThat(e).isSameAs(thrown);
-      verify(settings).unload();
-    }
+    RuntimeException e = assertThrows(RuntimeException.class, () -> underTest.doFilter(request, response, chain));
+    assertThat(e).isSameAs(thrown);
+    verify(settings).unload();
   }
 
   @Test
@@ -134,26 +130,18 @@ public class UserSessionFilterTest {
   public void doFilter_disables_caching_in_DbSessions_even_if_chain_throws_exception() throws Exception {
     RuntimeException thrown = mockChainDoFilterError();
 
-    try {
-      underTest.doFilter(request, response, chain);
-      fail("A RuntimeException should have been thrown");
-    } catch (RuntimeException e) {
-      assertThat(e).isSameAs(thrown);
-      verify(dbSessions).disableCaching();
-    }
+    RuntimeException e = assertThrows(RuntimeException.class, () -> underTest.doFilter(request, response, chain));
+    assertThat(e).isSameAs(thrown);
+    verify(dbSessions).disableCaching();
   }
 
   @Test
-  public void doFilter_unloads_Settings_even_if_UserSessionInitializer_removeUserSession_fails() throws Exception {
+  public void doFilter_unloads_Settings_even_if_UserSessionInitializer_removeUserSession_fails() {
     RuntimeException thrown = mockUserSessionInitializerRemoveUserSessionFailing();
 
-    try {
-      underTest.doFilter(request, response, chain);
-      fail("A RuntimeException should have been thrown");
-    } catch (RuntimeException e) {
-      assertThat(e).isSameAs(thrown);
-      verify(settings).unload();
-    }
+    RuntimeException e = assertThrows(RuntimeException.class, () -> underTest.doFilter(request, response, chain));
+    assertThat(e).isSameAs(thrown);
+    verify(settings).unload();
   }
 
   @Test

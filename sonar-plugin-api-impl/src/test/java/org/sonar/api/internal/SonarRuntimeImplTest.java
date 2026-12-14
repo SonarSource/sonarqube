@@ -19,7 +19,6 @@
  */
 package org.sonar.api.internal;
 
-import org.assertj.core.api.Assertions;
 import org.junit.Test;
 import org.sonar.api.SonarEdition;
 import org.sonar.api.SonarProduct;
@@ -28,6 +27,7 @@ import org.sonar.api.SonarRuntime;
 import org.sonar.api.utils.Version;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.Assert.assertThrows;
 
 public class SonarRuntimeImplTest {
 
@@ -47,12 +47,7 @@ public class SonarRuntimeImplTest {
     SonarRuntime apiVersion = SonarRuntimeImpl.forSonarLint(A_VERSION);
     assertThat(apiVersion.getApiVersion()).isEqualTo(A_VERSION);
     assertThat(apiVersion.getProduct()).isEqualTo(SonarProduct.SONARLINT);
-    try {
-      apiVersion.getSonarQubeSide();
-      Assertions.fail("Expected exception");
-    } catch (Exception e) {
-      assertThat(e).isInstanceOf(UnsupportedOperationException.class);
-    }
+    assertThrows(UnsupportedOperationException.class, apiVersion::getSonarQubeSide);
   }
 
   @Test(expected = IllegalArgumentException.class)

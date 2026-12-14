@@ -33,7 +33,7 @@ import org.sonar.server.platform.Platform;
 import org.sonar.server.platform.web.requestid.RequestIdGenerator;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -82,9 +82,7 @@ public class RequestIdFilterTest {
       .doFilter(servletRequest, servletResponse);
 
     try {
-      underTest.doFilter(servletRequest, servletResponse, filterChain);
-      fail("A runtime exception should have been raised");
-    } catch (RuntimeException e) {
+      RuntimeException e = assertThrows(RuntimeException.class, () -> underTest.doFilter(servletRequest, servletResponse, filterChain));
       assertThat(e).isEqualTo(exception);
     } finally {
       assertThat(MDC.get("HTTP_REQUEST_ID")).isNull();

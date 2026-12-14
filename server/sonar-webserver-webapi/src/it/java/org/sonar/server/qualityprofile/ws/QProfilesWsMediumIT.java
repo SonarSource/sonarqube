@@ -67,7 +67,7 @@ import org.sonarsource.compliancereports.reports.MetadataRules;
 
 import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.sonar.server.rule.ws.RulesWsParameters.PARAM_LANGUAGES;
 import static org.sonar.server.rule.ws.RulesWsParameters.PARAM_QPROFILE;
@@ -250,12 +250,8 @@ class QProfilesWsMediumIT {
     TestRequest request = wsActivateRule.newRequest().setMethod("POST")
       .setParam(PARAM_KEY, profile.getKee())
       .setParam(PARAM_RULE, rule.getKey().toString());
-    try {
-      request.execute();
-      fail();
-    } catch (BadRequestException e) {
-      assertThat(e.getMessage()).isEqualTo("php rule blah:toto cannot be activated on java profile Pjava");
-    }
+    BadRequestException e = assertThrows(BadRequestException.class, request::execute);
+    assertThat(e.getMessage()).isEqualTo("php rule blah:toto cannot be activated on java profile Pjava");
     dbSession.clearCache();
   }
 

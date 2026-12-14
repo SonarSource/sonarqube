@@ -31,7 +31,6 @@ import org.sonar.api.utils.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -55,22 +54,16 @@ class DefaultIssueTest {
 
   @Test
   void fail_on_empty_status() {
-    try {
-      issue.setStatus("");
-      fail();
-    } catch (IllegalArgumentException e) {
-      assertThat(e).hasMessage("Status must be set");
-    }
+    assertThatThrownBy(() -> issue.setStatus(""))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessage("Status must be set");
   }
 
   @Test
   void fail_on_bad_severity() {
-    try {
-      issue.setSeverity("FOO");
-      fail();
-    } catch (IllegalArgumentException e) {
-      assertThat(e).hasMessage("Not a valid severity: FOO");
-    }
+    assertThatThrownBy(() -> issue.setSeverity("FOO"))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessage("Not a valid severity: FOO");
   }
 
   @Test
@@ -112,14 +105,8 @@ class DefaultIssueTest {
     List<DefaultIssueComment> comments = defaultIssue.defaultIssueComments();
     assertThat(comments).isEmpty();
     DefaultIssueComment defaultIssueComment = new DefaultIssueComment();
-    try {
-      comments.add(defaultIssueComment);
-      fail();
-    } catch (UnsupportedOperationException e) {
-      // ok
-    } catch (Exception e) {
-      fail("Unexpected exception: " + e);
-    }
+    assertThatThrownBy(() -> comments.add(defaultIssueComment))
+      .isInstanceOf(UnsupportedOperationException.class);
   }
 
   @Test
