@@ -35,6 +35,6 @@ class DbVersion202701Test {
 
   @Test
   void verify_migration_count() {
-    verifyMigrationCount(underTest, 3);
+    verifyMigrationCount(underTest, 4);
   }
 }

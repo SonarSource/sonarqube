@@ -33,7 +33,7 @@ package org.sonar.server.platform.db.migration.version;
  */
 public final class CurrentMigrationNumber {
 
-  public static final long VALUE = 2027_01_002L;
+  public static final long VALUE = 2027_01_003L;
 
   private CurrentMigrationNumber() {
     // prevents instantiation
