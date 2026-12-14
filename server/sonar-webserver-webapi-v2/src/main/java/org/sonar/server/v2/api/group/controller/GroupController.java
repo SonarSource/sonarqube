@@ -58,7 +58,7 @@ public interface GroupController {
 
   @GetMapping(produces = APPLICATION_JSON_VALUE)
   @ResponseStatus(HttpStatus.OK)
-  @Operation(summary = "Group search", description = """
+  @Operation(operationId = "searchGroups", summary = "Group search", description = """
       Get the list of groups.
       The results are sorted alphabetically by group name.
     """)
@@ -75,7 +75,7 @@ public interface GroupController {
 
   @PostMapping(consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
   @ResponseStatus(HttpStatus.CREATED)
-  @Operation(operationId = "create_7", summary = "Create a new group", description = "Create a new group.")
+  @Operation(operationId = "createGroup", summary = "Create a new group", description = "Create a new group.")
   GroupRestResponse create(@Valid @RequestBody GroupCreateRestRequest request);
 
   @DeleteMapping(path = "/{id}")

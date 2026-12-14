@@ -40,7 +40,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 public interface GithubInstallationTokenController {
 
   @PostMapping(produces = APPLICATION_JSON_VALUE)
-  @Operation(operationId = "generateInstallationToken", summary = "Mint a GitHub App installation token", description = """
+  @Operation(operationId = "generateGithubAppInstallationToken", summary = "Mint a GitHub App installation token", description = """
     Mint a short-lived GitHub App installation token, scoped to the bound repository of the given
     project. Internal endpoint used by the agentic-workflows remediation orchestrator (SONAR-30903).
     Requires the 'Administer System' permission.

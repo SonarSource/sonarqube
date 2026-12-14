@@ -44,7 +44,7 @@ public interface ModeController {
 
   @GetMapping(path = "", produces = APPLICATION_JSON_VALUE)
   @ResponseStatus(HttpStatus.OK)
-  @Operation(summary = "Retrieve current instance Mode", description = """
+  @Operation(operationId = "getCleanCodePolicyMode", summary = "Retrieve current instance Mode", description = """
     Fetch the current instance mode. Can be Multi-Quality Rules (MQR) Mode or Standard Experience.
     """,
     extensions = @Extension(properties = {@ExtensionProperty(name = INTERNAL, value = "true")}))
@@ -52,7 +52,7 @@ public interface ModeController {
 
   @PatchMapping(path = "")
   @ResponseStatus(HttpStatus.OK)
-  @Operation(summary = "Update current instance Mode", description = """
+  @Operation(operationId = "updateCleanCodePolicyMode", summary = "Update current instance Mode", description = """
     Update the current instance mode. Can be Multi-Quality Rules (MQR) Mode or Standard Experience.
     Requires 'Administer System' permission.
     """,

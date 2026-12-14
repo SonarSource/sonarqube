@@ -53,7 +53,8 @@ public class DatabaseMigrationsController {
     this.database = database;
   }
 
-  @Operation(summary = "Gets the status of ongoing database migrations, if any", description = "Return the detailed status of ongoing database migrations" +
+  @Operation(operationId = "getDatabaseMigrationStatus",
+    summary = "Gets the status of ongoing database migrations, if any", description = "Return the detailed status of ongoing database migrations" +
     " including starting date. If no migration is ongoing or needed it is still possible to call this endpoint and receive appropriate information.")
   @GetMapping
   public DatabaseMigrationsResponse getStatus() {

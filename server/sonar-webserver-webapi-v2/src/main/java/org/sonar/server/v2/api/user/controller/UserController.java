@@ -58,7 +58,7 @@ public interface UserController {
 
   @GetMapping(produces = APPLICATION_JSON_VALUE)
   @ResponseStatus(HttpStatus.OK)
-  @Operation(summary = "Users search", description = """
+  @Operation(operationId = "searchUsers", summary = "Users search", description = """
       Get a list of users. By default, only active users are returned.
       The following fields are only returned when user has Administer System permission or for logged-in in user :
         'email',
@@ -79,7 +79,8 @@ public interface UserController {
 
   @DeleteMapping(path = "/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  @Operation(summary = "Deactivate a user", description = "Deactivates a user. Requires Administer System permission.")
+  @Operation(operationId = "deactivateUser",
+    summary = "Deactivate a user", description = "Deactivates a user. Requires Administer System permission.")
   void deactivate(
     @PathVariable("id") @Parameter(description = "The ID of the user to delete.", required = true, in = ParameterIn.PATH) String id,
     @RequestParam(value = "anonymize", required = false, defaultValue = "false") @Parameter(description = "Anonymize user in addition to deactivating it.") Boolean anonymize);
@@ -109,7 +110,7 @@ public interface UserController {
 
   @PostMapping(consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
   @ResponseStatus(HttpStatus.OK)
-  @Operation(summary = "User creation", description = """
+  @Operation(operationId = "createUser", summary = "User creation", description = """
       Create a user.
       If a deactivated user account exists with the given login, it will be reactivated.
       Requires Administer System permission.
