@@ -230,7 +230,7 @@ public class ComponentIssuesLoaderIT {
     ComponentDto file = db.components().insertComponent(ComponentTesting.newFileDto(project));
     RuleDto rule = db.rules().insert(t -> t.setType(CODE_SMELL));
     ruleRepositoryRule.add(rule);
-    Date[] issueDates = new Date[] {
+    Date[] issueDates = {
       addDays(NOW, -10),
       addDays(NOW, -31),
       addDays(NOW, -30),

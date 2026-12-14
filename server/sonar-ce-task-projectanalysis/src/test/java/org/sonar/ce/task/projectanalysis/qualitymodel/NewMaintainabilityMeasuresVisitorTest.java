@@ -78,7 +78,7 @@ import static org.sonar.core.metric.SoftwareQualitiesMetrics.NEW_SOFTWARE_QUALIT
 
 class NewMaintainabilityMeasuresVisitorTest {
 
-  private static final double[] RATING_GRID = new double[] {0.1, 0.2, 0.5, 1};
+  private static final double[] RATING_GRID = {0.1, 0.2, 0.5, 1};
 
   private static final String LANGUAGE_1_KEY = "language 1 key";
   private static final long DEV_COST = 30L;

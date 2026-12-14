@@ -529,7 +529,7 @@ project.getProjectDto().getUuid()), PurgeListener.EMPTY, new PurgeProfiler());
 
   @Test
   void selectPurgeableAnalyses() {
-    SnapshotDto[] analyses = new SnapshotDto[]{
+    SnapshotDto[] analyses = {
       newSnapshot()
         .setUuid("u1")
         .setRootComponentUuid(PROJECT_UUID)

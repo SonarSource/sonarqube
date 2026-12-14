@@ -35,7 +35,7 @@ public class DebtRatingGridTest {
   private DebtRatingGrid ratingGrid;
   @Before
   public void setUp() {
-    double[] gridValues = new double[] {0.1, 0.2, 0.5, 1};
+    double[] gridValues = {0.1, 0.2, 0.5, 1};
     ratingGrid = new DebtRatingGrid(gridValues);
   }
 
@@ -95,7 +95,7 @@ public class DebtRatingGridTest {
 
   @Test
   public void matching_rating_should_be_A_on_lowest_density_as_zero() {
-    double[] gridValues = new double[]{0D, 0.2, 0.5, 1};
+    double[] gridValues = {0D, 0.2, 0.5, 1};
     DebtRatingGrid zeroRatingGrid = new DebtRatingGrid(gridValues);
     assertThat(zeroRatingGrid.getRatingForDensity(0)).isEqualTo(A);
   }

@@ -109,7 +109,7 @@ public class ExportIssuesChangelogStepIT {
   @Test
   public void execute_writes_entries_of_issues_of_any_type_but_CLOSED() {
     long createdAt = 1_999_993L;
-    String[] expectedKeys = new String[] {
+    String[] expectedKeys = {
       insertIssueChange(ISSUE_OPEN_UUID, createdAt).getKey(),
       insertIssueChange(ISSUE_CONFIRMED_UUID, createdAt + 1).getKey(),
       insertIssueChange(ISSUE_REOPENED_UUID, createdAt + 2).getKey(),

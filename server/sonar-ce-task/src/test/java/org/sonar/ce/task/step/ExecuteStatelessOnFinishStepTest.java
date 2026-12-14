@@ -40,7 +40,7 @@ public class ExecuteStatelessOnFinishStepTest {
   public void execute_whenTwoExtensionsRegistered_shouldCallTwoOfThem() {
     StatelessFinishExtension firstMock = mock(StatelessFinishExtension.class);
     StatelessFinishExtension secondMock = mock(StatelessFinishExtension.class);
-    StatelessFinishExtension[] extensions = new StatelessFinishExtension[]{firstMock, secondMock};
+    StatelessFinishExtension[] extensions = {firstMock, secondMock};
 
     ExecuteStatelessOnFinishStep step = new ExecuteStatelessOnFinishStep(extensions);
 

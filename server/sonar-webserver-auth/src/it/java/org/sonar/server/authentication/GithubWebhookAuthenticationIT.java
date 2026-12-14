@@ -245,7 +245,7 @@ public class GithubWebhookAuthenticationIT {
   @Test
   public void utf8ByteLength_withSurrogatePairWithinChunk_countsAs4Bytes() {
     // U+1F600 as a Java surrogate pair: 4 UTF-8 bytes.
-    char[] chunk = new char[]{'\uD83D', '\uDE00'};
+    char[] chunk = {'\uD83D', '\uDE00'};
     assertThat(GithubWebhookAuthentication.utf8ByteLength(chunk, chunk.length, false)).isEqualTo(4);
   }
 
@@ -253,8 +253,8 @@ public class GithubWebhookAuthenticationIT {
   public void utf8ByteLength_withSurrogatePairSplitAcrossChunks_countsAs4Bytes() {
     // U+1F600 split across two reads: high surrogate ends chunk 1, low surrogate starts chunk 2.
     // Without the pendingHighSurrogate credit, the pair would be counted as 3 + 3 = 6 bytes.
-    char[] chunk1 = new char[]{'\uD83D'};
-    char[] chunk2 = new char[]{'\uDE00'};
+    char[] chunk1 = {'\uD83D'};
+    char[] chunk2 = {'\uDE00'};
     long bytes = GithubWebhookAuthentication.utf8ByteLength(chunk1, chunk1.length, false)
       + GithubWebhookAuthentication.utf8ByteLength(chunk2, chunk2.length, true);
     assertThat(bytes).isEqualTo(4);
@@ -264,8 +264,8 @@ public class GithubWebhookAuthenticationIT {
   public void utf8ByteLength_withPendingHighSurrogateButNextCharIsAscii_doesNotCredit() {
     // If a chunk ends with a lone high surrogate and the next chunk starts with ASCII,
     // no credit is applied: the unpaired high surrogate was correctly billed as 3 bytes.
-    char[] chunk1 = new char[]{'\uD83D'};
-    char[] chunk2 = new char[]{'a'};
+    char[] chunk1 = {'\uD83D'};
+    char[] chunk2 = {'a'};
     long bytes = GithubWebhookAuthentication.utf8ByteLength(chunk1, chunk1.length, false)
       + GithubWebhookAuthentication.utf8ByteLength(chunk2, chunk2.length, true);
     assertThat(bytes).isEqualTo(3 + 1);

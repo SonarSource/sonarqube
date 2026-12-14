@@ -67,14 +67,14 @@ import static org.sonar.core.rule.RuleType.VULNERABILITY;
 class IssueWorkflowForCodeQualityIssuesTest {
 
   private static final long NOW = 1_704_067_200_000L;
-  private static final String[] ALL_STATUSES_LEADING_TO_CLOSED = new String[] {STATUS_OPEN, STATUS_REOPENED, STATUS_CONFIRMED, STATUS_RESOLVED};
-  private static final String[] ALL_RESOLUTIONS_BEFORE_CLOSING = new String[] {
+  private static final String[] ALL_STATUSES_LEADING_TO_CLOSED = {STATUS_OPEN, STATUS_REOPENED, STATUS_CONFIRMED, STATUS_RESOLVED};
+  private static final String[] ALL_RESOLUTIONS_BEFORE_CLOSING = {
     null,
     RESOLUTION_FIXED,
     RESOLUTION_WONT_FIX,
     RESOLUTION_FALSE_POSITIVE
   };
-  private static final String[] SUPPORTED_RESOLUTIONS_FOR_UNCLOSING = new String[] {RESOLUTION_FIXED, RESOLUTION_REMOVED};
+  private static final String[] SUPPORTED_RESOLUTIONS_FOR_UNCLOSING = {RESOLUTION_FIXED, RESOLUTION_REMOVED};
 
   private final IssueFieldsSetter updater = new IssueFieldsSetter();
 

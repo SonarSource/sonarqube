@@ -44,7 +44,7 @@ public class DataUtilsTest {
 
   @Test
   public void testSearch() {
-    int[] a = new int[] { 1, 2, 4, 4, 4, 5, 0 };
+    int[] a = { 1, 2, 4, 4, 4, 5, 0 };
     SimpleSortable sortable = new SimpleSortable(a, a.length - 1);
     // search 4
     a[a.length - 1] = 4;

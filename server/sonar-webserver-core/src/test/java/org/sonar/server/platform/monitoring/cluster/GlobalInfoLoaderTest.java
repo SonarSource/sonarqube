@@ -31,7 +31,7 @@ public class GlobalInfoLoaderTest {
   @Test
   public void call_only_SystemInfoSection_that_inherit_Global() {
     // two globals and one standard
-    SystemInfoSection[] sections = new SystemInfoSection[] {
+    SystemInfoSection[] sections = {
       new TestGlobalSystemInfoSection("foo"), new TestSystemInfoSection("bar"), new TestGlobalSystemInfoSection("baz")};
 
     GlobalInfoLoader underTest = new GlobalInfoLoader(sections);

@@ -432,7 +432,7 @@ class IssueMapperIT {
     RuleType ruleType = randomSupportedRuleType();
     ComponentDto component = randomComponent();
     RuleDto rule1 = dbTester.rules().insert(t -> t.setType(ruleType));
-    IssueDto[] issues = new IssueDto[]{
+    IssueDto[] issues = {
       insertNewClosedIssue(component, rule1, 1_999_999L),
       insertNewClosedIssue(component, rule1, 3_999_999L),
       insertNewClosedIssue(component, rule1, 2_999_999L),
@@ -480,7 +480,7 @@ class IssueMapperIT {
     ComponentDto component = randomComponent();
     IssueDto issue = insertNewClosedIssue(component, ruleType);
     Date date = new Date(NOW);
-    IssueChangeDto[] changes = new IssueChangeDto[]{
+    IssueChangeDto[] changes = {
       insertToClosedDiff(issue, DateUtils.addDays(date, -10)),
       insertToClosedDiff(issue, DateUtils.addDays(date, -60)),
       insertToClosedDiff(issue, date),
@@ -503,7 +503,7 @@ class IssueMapperIT {
     ComponentDto component = randomComponent();
     IssueDto issue = insertNewClosedIssue(component, ruleType);
     Date date = new Date(NOW);
-    IssueChangeDto[] changes = new IssueChangeDto[]{
+    IssueChangeDto[] changes = {
       insertToClosedDiff(issue, DateUtils.addDays(date, -10), Issue.STATUS_CLOSED, Issue.STATUS_REOPENED),
       insertToClosedDiff(issue, DateUtils.addDays(date, -60)),
       insertToClosedDiff(issue, date),
@@ -597,7 +597,7 @@ class IssueMapperIT {
     ComponentDto randomProject = dbTester.components().insertPublicProject().getMainBranchComponent();
     ComponentDto dir = dbTester.components().insertComponent(ComponentTesting.newDirectory(randomProject, "foo"));
     ComponentDto randomFile = dbTester.components().insertComponent(ComponentTesting.newFileDto(randomProject, dir));
-    ComponentDto[] components = new ComponentDto[]{randomProject, dir, randomFile};
+    ComponentDto[] components = {randomProject, dir, randomFile};
     return components[random.nextInt(components.length)];
   }
 

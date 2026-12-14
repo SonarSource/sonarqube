@@ -397,7 +397,7 @@ public abstract class DetectorTestCase {
     Block.Builder block = Block.builder()
       .setResourceId("a")
       .setLines(0, 1);
-    Block[] fileBlocks = new Block[] {
+    Block[] fileBlocks = {
       block.setBlockHash(new ByteArray("1".getBytes())).setIndexInFile(0).build(),
       block.setBlockHash(new ByteArray("2".getBytes())).setIndexInFile(1).build(),
       block.setBlockHash(new ByteArray("1".getBytes())).setIndexInFile(2).build()

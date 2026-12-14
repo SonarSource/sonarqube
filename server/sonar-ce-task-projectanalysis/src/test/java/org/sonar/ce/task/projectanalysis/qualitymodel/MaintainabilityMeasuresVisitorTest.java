@@ -78,7 +78,7 @@ class MaintainabilityMeasuresVisitorTest {
   static final String LANGUAGE_KEY_1 = "lKey1";
   static final String LANGUAGE_KEY_2 = "lKey2";
 
-  static final double[] RATING_GRID = new double[] {0.1, 0.2, 0.5, 1};
+  static final double[] RATING_GRID = {0.1, 0.2, 0.5, 1};
 
   static final long DEV_COST = 30;
 

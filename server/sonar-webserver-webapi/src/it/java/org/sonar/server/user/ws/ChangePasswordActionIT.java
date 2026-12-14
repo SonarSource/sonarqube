@@ -388,7 +388,7 @@ class ChangePasswordActionIT {
     }
 
     public void write(int b) {
-      byte[] bytes = new byte[] {(byte) b};
+      byte[] bytes = {(byte) b};
       this.buf.append(new String(bytes));
     }
 

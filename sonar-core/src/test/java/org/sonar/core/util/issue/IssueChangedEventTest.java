@@ -52,7 +52,7 @@ public class IssueChangedEventTest {
 
   @Test
   public void issueChangedEvent_instantiation_accepts_actual_values() {
-    Issue[] issues = new Issue[] {new Issue(ISSUE_KEY, BRANCH_NAME)};
+    Issue[] issues = {new Issue(ISSUE_KEY, BRANCH_NAME)};
     IssueChangedEvent event = new IssueChangedEvent(PROJECT_KEY, issues, true, "BLOCKER", "BUG");
 
     assertThat(event.getEvent()).isEqualTo("IssueChanged");

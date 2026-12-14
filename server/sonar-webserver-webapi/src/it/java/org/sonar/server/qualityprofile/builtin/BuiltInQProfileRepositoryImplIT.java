@@ -108,7 +108,7 @@ public class BuiltInQProfileRepositoryImplIT {
 
   @Test
   public void make_first_profile_of_a_language_default_when_none_flagged_as_so() {
-    DummyProfileDefinition[] definitions = new DummyProfileDefinition[] {new DummyProfileDefinition("foo", "foo1", false), new DummyProfileDefinition("foo", "foo2", false)};
+    DummyProfileDefinition[] definitions = {new DummyProfileDefinition("foo", "foo1", false), new DummyProfileDefinition("foo", "foo2", false)};
     String firstName = definitions[0].getName();
     String secondName = definitions[1].getName();
     BuiltInQProfileRepository underTest = new BuiltInQProfileRepositoryImpl(dbClient, ruleFinder, new Languages(FOO_LANGUAGE), definitions);
@@ -314,7 +314,7 @@ public class BuiltInQProfileRepositoryImplIT {
 
   @Test
   public void fail_with_ISE_when_rule_does_not_exist() {
-    DummyProfileDefinition[] definitions = new DummyProfileDefinition[] {new DummyProfileDefinition("foo", "foo", false, singletonList(EXTERNAL_XOO))};
+    DummyProfileDefinition[] definitions = {new DummyProfileDefinition("foo", "foo", false, singletonList(EXTERNAL_XOO))};
     BuiltInQProfileRepository underTest = new BuiltInQProfileRepositoryImpl(dbClient, ruleFinder, new Languages(FOO_LANGUAGE), definitions);
 
     assertThatThrownBy(underTest::initialize)

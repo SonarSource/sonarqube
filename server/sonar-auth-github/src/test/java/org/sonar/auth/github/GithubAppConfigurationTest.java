@@ -144,7 +144,7 @@ public class GithubAppConfigurationTest {
   }
 
   private static Object[][] generateNullCombination(Object[] objects) {
-    Object[][] firstPossibleValues = new Object[][] {
+    Object[][] firstPossibleValues = {
       {null},
       {objects[0]}
     };

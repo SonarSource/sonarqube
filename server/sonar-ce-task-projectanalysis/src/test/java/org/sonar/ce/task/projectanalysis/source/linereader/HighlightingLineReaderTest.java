@@ -130,7 +130,7 @@ public class HighlightingLineReaderTest {
     addHighlighting(syntaxHighlightingList, 5, 7, 5, 12, KEYWORD); // class
     HighlightingLineReader highlightingLineReader = new HighlightingLineReader(FILE, syntaxHighlightingList.iterator(), new RangeOffsetConverter());
 
-    DbFileSources.Line.Builder[] builders = new DbFileSources.Line.Builder[] {
+    DbFileSources.Line.Builder[] builders = {
       addSourceLine(highlightingLineReader, 1, "package example;"),
       addSourceLine(highlightingLineReader, 2, "/*"),
       addSourceLine(highlightingLineReader, 3, ""),
