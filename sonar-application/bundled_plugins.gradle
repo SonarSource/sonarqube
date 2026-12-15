@@ -6,7 +6,7 @@ dependencies {
     bundledPlugin 'org.sonarsource.html:sonar-html-plugin'
     bundledPlugin 'org.sonarsource.java:sonar-java-plugin'
     bundledPlugin 'org.sonarsource.jacoco:sonar-jacoco-plugin'
-    bundledPlugin (group: 'org.sonarsource.javascript', name: 'sonar-javascript-plugin', classifier:'multi')
+    bundledPlugin (group: 'org.sonarsource.javascript', name: 'sonar-javascript-plugin-zip', ext: 'zip')
     bundledPlugin 'org.sonarsource.php:sonar-php-plugin'
     bundledPlugin 'org.sonarsource.python:sonar-python-plugin'
     bundledPlugin "org.sonarsource.kotlin:sonar-kotlin-plugin"

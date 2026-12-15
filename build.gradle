@@ -410,7 +410,7 @@ subprojects {
       dependency 'org.sonarsource.jacoco:sonar-jacoco-plugin:1.7.0.5925'
       dependency 'org.sonarsource.java:sonar-java-plugin:9.0.0.60184'
       dependency 'org.sonarsource.java:sonar-java-symbolic-execution-plugin:8.24.0.2319'
-      dependency 'org.sonarsource.javascript:sonar-javascript-plugin:14.6.0.46571'
+      dependency 'org.sonarsource.javascript:sonar-javascript-plugin-zip:14.7.0.46738'
       dependency 'org.sonarsource.php:sonar-php-plugin:4.3.0.27406'
       dependency 'org.sonarsource.python:sonar-python-plugin:5.34.0.50317'
       dependency 'com.sonarsource.rust:sonar-rust-enterprise-plugin:2.2.0.2669'
