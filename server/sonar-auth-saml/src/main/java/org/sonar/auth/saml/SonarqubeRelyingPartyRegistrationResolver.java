@@ -39,7 +39,7 @@ class SonarqubeRelyingPartyRegistrationResolver implements RelyingPartyRegistrat
   }
 
   @Override
-  public RelyingPartyRegistration resolve(HttpServletRequest request, String relyingPartyRegistrationId) {
+  public RelyingPartyRegistration resolve(HttpServletRequest request, @Nullable String relyingPartyRegistrationId) {
     RelyingPartyRegistrationRepository relyingPartyRegistrationRepository = relyingPartyRegistrationRepositoryProvider.provide(callbackUrl);
     DefaultRelyingPartyRegistrationResolver defaultRelyingPartyRegistrationResolver = new DefaultRelyingPartyRegistrationResolver(relyingPartyRegistrationRepository);
     return defaultRelyingPartyRegistrationResolver.resolve(request, "saml");

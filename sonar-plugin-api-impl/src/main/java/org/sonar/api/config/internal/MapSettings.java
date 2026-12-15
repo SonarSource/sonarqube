@@ -22,6 +22,7 @@ package org.sonar.api.config.internal;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import org.sonar.api.config.Configuration;
 import org.sonar.api.config.PropertyDefinitions;
 import org.sonar.api.utils.System2;
@@ -82,22 +83,22 @@ public class MapSettings extends Settings {
   }
 
   @Override
-  public MapSettings setProperty(String key, String value) {
+  public MapSettings setProperty(String key, @Nullable String value) {
     return (MapSettings) super.setProperty(key, value);
   }
 
   @Override
-  public MapSettings setProperty(String key, Integer value) {
+  public MapSettings setProperty(String key, @Nullable Integer value) {
     return (MapSettings) super.setProperty(key, value);
   }
 
   @Override
-  public MapSettings setProperty(String key, Boolean value) {
+  public MapSettings setProperty(String key, @Nullable Boolean value) {
     return (MapSettings) super.setProperty(key, value);
   }
 
   @Override
-  public MapSettings setProperty(String key, Long value) {
+  public MapSettings setProperty(String key, @Nullable Long value) {
     return (MapSettings) super.setProperty(key, value);
   }
 
