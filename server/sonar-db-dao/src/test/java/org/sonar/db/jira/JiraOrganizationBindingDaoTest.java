@@ -20,10 +20,16 @@
 package org.sonar.db.jira;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.sonar.api.utils.System2;
 import org.sonar.core.util.UuidFactory;
+import org.sonar.db.DbSession;
 import org.sonar.db.DbTester;
 import org.sonar.db.jira.dao.JiraOrganizationBindingDao;
 import org.sonar.db.jira.dao.JiraProjectBindingDao;
@@ -34,7 +40,10 @@ import org.sonar.db.jira.dto.JiraProjectBindingDto;
 import org.sonar.db.jira.dto.JiraSelectedWorkTypeDto;
 import org.sonar.db.jira.dto.JiraWorkItemDto;
 
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
+import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -120,6 +129,79 @@ class JiraOrganizationBindingDaoTest {
     assertThat(found.get().getJiraAccessToken()).isEqualTo("new-access-token");
     assertThat(found.get().getUpdatedAt()).isEqualTo(2000L);
     assertThat(found.get().isTokenShared()).isTrue();
+  }
+
+  @Test
+  void selectByIdForUpdate_shouldReturnBinding_whenExists() {
+    when(system2.now()).thenReturn(1000L);
+    underTest.insert(db.getSession(), newBindingDto("binding-1", "access-token"));
+    db.commit();
+
+    var found = underTest.selectByIdForUpdate(db.getSession(), "binding-1");
+
+    assertThat(found).isPresent();
+    assertThat(found.get().getJiraAccessToken()).isEqualTo("access-token");
+    assertThat(found.get().getSonarOrganizationUuid()).isEqualTo("org-uuid-1");
+  }
+
+  @Test
+  void selectByIdForUpdate_shouldReturnEmpty_whenNotFound() {
+    assertThat(underTest.selectByIdForUpdate(db.getSession(), "non-existent")).isEmpty();
+  }
+
+  @Test
+  void selectByIdForUpdate_shouldBlockSecondLockingRead_untilFirstTransactionCommits() throws Exception {
+    when(system2.now()).thenReturn(1000L);
+    underTest.insert(db.getSession(), newBindingDto("binding-1", "access-token"));
+    db.commit();
+
+    var attemptingLock = new CountDownLatch(1);
+    try (var executor = Executors.newSingleThreadExecutor();
+      DbSession firstSession = db.getDbClient().openSession(false)) {
+      var locked = underTest.selectByIdForUpdate(firstSession, "binding-1").orElseThrow();
+      Future<Optional<JiraOrganizationBindingDto>> secondRead = executor.submit(() -> {
+        try (DbSession secondSession = db.getDbClient().openSession(false)) {
+          attemptingLock.countDown();
+          return underTest.selectByIdForUpdate(secondSession, "binding-1");
+        }
+      });
+      try {
+        assertThat(attemptingLock.await(10, SECONDS)).isTrue();
+        assertThatThrownBy(() -> secondRead.get(200, MILLISECONDS))
+          .isInstanceOf(TimeoutException.class);
+
+        underTest.update(firstSession, locked.setJiraAccessToken("refreshed-access-token"));
+        firstSession.commit();
+
+        assertThat(secondRead.get(10, SECONDS))
+          .map(JiraOrganizationBindingDto::getJiraAccessToken)
+          .contains("refreshed-access-token");
+      } finally {
+        secondRead.cancel(true);
+      }
+    }
+  }
+
+  @Test
+  void updateIsTokenShared_shouldUpdateOnlyTheSettingAndUpdatedAt() {
+    when(system2.now()).thenReturn(1000L, 2000L, 3000L);
+    var inserted = underTest.insert(db.getSession(), newBindingDto("binding-1", "access-token"));
+    underTest.update(db.getSession(), inserted.setJiraAccessToken("rotated-access-token").setJiraRefreshToken("rotated-refresh-token"));
+
+    var updatedRows = underTest.updateIsTokenShared(db.getSession(), "binding-1", true);
+
+    assertThat(updatedRows).isOne();
+    var found = underTest.selectById(db.getSession(), "binding-1").orElseThrow();
+    assertThat(found.isTokenShared()).isTrue();
+    assertThat(found.getUpdatedAt()).isEqualTo(3000L);
+    assertThat(found.getJiraAccessToken()).isEqualTo("rotated-access-token");
+    assertThat(found.getJiraRefreshToken()).isEqualTo("rotated-refresh-token");
+    assertThat(found.getUpdatedBy()).isEqualTo("user-uuid");
+  }
+
+  @Test
+  void updateIsTokenShared_shouldReturnZero_whenNotFound() {
+    assertThat(underTest.updateIsTokenShared(db.getSession(), "non-existent", true)).isZero();
   }
 
   @Test
@@ -285,5 +367,20 @@ class JiraOrganizationBindingDaoTest {
     underTest.deleteBySonarOrganizationUuid(db.getSession(), "org-uuid-1");
 
     assertThat(underTest.countAll(db.getSession())).isEqualTo(1);
+  }
+
+  private static JiraOrganizationBindingDto newBindingDto(String id, String accessToken) {
+    return new JiraOrganizationBindingDto()
+      .setId(id)
+      .setSonarOrganizationUuid("org-uuid-1")
+      .setJiraInstanceUrl("https://jira.example.com")
+      .setJiraCloudId("cloud-123")
+      .setJiraAccessToken(accessToken)
+      .setJiraAccessTokenExpiresAt(2000L)
+      .setJiraRefreshToken("refresh-token")
+      .setJiraRefreshTokenCreatedAt(1000L)
+      .setJiraRefreshTokenUpdatedAt(1000L)
+      .setUpdatedBy("user-uuid")
+      .setIsTokenShared(false);
   }
 }

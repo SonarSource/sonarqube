@@ -39,6 +39,13 @@ public class JiraOrganizationBindingDao implements Dao {
     return Optional.ofNullable(getMapper(dbSession).selectById(id));
   }
 
+  /**
+   * Reads the binding and locks its row until the transaction of the session ends.
+   */
+  public Optional<JiraOrganizationBindingDto> selectByIdForUpdate(DbSession dbSession, String id) {
+    return Optional.ofNullable(getMapper(dbSession).selectByIdForUpdate(id));
+  }
+
   public Optional<JiraOrganizationBindingDto> selectBySonarOrganizationUuid(DbSession dbSession,
       String sonarOrganizationUuid) {
     return Optional.ofNullable(getMapper(dbSession).selectBySonarOrganizationUuid(sonarOrganizationUuid));
@@ -57,6 +64,13 @@ public class JiraOrganizationBindingDao implements Dao {
     dto.setUpdatedAt(now);
     getMapper(dbSession).update(dto);
     return dto;
+  }
+
+  /**
+   * Updates only the token sharing setting, so that a concurrent token refresh is not overwritten.
+   */
+  public int updateIsTokenShared(DbSession dbSession, String id, boolean isTokenShared) {
+    return getMapper(dbSession).updateIsTokenShared(id, isTokenShared, system2.now());
   }
 
   public int deleteBySonarOrganizationUuid(DbSession dbSession, String sonarOrganizationUuid) {

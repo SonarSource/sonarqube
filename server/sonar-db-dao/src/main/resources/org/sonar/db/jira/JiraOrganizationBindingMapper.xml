@@ -27,6 +27,26 @@
       jo.id = #{id, jdbcType=VARCHAR}
   </select>
 
+  <!-- Always execute the locking read. affectData ensures MyBatis ends the transaction on session close. -->
+  <select id="selectByIdForUpdate" parameterType="string" resultType="org.sonar.db.jira.dto.JiraOrganizationBindingDto"
+          useCache="false" flushCache="true" affectData="true">
+    select <include refid="sqlColumns"/>
+    from
+      jira_org_bindings jo
+    where
+      jo.id = #{id, jdbcType=VARCHAR}
+    for update
+  </select>
+
+  <select id="selectByIdForUpdate" parameterType="string" resultType="org.sonar.db.jira.dto.JiraOrganizationBindingDto"
+          databaseId="mssql" useCache="false" flushCache="true" affectData="true">
+    select <include refid="sqlColumns"/>
+    from
+      jira_org_bindings jo with (updlock, rowlock)
+    where
+      jo.id = #{id, jdbcType=VARCHAR}
+  </select>
+
   <select id="selectBySonarOrganizationUuid" parameterType="string" resultType="org.sonar.db.jira.dto.JiraOrganizationBindingDto">
     select <include refid="sqlColumns"/>
     from
@@ -84,6 +104,15 @@
       is_token_shared = #{dto.isTokenShared, jdbcType=BOOLEAN}
     WHERE
       id = #{dto.id, jdbcType=VARCHAR}
+  </update>
+
+  <update id="updateIsTokenShared" parameterType="map">
+    UPDATE jira_org_bindings
+    SET
+      is_token_shared = #{isTokenShared, jdbcType=BOOLEAN},
+      updated_at = #{updatedAt, jdbcType=BIGINT}
+    WHERE
+      id = #{id, jdbcType=VARCHAR}
   </update>
 
   <select id="countJiraRelatedDataBySonarOrganizationUuid" parameterType="String" resultType="int">

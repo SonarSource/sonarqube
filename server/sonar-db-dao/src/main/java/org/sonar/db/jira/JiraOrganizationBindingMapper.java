@@ -29,11 +29,16 @@ public interface JiraOrganizationBindingMapper {
   JiraOrganizationBindingDto selectById(@Param("id") String id);
 
   @CheckForNull
+  JiraOrganizationBindingDto selectByIdForUpdate(@Param("id") String id);
+
+  @CheckForNull
   JiraOrganizationBindingDto selectBySonarOrganizationUuid(@Param("sonarOrganizationUuid") String sonarOrganizationUuid);
 
   void insert(@Param("dto") JiraOrganizationBindingDto dto);
 
   void update(@Param("dto") JiraOrganizationBindingDto dto);
+
+  int updateIsTokenShared(@Param("id") String id, @Param("isTokenShared") boolean isTokenShared, @Param("updatedAt") long updatedAt);
 
   int countJiraRelatedDataBySonarOrganizationUuid(@Param("sonarOrganizationUuid") String sonarOrganizationUuid);
 
