@@ -93,6 +93,8 @@ public class ProjectLifeCycleListenersImpl implements ProjectLifeCycleListeners 
       .forEach(safelyCallListener(listener -> listener.onProjectsRekeyed(rekeyedProjects)));
   }
 
+  // Errors (e.g. NoClassDefFoundError from a plugin listener) must not prevent other listeners from being called
+  @SuppressWarnings("java:S1181")
   private static Consumer<ProjectLifeCycleListener> safelyCallListener(Consumer<ProjectLifeCycleListener> task) {
     return listener -> {
       try {

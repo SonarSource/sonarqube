@@ -49,7 +49,9 @@ public class QGChangeEventListenersImpl implements QGChangeEventListeners {
     this.listeners = listeners;
   }
 
+  // Exceptions are handled per listener; Errors raised by a listener must not fail the caller
   @Override
+  @SuppressWarnings("java:S1181")
   public void broadcastOnIssueChange(List<DefaultIssue> issues, Collection<QGChangeEvent> changeEvents, boolean fromAlm) {
     if (listeners.isEmpty() || issues.isEmpty() || changeEvents.isEmpty()) {
       return;
