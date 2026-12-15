@@ -43,6 +43,7 @@ import org.sonar.process.Props;
 import static java.lang.String.valueOf;
 import static org.apache.commons.lang3.RandomStringUtils.secure;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @RunWith(DataProviderRunner.class)
@@ -128,7 +129,7 @@ public class JvmOptionsTest {
         Stream.of(new Option("-prefix", emptyString)))
         .flatMap(s -> s));
 
-    new JvmOptions(mandatoryJvmOptions);
+    assertThatCode(() -> new JvmOptions(mandatoryJvmOptions)).doesNotThrowAnyException();
   }
 
   @Test
@@ -194,7 +195,9 @@ public class JvmOptionsTest {
     JvmOptions jvmOptions = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
 
     for (String optionOverride : optionOverrides) {
-      jvmOptions.add(optionOverride.toUpperCase(Locale.ENGLISH));
+      String upperCaseOptionOverride = optionOverride.toUpperCase(Locale.ENGLISH);
+      assertThatCode(() -> jvmOptions.add(upperCaseOptionOverride)).doesNotThrowAnyException();
+      assertThat(jvmOptions.getAll()).contains(upperCaseOptionOverride);
     }
   }
 
@@ -297,8 +300,10 @@ public class JvmOptionsTest {
     JvmOptions jvmOptions = new JvmOptions(ImmutableMap.of(randomPrefix, randomValue));
 
     for (String optionOverride : optionOverrides) {
-      properties.setProperty(randomPropertyName, optionOverride.toUpperCase(Locale.ENGLISH));
+      String upperCaseOptionOverride = optionOverride.toUpperCase(Locale.ENGLISH);
+      properties.setProperty(randomPropertyName, upperCaseOptionOverride);
       jvmOptions.addFromMandatoryProperty(new Props(properties), randomPropertyName);
+      assertThat(jvmOptions.getAll()).contains(upperCaseOptionOverride);
     }
   }
 

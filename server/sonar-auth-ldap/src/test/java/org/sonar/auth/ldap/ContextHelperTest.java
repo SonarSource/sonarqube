@@ -23,6 +23,7 @@ import javax.naming.Context;
 import javax.naming.NamingException;
 import org.junit.Test;
 
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -33,8 +34,8 @@ public class ContextHelperTest {
   public void shouldSwallow() throws Exception {
     Context context = mock(Context.class);
     doThrow(new NamingException()).when(context).close();
-    ContextHelper.close(context, true);
-    ContextHelper.closeQuietly(context);
+    assertThatCode(() -> ContextHelper.close(context, true)).doesNotThrowAnyException();
+    assertThatCode(() -> ContextHelper.closeQuietly(context)).doesNotThrowAnyException();
   }
 
   @Test
@@ -46,10 +47,12 @@ public class ContextHelperTest {
   }
 
   @Test
-  public void normal() throws NamingException {
-    ContextHelper.close(null, true);
-    ContextHelper.closeQuietly(null);
-    ContextHelper.close(mock(Context.class), true);
+  public void normal() {
+    assertThatCode(() -> {
+      ContextHelper.close(null, true);
+      ContextHelper.closeQuietly(null);
+      ContextHelper.close(mock(Context.class), true);
+    }).doesNotThrowAnyException();
   }
 
 }

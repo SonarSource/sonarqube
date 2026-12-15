@@ -23,6 +23,7 @@ import org.junit.Test;
 import org.sonar.server.authentication.event.AuthenticationEvent.Source;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class AuthenticationExceptionTest {
@@ -64,7 +65,8 @@ public class AuthenticationExceptionTest {
 
   @Test
   public void builder_set_methods_do_not_fail_if_login_is_null() {
-    AuthenticationException.newBuilder().setSource(null).setLogin(null).setMessage(null);
+    assertThatCode(() -> AuthenticationException.newBuilder().setSource(null).setLogin(null).setMessage(null))
+      .doesNotThrowAnyException();
   }
 
 }

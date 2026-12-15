@@ -96,8 +96,10 @@ public class MssqlCharsetHandlerTest {
       new ColumnDef(TABLE_ISSUES, COLUMN_KEE, "Latin1_General", "Latin1_General_CS_AS", "varchar", 10, false),
       new ColumnDef(TABLE_PROJECTS, COLUMN_NAME, "Latin1_General", "Latin1_General_CS_AS", "varchar", 10, false));
 
-    // do not fail
     underTest.handle(connection, DatabaseCharsetChecker.State.UPGRADE);
+
+    // do not repair any column since all are already CS_AS
+    verify(sqlExecutor, never()).executeDdl(any(), anyString());
   }
 
   @Test

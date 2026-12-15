@@ -41,7 +41,6 @@ public class DefaultIndexSettingsTest {
 
   @Test
   public void only_statics() {
-    TestUtils.hasOnlyPrivateConstructors(DefaultIndexSettings.class);
-
+    assertThat(TestUtils.hasOnlyPrivateConstructors(DefaultIndexSettings.class)).isTrue();
   }
 }

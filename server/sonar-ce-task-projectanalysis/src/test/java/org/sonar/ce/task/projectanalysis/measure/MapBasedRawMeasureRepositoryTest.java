@@ -158,7 +158,11 @@ public class MapBasedRawMeasureRepositoryTest {
   @Test
   public void add_accepts_NO_VALUE_as_measure_arg() {
     for (Metric.MetricType metricType : Metric.MetricType.values()) {
-      underTest.add(FILE_COMPONENT, new MetricImpl("1", "key" + metricType, "name" + metricType, metricType), Measure.newMeasureBuilder().createNoValue());
+      MetricImpl metric = new MetricImpl("1", "key" + metricType, "name" + metricType, metricType);
+      Measure noValueMeasure = Measure.newMeasureBuilder().createNoValue();
+      underTest.add(FILE_COMPONENT, metric, noValueMeasure);
+
+      assertThat(underTest.getRawMeasure(FILE_COMPONENT, metric)).containsSame(noValueMeasure);
     }
   }
 
@@ -188,7 +192,10 @@ public class MapBasedRawMeasureRepositoryTest {
     for (Metric.MetricType metricType : Metric.MetricType.values()) {
       MetricImpl metric = new MetricImpl("1", "key" + metricType, "name" + metricType, metricType);
       underTest.add(FILE_COMPONENT, metric, getSomeMeasureByValueType(metricType));
-      underTest.update(FILE_COMPONENT, metric, Measure.newMeasureBuilder().createNoValue());
+      Measure noValueMeasure = Measure.newMeasureBuilder().createNoValue();
+      underTest.update(FILE_COMPONENT, metric, noValueMeasure);
+
+      assertThat(underTest.getRawMeasure(FILE_COMPONENT, metric)).containsSame(noValueMeasure);
     }
   }
 
@@ -202,6 +209,8 @@ public class MapBasedRawMeasureRepositoryTest {
   public void update_supports_updating_to_the_same_value() {
     underTest.add(FILE_COMPONENT, metric1, SOME_MEASURE);
     underTest.update(FILE_COMPONENT, metric1, SOME_MEASURE);
+
+    assertThat(underTest.getRawMeasure(FILE_COMPONENT, metric1)).containsSame(SOME_MEASURE);
   }
 
   @Test

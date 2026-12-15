@@ -38,6 +38,7 @@ import org.sonar.process.systeminfo.protobuf.ProtobufSystemInfo;
 
 import static java.lang.String.format;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class CeHttpClientImplTest {
@@ -120,12 +121,12 @@ public class CeHttpClientImplTest {
 
     setUpWithHttpUrl(ProcessId.COMPUTE_ENGINE);
 
-    underTest.changeLogLevel(LoggerLevel.TRACE);
+    assertThatCode(() -> underTest.changeLogLevel(LoggerLevel.TRACE)).doesNotThrowAnyException();
   }
 
   @Test
   public void changelogLevel_does_not_fail_if_process_is_down() {
-    underTest.changeLogLevel(LoggerLevel.INFO);
+    assertThatCode(() -> underTest.changeLogLevel(LoggerLevel.INFO)).doesNotThrowAnyException();
   }
 
   private void setUpWithHttpUrl(ProcessId processId) {

@@ -23,6 +23,7 @@ import org.junit.Test;
 import org.sonar.api.resources.Language;
 import org.sonar.server.plugins.ServerPluginRepository;
 
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -52,8 +53,10 @@ public class LanguageValidationTest {
     ServerPluginRepository repo = mock(ServerPluginRepository.class);
 
     LanguageValidation languageValidation = new LanguageValidation(repo);
-    languageValidation.start();
-    languageValidation.stop();
+    assertThatCode(() -> {
+      languageValidation.start();
+      languageValidation.stop();
+    }).doesNotThrowAnyException();
   }
 
   @Test
@@ -69,7 +72,9 @@ public class LanguageValidationTest {
     when(repo.getPluginKey(lang2)).thenReturn("plugin2");
 
     LanguageValidation languageValidation = new LanguageValidation(repo);
-    languageValidation.start();
-    languageValidation.stop();
+    assertThatCode(() -> {
+      languageValidation.start();
+      languageValidation.stop();
+    }).doesNotThrowAnyException();
   }
 }

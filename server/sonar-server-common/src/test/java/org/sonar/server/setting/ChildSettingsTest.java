@@ -31,6 +31,7 @@ import org.sonar.api.utils.System2;
 
 import static org.apache.commons.lang3.RandomStringUtils.secure;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class ChildSettingsTest {
@@ -88,7 +89,7 @@ public class ChildSettingsTest {
 
   @Test
   public void remove_should_not_throw_exception_if_key_is_not_present() {
-    underTest.remove(secure().nextAlphanumeric(90));
+    assertThatCode(() -> underTest.remove(secure().nextAlphanumeric(90))).doesNotThrowAnyException();
   }
 
   @Test

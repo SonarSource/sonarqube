@@ -38,6 +38,7 @@ import static com.google.common.base.Predicates.not;
 import static com.google.common.collect.FluentIterable.from;
 import static java.util.Arrays.asList;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @RunWith(DataProviderRunner.class)
@@ -288,7 +289,7 @@ public class CrawlerDepthLimitTest {
   @Test
   @UseDataProvider("reportTypes")
   public void reportMaxDepth_accepts_type_if_report_type(Type reportType) {
-    CrawlerDepthLimit.reportMaxDepth(reportType);
+    assertThatCode(() -> CrawlerDepthLimit.reportMaxDepth(reportType)).doesNotThrowAnyException();
   }
 
   @Test

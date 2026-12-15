@@ -34,6 +34,7 @@ import org.junit.rules.TemporaryFolder;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.Assume.assumeTrue;
 
@@ -47,8 +48,10 @@ public class FileUtils2Test {
   }
 
   @Test
-  public void cleanDirectory_does_nothing_if_argument_does_not_exist() throws IOException {
-    FileUtils2.cleanDirectory(new File("/a/b/ToDoSSS"));
+  public void cleanDirectory_does_nothing_if_argument_does_not_exist() {
+    File dir = new File("/a/b/ToDoSSS");
+
+    assertThatCode(() -> FileUtils2.cleanDirectory(dir)).doesNotThrowAnyException();
   }
 
   @Test
@@ -122,7 +125,7 @@ public class FileUtils2Test {
 
   @Test
   public void deleteQuietly_does_not_fail_if_argument_is_null() {
-    FileUtils2.deleteQuietly(null);
+    assertThat(FileUtils2.deleteQuietly(null)).isFalse();
   }
 
   @Test
@@ -181,7 +184,7 @@ public class FileUtils2Test {
   public void deleteDirectory_does_not_fail_if_file_does_not_exist() throws IOException {
     File file = new File(temporaryFolder.newFolder(), "foo.d");
 
-    FileUtils2.deleteDirectory(file);
+    assertThatCode(() -> FileUtils2.deleteDirectory(file)).doesNotThrowAnyException();
   }
 
   @Test

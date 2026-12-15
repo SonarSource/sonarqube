@@ -26,7 +26,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 import org.junit.After;
 import org.junit.Before;
@@ -49,8 +48,10 @@ import org.sonar.server.rule.index.RuleIndexer;
 
 import static java.util.stream.IntStream.rangeClosed;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.verify;
 import static org.slf4j.event.Level.ERROR;
 import static org.slf4j.event.Level.INFO;
 import static org.slf4j.event.Level.TRACE;
@@ -102,23 +103,17 @@ public class RecoveryIndexerTest {
   }
 
   @Test
-  public void start_triggers_recovery_run_at_fixed_rate() throws Exception {
+  public void start_triggers_recovery_run_at_fixed_rate() {
     MapSettings settings = new MapSettings()
       .setProperty("sonar.search.recovery.initialDelayInMs", "0")
       .setProperty("sonar.search.recovery.delayInMs", "1");
     underTest = spy(new RecoveryIndexer(system2, settings.asConfig(), db.getDbClient()));
-    AtomicInteger calls = new AtomicInteger(0);
-    doAnswer(invocation -> {
-      calls.incrementAndGet();
-      return null;
-    }).when(underTest).recover();
+    doNothing().when(underTest).recover();
 
     underTest.start();
 
-    // wait for 2 runs
-    while (calls.get() < 2) {
-      Thread.sleep(1L);
-    }
+    // wait for at least 2 runs, failing if they do not happen in time
+    verify(underTest, timeout(10_000).atLeast(2)).recover();
   }
 
   @Test

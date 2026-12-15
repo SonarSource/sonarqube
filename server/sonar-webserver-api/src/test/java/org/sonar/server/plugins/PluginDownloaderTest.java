@@ -52,6 +52,7 @@ import static org.apache.commons.io.FileUtils.copyFileToDirectory;
 import static org.apache.commons.io.FileUtils.touch;
 import static org.apache.commons.io.FilenameUtils.separatorsToUnix;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
@@ -142,7 +143,7 @@ public class PluginDownloaderTest {
     test.addRelease(test10);
 
     pluginDownloader.start();
-    pluginDownloader.download("foo", create("1.0"));
+    assertThatCode(() -> pluginDownloader.download("foo", create("1.0"))).doesNotThrowAnyException();
   }
 
   /**

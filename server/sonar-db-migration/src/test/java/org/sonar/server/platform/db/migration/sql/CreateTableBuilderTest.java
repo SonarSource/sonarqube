@@ -35,6 +35,7 @@ import org.sonar.server.platform.db.migration.def.ColumnDef;
 import org.sonar.server.platform.db.migration.def.TinyIntColumnDef;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
@@ -93,8 +94,8 @@ public class CreateTableBuilderTest {
 
   @Test
   public void constructor_does_not_fail_if_table_name_contains_ascii_letters() {
-    new CreateTableBuilder(mock(Dialect.class), "abcdefghijklmnopqrstuvwxy");
-    new CreateTableBuilder(mock(Dialect.class), "z");
+    assertThatCode(() -> new CreateTableBuilder(mock(Dialect.class), "abcdefghijklmnopqrstuvwxy")).doesNotThrowAnyException();
+    assertThatCode(() -> new CreateTableBuilder(mock(Dialect.class), "z")).doesNotThrowAnyException();
   }
 
   @Test
@@ -130,8 +131,8 @@ public class CreateTableBuilderTest {
 
   @Test
   public void constructor_does_not_fail_if_table_name_contains_underscore_or_numbers() {
-    new CreateTableBuilder(mock(Dialect.class), "a1234567890");
-    new CreateTableBuilder(mock(Dialect.class), "a_");
+    assertThatCode(() -> new CreateTableBuilder(mock(Dialect.class), "a1234567890")).doesNotThrowAnyException();
+    assertThatCode(() -> new CreateTableBuilder(mock(Dialect.class), "a_")).doesNotThrowAnyException();
   }
 
   @Test
@@ -314,22 +315,22 @@ public class CreateTableBuilderTest {
 
   @Test
   public void withPkConstraintName_does_not_fail_if_name_is_30_char_long() {
-    underTest.withPkConstraintName("abcdefghijklmnopqrstuvwxyzabcd");
+    assertThat(underTest.withPkConstraintName("abcdefghijklmnopqrstuvwxyzabcd")).isSameAs(underTest);
   }
 
   @Test
   public void withPkConstraintName_does_not_fail_if_name_contains_ascii_letters() {
-    underTest.withPkConstraintName("abcdefghijklmnopqrstuvwxyz");
+    assertThat(underTest.withPkConstraintName("abcdefghijklmnopqrstuvwxyz")).isSameAs(underTest);
   }
 
   @Test
   public void withPkConstraintName_does_not_fail_if_name_contains_underscore() {
-    underTest.withPkConstraintName("a_");
+    assertThat(underTest.withPkConstraintName("a_")).isSameAs(underTest);
   }
 
   @Test
   public void withPkConstraintName_does_not_fail_if_name_contains_numbers() {
-    underTest.withPkConstraintName("a0123456789");
+    assertThat(underTest.withPkConstraintName("a0123456789")).isSameAs(underTest);
   }
 
   @Test

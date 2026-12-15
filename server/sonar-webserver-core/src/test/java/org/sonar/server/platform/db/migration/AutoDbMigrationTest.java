@@ -34,6 +34,7 @@ import org.sonar.server.platform.DefaultServerUpgradeStatus;
 import org.sonar.server.platform.db.migration.engine.MigrationEngine;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -116,7 +117,10 @@ public class AutoDbMigrationTest {
 
   @Test
   public void stop_has_no_effect() {
-    underTest.stop();
+    assertThatCode(underTest::stop).doesNotThrowAnyException();
+
+    verifyNoInteractions(serverUpgradeStatus, migrationEngine, mutableDatabaseMigrationState);
+    assertThat(logTester.logs()).isEmpty();
   }
 
   private void mockFreshInstall(boolean value) {

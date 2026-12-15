@@ -25,6 +25,7 @@ import javax.annotation.Nullable;
 import org.junit.Test;
 import org.sonar.api.utils.MessageException;
 
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -43,7 +44,7 @@ public class OracleCharsetHandlerTest {
   public void fresh_install_verifies_utf8_charset() throws Exception {
     answerCharset("UTF8");
 
-    underTest.handle(connection, DatabaseCharsetChecker.State.FRESH_INSTALL);
+    assertThatCode(() -> underTest.handle(connection, DatabaseCharsetChecker.State.FRESH_INSTALL)).doesNotThrowAnyException();
   }
 
   @Test
@@ -57,7 +58,7 @@ public class OracleCharsetHandlerTest {
   public void fresh_install_supports_al32utf8() throws Exception {
     answerCharset("AL32UTF8");
 
-    underTest.handle(connection, DatabaseCharsetChecker.State.FRESH_INSTALL);
+    assertThatCode(() -> underTest.handle(connection, DatabaseCharsetChecker.State.FRESH_INSTALL)).doesNotThrowAnyException();
   }
 
   @Test

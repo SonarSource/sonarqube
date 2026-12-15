@@ -81,6 +81,8 @@ public class MutableMovedFilesRepositoryImplTest {
     for (int i = 0; i < 1 + Math.abs(new Random().nextInt(10)); i++) {
       underTest.setOriginalFile(SOME_FILE, SOME_ORIGINAL_FILE);
     }
+
+    assertThat(underTest.getOriginalFile(SOME_FILE)).contains(SOME_ORIGINAL_FILE);
   }
 
   @Test

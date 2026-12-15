@@ -34,6 +34,7 @@ import org.sonar.process.cluster.hz.HazelcastMember;
 import static java.lang.String.valueOf;
 import static org.apache.commons.lang3.RandomStringUtils.secure;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -64,7 +65,7 @@ public class NodeHealthModuleTest {
 
     underTest.configure(container);
 
-    container.startComponents();
+    assertThatCode(container::startComponents).doesNotThrowAnyException();
   }
 
   @Test

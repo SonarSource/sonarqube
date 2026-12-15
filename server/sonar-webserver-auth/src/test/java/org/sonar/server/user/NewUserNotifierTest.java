@@ -22,6 +22,7 @@ package org.sonar.server.user;
 import org.junit.Test;
 import org.sonar.api.platform.NewUserHandler;
 
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
@@ -33,7 +34,7 @@ public class NewUserNotifierTest {
   public void do_not_fail_if_no_handlers() {
     NewUserNotifier notifier = new NewUserNotifier();
 
-    notifier.onNewUser(context);
+    assertThatCode(() -> notifier.onNewUser(context)).doesNotThrowAnyException();
   }
 
   @Test

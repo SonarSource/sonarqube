@@ -22,6 +22,7 @@ package org.sonar.server.platform;
 import org.junit.Test;
 import org.sonar.api.utils.MessageException;
 
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -62,9 +63,10 @@ public class ClusterVerificationTest {
     when(feature.isEnabled()).thenReturn(true);
     ClusterVerification underTest = new ClusterVerification(nodeInformation, feature);
 
-    // no failure
-    underTest.start();
-    underTest.stop();
+    assertThatCode(() -> {
+      underTest.start();
+      underTest.stop();
+    }).doesNotThrowAnyException();
   }
 
   @Test
@@ -73,9 +75,10 @@ public class ClusterVerificationTest {
 
     ClusterVerification underTest = new ClusterVerification(nodeInformation);
 
-    // no failure
-    underTest.start();
-    underTest.stop();
+    assertThatCode(() -> {
+      underTest.start();
+      underTest.stop();
+    }).doesNotThrowAnyException();
   }
 
 

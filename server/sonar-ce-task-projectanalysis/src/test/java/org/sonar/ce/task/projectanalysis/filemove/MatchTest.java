@@ -32,12 +32,12 @@ public class MatchTest {
 
   @Test
   public void constructor_key_argument_can_be_null() {
-    new Match(null, SOME_REPORT_KEY);
+    assertThat(new Match(null, SOME_REPORT_KEY).dbUuid()).isNull();
   }
 
   @Test
   public void constructor_reportKey_argument_can_be_null() {
-    new Match(SOME_KEY, null);
+    assertThat(new Match(SOME_KEY, null).reportUuid()).isNull();
   }
 
   @Test
