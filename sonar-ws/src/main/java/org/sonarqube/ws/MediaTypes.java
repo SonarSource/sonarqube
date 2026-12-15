@@ -62,7 +62,7 @@ public final class MediaTypes {
 
   private static final Map<String, String> MAP;
   static {
-    MAP = new HashMap<>(27);
+    MAP = HashMap.newHashMap(27);
     MAP.put("js", JAVASCRIPT);
     MAP.put("json", JSON);
     MAP.put("zip", ZIP);

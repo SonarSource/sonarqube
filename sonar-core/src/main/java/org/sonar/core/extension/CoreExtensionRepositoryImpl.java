@@ -37,7 +37,7 @@ public class CoreExtensionRepositoryImpl implements CoreExtensionRepository {
     checkState(this.coreExtensions == null, "Repository has already been initialized");
 
     this.coreExtensions = ImmutableSet.copyOf(coreExtensions);
-    this.installedCoreExtensions = new HashSet<>(coreExtensions.size());
+    this.installedCoreExtensions = HashSet.newHashSet(coreExtensions.size());
   }
 
   @Override
