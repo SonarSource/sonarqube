@@ -23,13 +23,11 @@ import com.google.common.collect.ImmutableSet;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.mockito.Mockito;
 import org.sonar.api.config.internal.MapSettings;
 import org.sonar.server.es.metadata.MetadataIndex;
 import org.sonar.server.es.metadata.MetadataIndexImpl;
 import org.sonar.server.es.newindex.FakeIndexDefinition;
 
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -63,7 +61,7 @@ public class IndexerStartupTaskTest {
     underTest.execute();
 
     verify(indexer).getIndexTypes();
-    verify(indexer).indexOnStartup(Mockito.eq(ImmutableSet.of(TYPE_FAKE)));
+    verify(indexer).indexOnStartup(ImmutableSet.of(TYPE_FAKE));
   }
 
   @Test
@@ -72,7 +70,7 @@ public class IndexerStartupTaskTest {
 
     underTest.execute();
 
-    verify(metadataIndex).setInitialized(eq(TYPE_FAKE), eq(true));
+    verify(metadataIndex).setInitialized(TYPE_FAKE, true);
   }
 
   @Test
