@@ -17,10 +17,12 @@
  * along with this program; if not, write to the Free Software Foundation,
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
-package org.sonar.telemetry.legacy;
+package org.sonar.server.common.measure;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.sonar.db.DbClient;
 import org.sonar.db.DbSession;
 import org.sonar.db.component.BranchDto;
@@ -40,16 +42,23 @@ public class ProjectLocDistributionDataProvider {
 
   /**
    * Returns the loc distribution of the largest branch of each project.
+   * <p>
+   * The branches and the measures of all the projects are read in batches, with a constant number of queries per batch.
+   * </p>
    */
   public List<ProjectLocDistributionDto> getProjectLocDistribution(DbSession dbSession) {
-    List<ProjectLocDistributionDto> branchesWithLargestNcloc = new ArrayList<>();
     List<ProjectDto> projects = dbClient.projectDao().selectProjects(dbSession);
+    Map<String, String> projectUuidByBranchUuid = dbClient.branchDao()
+      .selectAllByProjectUuids(dbSession, projects.stream().map(ProjectDto::getUuid).toList()).stream()
+      .collect(Collectors.toMap(BranchDto::getUuid, BranchDto::getProjectUuid));
+    Map<String, List<MeasureDto>> measuresByProjectUuid = dbClient.measureDao()
+      .selectByComponentUuidsAndMetricKeys(dbSession, projectUuidByBranchUuid.keySet(), List.of(NCLOC_KEY, NCLOC_LANGUAGE_DISTRIBUTION_KEY))
+      .stream()
+      .collect(Collectors.groupingBy(measure -> projectUuidByBranchUuid.get(measure.getComponentUuid())));
+
+    List<ProjectLocDistributionDto> branchesWithLargestNcloc = new ArrayList<>();
     for (ProjectDto project : projects) {
-      List<String> branchUuids = dbClient.branchDao().selectByProjectUuid(dbSession, project.getUuid()).stream()
-        .map(BranchDto::getUuid)
-        .toList();
-      List<MeasureDto> branchMeasures = dbClient.measureDao()
-        .selectByComponentUuidsAndMetricKeys(dbSession, branchUuids, List.of(NCLOC_KEY, NCLOC_LANGUAGE_DISTRIBUTION_KEY));
+      List<MeasureDto> branchMeasures = measuresByProjectUuid.getOrDefault(project.getUuid(), List.of());
 
       long maxncloc = 0;
       String largestBranchUuid = null;

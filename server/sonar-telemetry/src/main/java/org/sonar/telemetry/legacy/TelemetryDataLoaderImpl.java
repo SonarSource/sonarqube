@@ -23,7 +23,6 @@ import jakarta.inject.Inject;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -60,6 +59,8 @@ import org.sonar.db.qualitygate.ProjectQgateAssociationDto;
 import org.sonar.db.qualitygate.QualityGateConditionDto;
 import org.sonar.db.qualitygate.QualityGateDto;
 import org.sonar.server.ai.code.assurance.AiCodeAssuranceVerifier;
+import org.sonar.server.common.measure.ProjectLocDistributionDataProvider;
+import org.sonar.server.common.measure.ProjectLocDistributionDto;
 import org.sonar.server.management.ManagedInstanceService;
 import org.sonar.server.platform.ContainerSupport;
 import org.sonar.server.property.InternalProperties;
@@ -375,14 +376,13 @@ public class TelemetryDataLoaderImpl implements TelemetryDataLoader {
 
   private List<TelemetryData.Project> buildProjectsList(List<ProjectLocDistributionDto> branchesWithLargestNcloc, Map<String, Long> latestSnapshotMap) {
     return branchesWithLargestNcloc.stream()
-      .flatMap(measure -> Arrays.stream(measure.locDistribution().split(";"))
-        .map(languageAndLoc -> languageAndLoc.split("="))
-        .map(languageAndLoc -> new TelemetryData.Project(
+      .flatMap(measure -> measure.nclocByLanguage().entrySet().stream()
+        .map(languageAndNcloc -> new TelemetryData.Project(
           measure.projectUuid(),
           latestSnapshotMap.get(measure.branchUuid()),
-          languageAndLoc[0],
-          getQualityProfile(measure.projectUuid(), languageAndLoc[0]),
-          Long.parseLong(languageAndLoc[1]))))
+          languageAndNcloc.getKey(),
+          getQualityProfile(measure.projectUuid(), languageAndNcloc.getKey()),
+          languageAndNcloc.getValue())))
       .toList();
   }
 

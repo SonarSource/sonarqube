@@ -30,10 +30,12 @@ import org.sonar.server.user.UserSession;
 import org.sonar.server.v2.api.agentic.controller.DefaultAgenticJobsController;
 import org.sonar.server.v2.api.analysis.controller.DefaultActiveRulesController;
 import org.sonar.server.v2.api.analysis.controller.DefaultJresController;
+import org.sonar.server.v2.api.analysis.controller.DefaultNclocByLanguageController;
 import org.sonar.server.v2.api.analysis.controller.DefaultScannerEngineController;
 import org.sonar.server.v2.api.analysis.controller.DefaultVersionController;
 import org.sonar.server.v2.api.analysis.service.ActiveRulesHandlerImpl;
 import org.sonar.server.v2.api.analysis.service.JresHandlerImpl;
+import org.sonar.server.v2.api.analysis.service.NclocByLanguageHandlerImpl;
 import org.sonar.server.v2.api.analysis.service.ScannerEngineHandlerImpl;
 import org.sonar.server.v2.api.azurebilling.controller.DefaultAzureBillingController;
 import org.sonar.server.v2.api.azurebilling.environment.AzureEnvironment;
@@ -81,6 +83,8 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 @Import({
   ActiveRulesHandlerImpl.class,
   ActiveRuleService.class,
+  NclocByLanguageHandlerImpl.class,
+  DefaultNclocByLanguageController.class,
   ServerWebConfig.class,
   ServerPrincipalResolverConfig.class,
   WebSecurityConfig.class,

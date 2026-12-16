@@ -60,6 +60,7 @@ public class WebApiEndpoints {
   public static final String JRE_ENDPOINT = ANALYSIS_DOMAIN + "/jres";
   public static final String ACTIVE_RULES_ENDPOINT = ANALYSIS_DOMAIN + "/active_rules";
   public static final String SCANNER_ENGINE_ENDPOINT = ANALYSIS_DOMAIN + "/engine";
+  public static final String NCLOC_BY_LANGUAGE_ENDPOINT = ANALYSIS_DOMAIN + "/ncloc-by-language";
 
   public static final String HISTORY_DOMAIN = "/history";
   public static final String MEASURES_HISTORY_ENDPOINT = HISTORY_DOMAIN + "/measures-history";

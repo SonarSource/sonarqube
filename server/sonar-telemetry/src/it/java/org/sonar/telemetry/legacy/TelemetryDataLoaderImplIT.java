@@ -62,6 +62,7 @@ import org.sonar.db.user.UserDbTester;
 import org.sonar.db.user.UserDto;
 import org.sonar.db.user.UserTelemetryDto;
 import org.sonar.server.ai.code.assurance.AiCodeAssuranceVerifier;
+import org.sonar.server.common.measure.ProjectLocDistributionDataProvider;
 import org.sonar.server.management.ManagedInstanceService;
 import org.sonar.server.platform.ContainerSupport;
 import org.sonar.server.property.InternalProperties;

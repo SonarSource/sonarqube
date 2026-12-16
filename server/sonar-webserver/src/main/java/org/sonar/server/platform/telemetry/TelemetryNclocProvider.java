@@ -19,62 +19,26 @@
  */
 package org.sonar.server.platform.telemetry;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import org.sonar.db.DbClient;
-import org.sonar.db.DbSession;
-import org.sonar.telemetry.legacy.ProjectLocDistributionDto;
+import org.sonar.server.common.measure.NclocByLanguageCalculator;
 import org.sonar.telemetry.core.AbstractTelemetryDataProvider;
 import org.sonar.telemetry.core.Dimension;
 import org.sonar.telemetry.core.Granularity;
 import org.sonar.telemetry.core.TelemetryDataType;
-import org.sonar.telemetry.legacy.ProjectLocDistributionDataProvider;
 
 public class TelemetryNclocProvider extends AbstractTelemetryDataProvider<Long> {
 
   public static final String METRIC_KEY = "ncloc_per_language";
 
-  private final DbClient dbClient;
-  private final ProjectLocDistributionDataProvider projectLocDistributionDataProvider;
+  private final NclocByLanguageCalculator nclocByLanguageCalculator;
 
-  public TelemetryNclocProvider(DbClient dbClient, ProjectLocDistributionDataProvider projectLocDistributionDataProvider) {
+  public TelemetryNclocProvider(NclocByLanguageCalculator nclocByLanguageCalculator) {
     super(METRIC_KEY, Dimension.LANGUAGE, Granularity.DAILY, TelemetryDataType.INTEGER);
-    this.dbClient = dbClient;
-    this.projectLocDistributionDataProvider = projectLocDistributionDataProvider;
+    this.nclocByLanguageCalculator = nclocByLanguageCalculator;
   }
 
   @Override
   public Map<String, Long> getValues() {
-    try (DbSession dbSession = dbClient.openSession(false)) {
-      return getNclocDistribution(dbSession);
-    }
-  }
-
-  private Map<String, Long> getNclocDistribution(DbSession dbSession) {
-    List<ProjectLocDistributionDto> branchesWithLargestNcloc = projectLocDistributionDataProvider.getProjectLocDistribution(dbSession);
-    List<LanguageDistribution> languageDistributions = getLanguageDistributionList(branchesWithLargestNcloc);
-    return getNclocDistributionPerLanguage(languageDistributions);
-  }
-
-  private static List<LanguageDistribution> getLanguageDistributionList(List<ProjectLocDistributionDto> branchesWithLargestNcloc) {
-    return branchesWithLargestNcloc.stream()
-      .flatMap(measure -> Arrays.stream(measure.locDistribution().split(";"))
-        .map(languageAndLoc -> languageAndLoc.split("="))
-        .map(languageAndLoc -> new LanguageDistribution(
-          languageAndLoc[0],
-          Long.parseLong(languageAndLoc[1]))))
-      .toList();
-  }
-
-  private static Map<String, Long> getNclocDistributionPerLanguage(List<LanguageDistribution> languageDistributions) {
-    // a Map<String, Integer> that contains the sum of ncloc per language
-    Map<String, Long> nclocPerLanguage = new HashMap<>();
-    languageDistributions.forEach(languageDistribution -> nclocPerLanguage.merge(languageDistribution.language, languageDistribution.ncloc, Long::sum));
-    return nclocPerLanguage;
-  }
-
-  private record LanguageDistribution(String language, long ncloc) {
+    return nclocByLanguageCalculator.compute();
   }
 }

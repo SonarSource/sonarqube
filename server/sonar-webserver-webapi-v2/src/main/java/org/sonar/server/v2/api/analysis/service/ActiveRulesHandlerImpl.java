@@ -23,14 +23,10 @@ import java.util.List;
 import java.util.Optional;
 import org.sonar.db.DbClient;
 import org.sonar.db.DbSession;
-import org.sonar.db.permission.GlobalPermission;
-import org.sonar.db.permission.ProjectPermission;
 import org.sonar.db.project.ProjectDto;
 import org.sonar.server.rule.ActiveRuleRestReponse;
 import org.sonar.server.rule.ActiveRuleService;
 import org.sonar.server.user.UserSession;
-
-import static org.sonar.server.user.AbstractUserSession.insufficientPrivilegesException;
 
 public class ActiveRulesHandlerImpl implements ActiveRulesHandler {
 
@@ -47,20 +43,11 @@ public class ActiveRulesHandlerImpl implements ActiveRulesHandler {
   @Override
   public List<ActiveRuleRestReponse.ActiveRule> getActiveRules(String projectKey) {
     try (DbSession dbSession = dbClient.openSession(false)) {
-      boolean hasGlobalScanPermission = userSession.hasPermission(GlobalPermission.SCAN);
       Optional<ProjectDto> project = dbClient.projectDao().selectProjectByKey(dbSession, projectKey);
-
-      if (project.isPresent()) {
-        if (hasGlobalScanPermission || userSession.hasEntityPermission(ProjectPermission.SCAN, project.get())) {
-          return activeRuleService.buildActiveRules(project.get().getUuid());
-        }
-      } else if (hasGlobalScanPermission || userSession.hasPermission(GlobalPermission.PROVISION_PROJECTS)) {
-        // ReportSubmitter.createProject requires PROVISION_PROJECTS to create a project on first analysis,
-        // independently of how scan permission on it is later granted (global, default template, or DevOps platform).
-        return activeRuleService.buildDefaultActiveRules();
-      }
-
-      throw insufficientPrivilegesException();
+      ScanPermission.checkScanPermission(userSession, project.orElse(null));
+      return project
+        .map(p -> activeRuleService.buildActiveRules(p.getUuid()))
+        .orElseGet(activeRuleService::buildDefaultActiveRules);
     }
   }
 

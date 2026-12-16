@@ -113,6 +113,9 @@ import org.sonar.server.common.gitlab.config.GitlabConfigurationService;
 import org.sonar.server.common.graphql.GraphQlClient;
 import org.sonar.server.common.group.service.GroupMembershipService;
 import org.sonar.server.common.group.service.GroupService;
+import org.sonar.server.common.measure.InstanceNclocByLanguage;
+import org.sonar.server.common.measure.NclocByLanguageCalculator;
+import org.sonar.server.common.measure.ProjectLocDistributionDataProvider;
 import org.sonar.server.common.newcodeperiod.NewCodeDefinitionResolver;
 import org.sonar.server.common.permission.DefaultTemplatesResolverImpl;
 import org.sonar.server.common.permission.GroupPermissionChanger;
@@ -373,7 +376,6 @@ import org.sonar.telemetry.TelemetryDaemon;
 import org.sonar.telemetry.core.TelemetryClient;
 import org.sonar.telemetry.core.event.AnalyticsEventPublisher;
 import org.sonar.telemetry.legacy.CloudUsageDataProvider;
-import org.sonar.telemetry.legacy.ProjectLocDistributionDataProvider;
 import org.sonar.telemetry.legacy.QualityProfileDataProvider;
 import org.sonar.telemetry.legacy.TelemetryDataJsonWriter;
 import org.sonar.telemetry.legacy.TelemetryDataLoaderImpl;
@@ -860,6 +862,8 @@ public class PlatformLevel4 extends PlatformLevel {
       QualityProfileDataProvider.class,
       TelemetryQualityGateBeforeNcdStartProvider.class,
       ProjectLocDistributionDataProvider.class,
+      NclocByLanguageCalculator.class,
+      InstanceNclocByLanguage.class,
 
       // database migration logging and telemetry
       DatabaseMigrationPersister.class,
