@@ -19,8 +19,8 @@
  */
 package org.sonar.db.qualitygate;
 
+import java.time.Instant;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.Optional;
 import java.util.function.Consumer;
 import org.sonar.core.util.Uuids;
@@ -51,7 +51,7 @@ public class QualityGateDbTester {
       .setName("Sonar way")
       .setUuid(Uuids.createFast())
       .setBuiltIn(true)
-      .setCreatedAt(new Date()));
+      .setCreatedAt(Instant.now()));
     db.commit();
     return builtin;
   }

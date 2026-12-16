@@ -19,8 +19,8 @@
  */
 package org.sonar.db.qualityprofile;
 
+import java.time.Instant;
 import java.util.Collection;
-import java.util.Date;
 import java.util.List;
 import javax.annotation.CheckForNull;
 import org.apache.ibatis.annotations.Param;
@@ -30,9 +30,9 @@ public interface QualityProfileMapper {
 
   void insertOrgQProfile(@Param("dto") OrgQProfileDto dto, @Param("now") long now);
 
-  void insertRuleProfile(@Param("dto") RulesProfileDto dto, @Param("now") Date now);
+  void insertRuleProfile(@Param("dto") RulesProfileDto dto, @Param("now") Instant now);
 
-  void updateRuleProfile(@Param("dto") RulesProfileDto dto, @Param("now") Date now);
+  void updateRuleProfile(@Param("dto") RulesProfileDto dto, @Param("now") Instant now);
 
   void updateOrgQProfile(@Param("dto") OrgQProfileDto dto, @Param("now") long now);
 
@@ -130,7 +130,7 @@ public interface QualityProfileMapper {
 
   List<String> selectUuidsOfCustomRuleProfiles(@Param("language") String language, @Param("name") String name);
 
-  void renameRuleProfiles(@Param("newName") String newName, @Param("updatedAt") Date updatedAt, @Param("uuids") Collection<String> uuids);
+  void renameRuleProfiles(@Param("newName") String newName, @Param("updatedAt") Instant updatedAt, @Param("uuids") Collection<String> uuids);
 
   List<QProfileDto> selectQProfilesByRuleProfileUuid(@Param("rulesProfileUuid") String rulesProfileUuid);
 

@@ -19,7 +19,7 @@
  */
 package org.sonar.db.user;
 
-import java.util.Date;
+import java.time.Instant;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
 
@@ -28,8 +28,12 @@ public class GroupDto {
   private String uuid;
   private String name;
   private String description;
-  private Date createdAt;
-  private Date updatedAt;
+  private Instant createdAt;
+  private Instant updatedAt;
+
+  public GroupDto() {
+    // Default constructor required by MyBatis
+  }
 
   public String getUuid() {
     return uuid;
@@ -59,21 +63,21 @@ public class GroupDto {
     return this;
   }
 
-  public GroupDto setCreatedAt(Date d) {
+  public GroupDto setCreatedAt(Instant d) {
     this.createdAt = d;
     return this;
   }
 
-  public GroupDto setUpdatedAt(Date d) {
+  public GroupDto setUpdatedAt(Instant d) {
     this.updatedAt = d;
     return this;
   }
 
-  public Date getCreatedAt() {
+  public Instant getCreatedAt() {
     return this.createdAt;
   }
 
-  public Date getUpdatedAt() {
+  public Instant getUpdatedAt() {
     return this.updatedAt;
   }
 

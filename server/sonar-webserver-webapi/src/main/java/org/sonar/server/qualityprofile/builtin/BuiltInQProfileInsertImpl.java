@@ -128,7 +128,7 @@ public class BuiltInQProfileInsertImpl implements BuiltInQProfileInsert {
       .setName(builtIn.getName())
       .setLanguage(builtIn.getLanguage())
       .setIsBuiltIn(true)
-      .setRulesUpdatedAtAsDate(now);
+      .setRulesUpdatedAtAsDate(now.getTime());
     dbClient.qualityProfileDao().insert(dbSession, dto);
     return dto;
   }

@@ -19,7 +19,7 @@
  */
 package org.sonar.db.project;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -39,7 +39,7 @@ public class ProjectQuery {
   private final Long analyzedBefore;
   private final Long anyBranchAnalyzedBefore;
   private final Long anyBranchAnalyzedAfter;
-  private final Date createdAfter;
+  private final Instant createdAfter;
   private final boolean onProvisionedOnly;
 
   private ProjectQuery(ProjectQuery.Builder builder) {
@@ -106,7 +106,7 @@ public class ProjectQuery {
   }
 
   @CheckForNull
-  public Date getCreatedAfter() {
+  public Instant getCreatedAfter() {
     return createdAfter;
   }
 
@@ -133,7 +133,7 @@ public class ProjectQuery {
     private Long analyzedBefore;
     private Long anyBranchAnalyzedBefore;
     private Long anyBranchAnalyzedAfter;
-    private Date createdAfter;
+    private Instant createdAfter;
     private boolean onProvisionedOnly = false;
 
     public ProjectQuery.Builder setNameOrKeyQuery(@Nullable String nameOrKeyQuery) {
@@ -193,7 +193,7 @@ public class ProjectQuery {
       return this;
     }
 
-    public ProjectQuery.Builder setCreatedAfter(@Nullable Date l) {
+    public ProjectQuery.Builder setCreatedAfter(@Nullable Instant l) {
       this.createdAfter = l;
       return this;
     }

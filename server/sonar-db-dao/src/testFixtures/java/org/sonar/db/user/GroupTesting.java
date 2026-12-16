@@ -20,7 +20,7 @@
 package org.sonar.db.user;
 
 import java.security.SecureRandom;
-import java.util.Date;
+import java.time.Instant;
 import java.util.Random;
 
 import static org.apache.commons.lang3.RandomStringUtils.secure;
@@ -38,7 +38,7 @@ public class GroupTesting {
       .setUuid(secure().nextAlphanumeric(40))
       .setName(secure().nextAlphanumeric(255))
       .setDescription(secure().nextAlphanumeric(200))
-      .setCreatedAt(new Date(RANDOM.nextLong(Long.MAX_VALUE)))
-      .setUpdatedAt(new Date(RANDOM.nextLong(Long.MAX_VALUE)));
+      .setCreatedAt(Instant.ofEpochMilli(RANDOM.nextLong(Long.MAX_VALUE)))
+      .setUpdatedAt(Instant.ofEpochMilli(RANDOM.nextLong(Long.MAX_VALUE)));
   }
 }

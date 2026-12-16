@@ -62,8 +62,8 @@ public class CreateTemplateActionIT extends BasePermissionWsIT<CreateTemplateAct
     assertThat(finance.getDescription()).isEqualTo("Permissions for financially related projects");
     assertThat(finance.getKeyPattern()).isEqualTo(".*\\.finance\\..*");
     assertThat(finance.getUuid()).isNotEmpty();
-    assertThat(finance.getCreatedAt().getTime()).isEqualTo(NOW);
-    assertThat(finance.getUpdatedAt().getTime()).isEqualTo(NOW);
+    assertThat(finance.getCreatedAt().toEpochMilli()).isEqualTo(NOW);
+    assertThat(finance.getUpdatedAt().toEpochMilli()).isEqualTo(NOW);
   }
 
   @Test
@@ -77,8 +77,8 @@ public class CreateTemplateActionIT extends BasePermissionWsIT<CreateTemplateAct
     assertThat(finance.getDescription()).isNullOrEmpty();
     assertThat(finance.getKeyPattern()).isNullOrEmpty();
     assertThat(finance.getUuid()).isNotEmpty();
-    assertThat(finance.getCreatedAt().getTime()).isEqualTo(NOW);
-    assertThat(finance.getUpdatedAt().getTime()).isEqualTo(NOW);
+    assertThat(finance.getCreatedAt().toEpochMilli()).isEqualTo(NOW);
+    assertThat(finance.getUpdatedAt().toEpochMilli()).isEqualTo(NOW);
   }
 
   @Test

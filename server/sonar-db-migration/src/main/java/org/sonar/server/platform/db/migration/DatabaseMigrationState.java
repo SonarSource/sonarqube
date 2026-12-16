@@ -20,7 +20,6 @@
 package org.sonar.server.platform.db.migration;
 
 import java.time.Instant;
-import java.util.Date;
 import java.util.Optional;
 
 public interface DatabaseMigrationState {
@@ -66,7 +65,7 @@ public interface DatabaseMigrationState {
    * If no migration was ever started, the returned date is empty.
    * </p>
    *
-   * @return a {@link Date} if present
+   * @return an {@link Instant} if present
    */
   Optional<Instant> getStartedAt();
 

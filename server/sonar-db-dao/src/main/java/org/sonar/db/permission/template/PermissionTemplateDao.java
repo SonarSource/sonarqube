@@ -19,8 +19,8 @@
  */
 package org.sonar.db.permission.template;
 
+import java.time.Instant;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -216,8 +216,8 @@ public class PermissionTemplateDao implements Dao {
       .setTemplateUuid(templateUuid)
       .setUserUuid(userUuid)
       .setPermission(permission)
-      .setCreatedAt(now())
-      .setUpdatedAt(now());
+      .setCreatedAt(Instant.ofEpochMilli(system.now()))
+      .setUpdatedAt(Instant.ofEpochMilli(system.now()));
 
     mapper(session).insertUserPermission(permissionTemplateUser);
 
@@ -282,8 +282,8 @@ public class PermissionTemplateDao implements Dao {
       .setTemplateUuid(templateUuid)
       .setPermission(permission)
       .setGroupUuid(groupUuid)
-      .setCreatedAt(now())
-      .setUpdatedAt(now());
+      .setCreatedAt(Instant.ofEpochMilli(system.now()))
+      .setUpdatedAt(Instant.ofEpochMilli(system.now()));
     mapper(session).insertGroupPermission(permissionTemplateGroup);
 
     auditPersister.addGroupToPermissionTemplate(session, new PermissionTemplateNewValue(templateUuid, templateName, permission, null, null, groupUuid, groupName));
@@ -335,10 +335,6 @@ public class PermissionTemplateDao implements Dao {
     if (deletedRows > 0) {
       auditPersister.deleteGroupFromPermissionTemplate(session, new PermissionTemplateNewValue(null, null, null, null, null, groupUuid, groupName));
     }
-  }
-
-  private Date now() {
-    return new Date(system.now());
   }
 
   private static PermissionTemplateMapper mapper(DbSession session) {

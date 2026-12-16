@@ -19,15 +19,15 @@
  */
 package org.sonar.db.qualitygate;
 
+import java.time.Instant;
 import java.util.Collection;
-import java.util.Date;
 import org.sonar.db.Dao;
 import org.sonar.db.DbSession;
 
 public class QualityGateConditionDao implements Dao {
 
   public void insert(QualityGateConditionDto newQualityGate, DbSession session) {
-    mapper(session).insert(newQualityGate.setCreatedAt(new Date()));
+    mapper(session).insert(newQualityGate.setCreatedAt(Instant.now()));
   }
 
   public Collection<QualityGateConditionDto> selectForQualityGate(DbSession session, String qGateUuid) {
@@ -51,7 +51,7 @@ public class QualityGateConditionDao implements Dao {
   }
 
   public void update(QualityGateConditionDto qGate, DbSession session) {
-    mapper(session).update(qGate.setUpdatedAt(new Date()));
+    mapper(session).update(qGate.setUpdatedAt(Instant.now()));
   }
 
   public void deleteConditionsWithInvalidMetrics(DbSession session) {

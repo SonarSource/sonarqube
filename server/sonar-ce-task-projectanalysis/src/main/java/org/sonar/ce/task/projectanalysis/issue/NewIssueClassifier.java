@@ -52,7 +52,7 @@ public class NewIssueClassifier {
 
     if (periodHolder.hasPeriod()) {
       if (periodHolder.hasPeriodDate()) {
-        return periodHolder.getPeriod().isOnPeriod(issue.creationDate());
+        return periodHolder.getPeriod().isOnPeriod(issue.creationDate().getTime());
       }
 
       if (isOnBranchUsingReferenceBranch()) {

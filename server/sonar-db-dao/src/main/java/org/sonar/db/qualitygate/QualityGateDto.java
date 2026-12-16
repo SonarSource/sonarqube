@@ -19,7 +19,7 @@
  */
 package org.sonar.db.qualitygate;
 
-import java.util.Date;
+import java.time.Instant;
 
 /**
  * @since 4.3
@@ -30,8 +30,12 @@ public class QualityGateDto {
   private String uuid;
   private boolean isBuiltIn;
   private boolean aiCodeSupported;
-  private Date createdAt;
-  private Date updatedAt;
+  private Instant createdAt;
+  private Instant updatedAt;
+
+  public QualityGateDto() {
+    // Default constructor required by MyBatis
+  }
 
   public String getUuid() {
     return uuid;
@@ -69,20 +73,20 @@ public class QualityGateDto {
     return this;
   }
 
-  public Date getCreatedAt() {
+  public Instant getCreatedAt() {
     return createdAt;
   }
 
-  public QualityGateDto setCreatedAt(Date createdAt) {
+  public QualityGateDto setCreatedAt(Instant createdAt) {
     this.createdAt = createdAt;
     return this;
   }
 
-  public Date getUpdatedAt() {
+  public Instant getUpdatedAt() {
     return updatedAt;
   }
 
-  public QualityGateDto setUpdatedAt(Date updatedAt) {
+  public QualityGateDto setUpdatedAt(Instant updatedAt) {
     this.updatedAt = updatedAt;
     return this;
   }

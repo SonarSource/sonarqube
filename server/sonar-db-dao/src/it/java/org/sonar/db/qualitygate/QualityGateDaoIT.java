@@ -19,9 +19,9 @@
  */
 package org.sonar.db.qualitygate;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
@@ -54,7 +54,7 @@ class QualityGateDaoIT {
     QualityGateDto newQgate = new QualityGateDto()
       .setName("My Quality Gate")
       .setBuiltIn(false)
-      .setUpdatedAt(new Date(1_704_067_200_000L));
+      .setUpdatedAt(Instant.ofEpochMilli(1_704_067_200_000L));
 
     underTest.insert(dbSession, newQgate);
     dbSession.commit();

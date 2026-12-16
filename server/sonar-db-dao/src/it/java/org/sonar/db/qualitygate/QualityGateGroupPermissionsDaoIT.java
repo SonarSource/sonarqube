@@ -19,7 +19,7 @@
  */
 package org.sonar.db.qualitygate;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -314,7 +314,7 @@ class QualityGateGroupPermissionsDaoIT {
       .setUuid(Uuids.create())
       .setQualityGateUuid(qualityGateUuid)
       .setGroupUuid(groupUuid)
-      .setCreatedAt(new Date(1_704_067_200_000L));
+      .setCreatedAt(Instant.ofEpochMilli(1_704_067_200_000L));
     underTest.insert(dbTester.getSession(), qgg, qualityGateName, groupName);
     dbTester.commit();
     return qgg;

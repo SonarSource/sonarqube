@@ -19,7 +19,7 @@
  */
 package org.sonar.server.permission.ws.template;
 
-import java.util.Date;
+import java.time.Instant;
 import javax.annotation.Nullable;
 import org.junit.Before;
 import org.junit.Test;
@@ -61,8 +61,8 @@ public class UpdateTemplateActionIT extends BasePermissionWsIT<UpdateTemplateAct
       .setName("Permission Template Name")
       .setDescription("Permission Template Description")
       .setKeyPattern(".*\\.pattern\\..*")
-      .setCreatedAt(new Date(1_000_000_000_000L))
-      .setUpdatedAt(new Date(1_000_000_000_000L)));
+      .setCreatedAt(Instant.ofEpochMilli(1_000_000_000_000L))
+      .setUpdatedAt(Instant.ofEpochMilli(1_000_000_000_000L)));
     db.commit();
   }
 
@@ -81,7 +81,7 @@ public class UpdateTemplateActionIT extends BasePermissionWsIT<UpdateTemplateAct
     assertThat(finance.getKeyPattern()).isEqualTo(".*\\.finance\\..*");
     assertThat(finance.getUuid()).isEqualTo(template.getUuid());
     assertThat(finance.getCreatedAt()).isEqualTo(template.getCreatedAt());
-    assertThat(finance.getUpdatedAt().getTime()).isEqualTo(1440512328743L);
+    assertThat(finance.getUpdatedAt().toEpochMilli()).isEqualTo(1440512328743L);
   }
 
   @Test
@@ -102,8 +102,8 @@ public class UpdateTemplateActionIT extends BasePermissionWsIT<UpdateTemplateAct
       .setName("Test")
       .setDescription(null)
       .setKeyPattern(null)
-      .setCreatedAt(new Date(1_000_000_000_000L))
-      .setUpdatedAt(new Date(1_000_000_000_000L)));
+      .setCreatedAt(Instant.ofEpochMilli(1_000_000_000_000L))
+      .setUpdatedAt(Instant.ofEpochMilli(1_000_000_000_000L)));
     db.commit();
 
     loginAsAdmin();

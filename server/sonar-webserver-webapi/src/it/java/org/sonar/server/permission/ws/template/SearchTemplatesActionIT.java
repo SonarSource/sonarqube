@@ -19,7 +19,7 @@
  */
 package org.sonar.server.permission.ws.template;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import org.junit.Before;
@@ -343,8 +343,8 @@ public class SearchTemplatesActionIT extends BasePermissionWsIT<SearchTemplatesA
       .setName("Default template for Projects")
       .setDescription("Template for new projects")
       .setKeyPattern(null)
-      .setCreatedAt(new Date(1_000_000_000_000L))
-      .setUpdatedAt(new Date(1_000_000_000_000L)));
+      .setCreatedAt(Instant.ofEpochMilli(1_000_000_000_000L))
+      .setUpdatedAt(Instant.ofEpochMilli(1_000_000_000_000L)));
   }
 
   private PermissionTemplateDto insertPortfoliosTemplate() {
@@ -353,8 +353,8 @@ public class SearchTemplatesActionIT extends BasePermissionWsIT<SearchTemplatesA
       .setName("Default template for Portfolios")
       .setDescription("Template for new portfolios")
       .setKeyPattern(".*sonar.views.*")
-      .setCreatedAt(new Date(1_000_000_000_000L))
-      .setUpdatedAt(new Date(1_100_000_000_000L)));
+      .setCreatedAt(Instant.ofEpochMilli(1_000_000_000_000L))
+      .setUpdatedAt(Instant.ofEpochMilli(1_100_000_000_000L)));
   }
 
   private PermissionTemplateDto insertApplicationsTemplate() {
@@ -363,8 +363,8 @@ public class SearchTemplatesActionIT extends BasePermissionWsIT<SearchTemplatesA
       .setName("Default template for Applications")
       .setDescription("Template for new applications")
       .setKeyPattern(".*sonar.views.*")
-      .setCreatedAt(new Date(1_000_000_000_000L))
-      .setUpdatedAt(new Date(1_100_000_000_000L)));
+      .setCreatedAt(Instant.ofEpochMilli(1_000_000_000_000L))
+      .setUpdatedAt(Instant.ofEpochMilli(1_100_000_000_000L)));
   }
 
   private PermissionTemplateDto insertTemplate(PermissionTemplateDto template) {

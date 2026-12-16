@@ -19,7 +19,7 @@
  */
 package org.sonar.db.permission.template;
 
-import java.util.Date;
+import java.time.Instant;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
 
@@ -28,8 +28,12 @@ public class PermissionTemplateDto {
   private String uuid;
   private String description;
   private String keyPattern;
-  private Date createdAt;
-  private Date updatedAt;
+  private Instant createdAt;
+  private Instant updatedAt;
+
+  public PermissionTemplateDto() {
+    // Default constructor required by MyBatis
+  }
 
   public String getName() {
     return name;
@@ -75,20 +79,20 @@ public class PermissionTemplateDto {
     return this;
   }
 
-  public Date getCreatedAt() {
+  public Instant getCreatedAt() {
     return createdAt;
   }
 
-  public PermissionTemplateDto setCreatedAt(Date createdAt) {
+  public PermissionTemplateDto setCreatedAt(Instant createdAt) {
     this.createdAt = createdAt;
     return this;
   }
 
-  public Date getUpdatedAt() {
+  public Instant getUpdatedAt() {
     return updatedAt;
   }
 
-  public PermissionTemplateDto setUpdatedAt(Date updatedAt) {
+  public PermissionTemplateDto setUpdatedAt(Instant updatedAt) {
     this.updatedAt = updatedAt;
     return this;
   }

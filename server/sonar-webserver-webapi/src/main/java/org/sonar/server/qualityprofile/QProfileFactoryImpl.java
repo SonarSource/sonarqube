@@ -92,7 +92,7 @@ public class QProfileFactoryImpl implements QProfileFactory {
       .setLanguage(name.getLanguage())
       .setIsBuiltIn(isBuiltIn)
       .setParentKee(parentKey)
-      .setRulesUpdatedAtAsDate(now);
+      .setRulesUpdatedAtAsDate(now.getTime());
     db.qualityProfileDao().insert(dbSession, dto);
     if (isDefault) {
       db.defaultQProfileDao().insertOrUpdate(dbSession, DefaultQProfileDto.from(dto));

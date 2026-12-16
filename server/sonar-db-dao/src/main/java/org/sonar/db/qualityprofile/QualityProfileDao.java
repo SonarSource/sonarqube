@@ -19,9 +19,9 @@
  */
 package org.sonar.db.qualityprofile;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -87,7 +87,7 @@ public class QualityProfileDao implements Dao {
 
   public void insert(DbSession dbSession, RulesProfileDto dto) {
     QualityProfileMapper mapper = mapper(dbSession);
-    mapper.insertRuleProfile(dto, new Date(system.now()));
+    mapper.insertRuleProfile(dto, Instant.ofEpochMilli(system.now()));
   }
 
   public void insert(DbSession dbSession, OrgQProfileDto dto) {
@@ -106,7 +106,7 @@ public class QualityProfileDao implements Dao {
   private void doInsert(QualityProfileMapper mapper, QProfileDto profile) {
     long now = system.now();
     RulesProfileDto rulesProfile = RulesProfileDto.from(profile);
-    mapper.insertRuleProfile(rulesProfile, new Date(now));
+    mapper.insertRuleProfile(rulesProfile, Instant.ofEpochMilli(now));
     mapper.insertOrgQProfile(OrgQProfileDto.from(profile), now);
   }
 
@@ -126,7 +126,7 @@ public class QualityProfileDao implements Dao {
   public void update(DbSession dbSession, RulesProfileDto rulesProfile) {
     QualityProfileMapper mapper = mapper(dbSession);
     long now = system.now();
-    mapper.updateRuleProfile(rulesProfile, new Date(now));
+    mapper.updateRuleProfile(rulesProfile, Instant.ofEpochMilli(now));
   }
 
   public void update(DbSession dbSession, OrgQProfileDto profile) {
@@ -136,7 +136,7 @@ public class QualityProfileDao implements Dao {
   }
 
   private static void doUpdate(QualityProfileMapper mapper, QProfileDto profile, long now) {
-    mapper.updateRuleProfile(RulesProfileDto.from(profile), new Date(now));
+    mapper.updateRuleProfile(RulesProfileDto.from(profile), Instant.ofEpochMilli(now));
     mapper.updateOrgQProfile(OrgQProfileDto.from(profile), now);
   }
 
@@ -266,7 +266,7 @@ public class QualityProfileDao implements Dao {
 
   public void renameRulesProfilesAndCommit(DbSession dbSession, Collection<String> rulesProfileUuids, String newName) {
     QualityProfileMapper mapper = mapper(dbSession);
-    Date now = new Date(system.now());
+    Instant now = Instant.ofEpochMilli(system.now());
     executeLargeUpdates(rulesProfileUuids, partition -> {
       mapper.renameRuleProfiles(newName, now, partition);
       dbSession.commit();

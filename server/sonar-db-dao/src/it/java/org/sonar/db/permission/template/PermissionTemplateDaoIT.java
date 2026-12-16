@@ -19,8 +19,8 @@
  */
 package org.sonar.db.permission.template;
 
+import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,8 +47,8 @@ import static org.sonar.db.user.GroupTesting.newGroupDto;
 
 class PermissionTemplateDaoIT {
 
-  private static final Date PAST = new Date(100_000_000_000L);
-  private static final Date NOW = new Date(500_000_000_000L);
+  private static final Instant PAST = Instant.ofEpochMilli(100_000_000_000L);
+  private static final Instant NOW = Instant.ofEpochMilli(500_000_000_000L);
 
   @RegisterExtension
   private final DbTester db = DbTester.create();
@@ -62,7 +62,7 @@ class PermissionTemplateDaoIT {
 
   @BeforeEach
   void setUp() {
-    when(system2.now()).thenReturn(NOW.getTime());
+    when(system2.now()).thenReturn(NOW.toEpochMilli());
   }
 
   @Test

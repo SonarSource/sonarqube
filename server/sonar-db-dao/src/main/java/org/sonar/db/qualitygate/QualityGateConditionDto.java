@@ -19,7 +19,7 @@
  */
 package org.sonar.db.qualitygate;
 
-import java.util.Date;
+import java.time.Instant;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
 
@@ -43,9 +43,13 @@ public class QualityGateConditionDto {
 
   private String errorThreshold;
 
-  private Date createdAt;
+  private Instant createdAt;
 
-  private Date updatedAt;
+  private Instant updatedAt;
+
+  public QualityGateConditionDto() {
+    // Default constructor required by MyBatis
+  }
 
   public String getUuid() {
     return uuid;
@@ -102,20 +106,20 @@ public class QualityGateConditionDto {
     return this;
   }
 
-  public Date getCreatedAt() {
+  public Instant getCreatedAt() {
     return createdAt;
   }
 
-  public QualityGateConditionDto setCreatedAt(Date createdAt) {
+  public QualityGateConditionDto setCreatedAt(Instant createdAt) {
     this.createdAt = createdAt;
     return this;
   }
 
-  public Date getUpdatedAt() {
+  public Instant getUpdatedAt() {
     return updatedAt;
   }
 
-  public QualityGateConditionDto setUpdatedAt(Date updatedAt) {
+  public QualityGateConditionDto setUpdatedAt(Instant updatedAt) {
     this.updatedAt = updatedAt;
     return this;
   }

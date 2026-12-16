@@ -20,7 +20,7 @@
 package org.sonar.db.permission.template;
 
 import java.security.SecureRandom;
-import java.util.Date;
+import java.time.Instant;
 import java.util.Random;
 import java.util.function.Consumer;
 import org.sonar.core.util.Uuids;
@@ -40,8 +40,8 @@ public class PermissionTemplateTesting {
       .setName(secure().nextAlphanumeric(60))
       .setDescription(randomAscii(500))
       .setUuid(Uuids.create())
-      .setCreatedAt(new Date())
-      .setUpdatedAt(new Date());
+      .setCreatedAt(Instant.now())
+      .setUpdatedAt(Instant.now());
     stream(populators).forEach(p -> p.accept(dto));
     return dto;
   }
@@ -49,16 +49,16 @@ public class PermissionTemplateTesting {
   public static PermissionTemplateUserDto newPermissionTemplateUserDto() {
     return new PermissionTemplateUserDto()
       .setPermission(PermissionsTestHelper.ALL_PERMISSIONS.toArray(new String[0])[RANDOM.nextInt(PermissionsTestHelper.ALL_PERMISSIONS.size())])
-      .setCreatedAt(new Date())
-      .setUpdatedAt(new Date());
+      .setCreatedAt(Instant.now())
+      .setUpdatedAt(Instant.now());
   }
 
   public static PermissionTemplateGroupDto newPermissionTemplateGroupDto() {
     return new PermissionTemplateGroupDto()
       .setUuid(Uuids.createFast())
       .setPermission(PermissionsTestHelper.ALL_PERMISSIONS.toArray(new String[0])[RANDOM.nextInt(PermissionsTestHelper.ALL_PERMISSIONS.size())])
-      .setCreatedAt(new Date())
-      .setUpdatedAt(new Date());
+      .setCreatedAt(Instant.now())
+      .setUpdatedAt(Instant.now());
   }
 
   public static PermissionTemplateCharacteristicDto newPermissionTemplateCharacteristicDto() {

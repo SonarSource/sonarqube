@@ -160,8 +160,8 @@ public class SearchTemplatesAction implements PermissionsWsAction {
         .clear()
         .setId(templateDto.getUuid())
         .setName(templateDto.getName())
-        .setCreatedAt(formatDateTime(templateDto.getCreatedAt()))
-        .setUpdatedAt(formatDateTime(templateDto.getUpdatedAt()));
+        .setCreatedAt(formatDateTime(templateDto.getCreatedAt().toEpochMilli()))
+        .setUpdatedAt(formatDateTime(templateDto.getUpdatedAt().toEpochMilli()));
       ofNullable(templateDto.getKeyPattern()).ifPresent(templateBuilder::setProjectKeyPattern);
       ofNullable(templateDto.getDescription()).ifPresent(templateBuilder::setDescription);
       for (ProjectPermission permission : permissionService.getAllProjectPermissions()) {

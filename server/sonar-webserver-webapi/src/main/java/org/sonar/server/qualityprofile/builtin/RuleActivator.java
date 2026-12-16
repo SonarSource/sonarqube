@@ -22,7 +22,6 @@ package org.sonar.server.qualityprofile.builtin;
 import com.google.common.base.Splitter;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -190,7 +189,7 @@ public class RuleActivator {
 
   private void updateProfileDates(DbSession dbSession, RuleActivationContext context) {
     RulesProfileDto ruleProfile = context.getRulesProfile();
-    ruleProfile.setRulesUpdatedAtAsDate(new Date(context.getDate()));
+    ruleProfile.setRulesUpdatedAtAsDate(context.getDate());
     db.qualityProfileDao().update(dbSession, ruleProfile);
 
     if (userSession.isLoggedIn()) {

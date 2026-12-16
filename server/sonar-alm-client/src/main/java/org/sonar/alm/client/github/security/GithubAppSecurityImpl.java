@@ -32,10 +32,10 @@ import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
-import java.util.Date;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.util.io.pem.PemObject;
 import org.bouncycastle.util.io.pem.PemReader;
@@ -58,12 +58,12 @@ public class GithubAppSecurityImpl implements GithubAppSecurity {
     // See https://developer.github.com/apps/building-github-apps/authenticating-with-github-apps/#authenticating-as-a-github-app
     LocalDateTime expiresAt = now.plus(AppToken.EXPIRATION_PERIOD_IN_MINUTES, ChronoUnit.MINUTES);
     ZoneOffset offset = clock.getZone().getRules().getOffset(now);
-    Date nowDate = Date.from(now.toInstant(offset));
-    Date expiresAtDate = Date.from(expiresAt.toInstant(offset));
+    Instant nowInstant = now.toInstant(offset);
+    Instant expiresAtInstant = expiresAt.toInstant(offset);
     JWTCreator.Builder builder = JWT.create()
       .withIssuer(String.valueOf(appId))
-      .withIssuedAt(nowDate)
-      .withExpiresAt(expiresAtDate);
+      .withIssuedAt(nowInstant)
+      .withExpiresAt(expiresAtInstant);
     return new AppToken(builder.sign(algorithm));
   }
 

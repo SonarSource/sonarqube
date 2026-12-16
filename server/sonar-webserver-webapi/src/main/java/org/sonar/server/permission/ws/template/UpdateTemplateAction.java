@@ -19,7 +19,7 @@
  */
 package org.sonar.server.permission.ws.template;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.Objects;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
@@ -140,7 +140,7 @@ public class UpdateTemplateAction implements PermissionsWsAction {
     templateToUpdate.setName(coalesce(newName, templateToUpdate.getName()));
     templateToUpdate.setDescription(coalesce(newDescription, templateToUpdate.getDescription()));
     templateToUpdate.setKeyPattern(coalesce(newProjectKeyPattern, templateToUpdate.getKeyPattern()));
-    templateToUpdate.setUpdatedAt(new Date(system.now()));
+    templateToUpdate.setUpdatedAt(Instant.ofEpochMilli(system.now()));
 
     return templateToUpdate;
   }

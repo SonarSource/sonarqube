@@ -19,7 +19,7 @@
  */
 package org.sonar.db.qualitygate;
 
-import java.util.Date;
+import java.time.Instant;
 
 /**
  * @since 9.2
@@ -29,7 +29,7 @@ public class QualityGateGroupPermissionsDto {
   private String uuid;
   private String groupUuid;
   private String qualityGateUuid;
-  private Date createdAt;
+  private Instant createdAt;
 
   public QualityGateGroupPermissionsDto() {
   }
@@ -61,11 +61,11 @@ public class QualityGateGroupPermissionsDto {
     return this;
   }
 
-  public Date getCreatedAt() {
+  public Instant getCreatedAt() {
     return createdAt;
   }
 
-  public QualityGateGroupPermissionsDto setCreatedAt(Date createdAt) {
+  public QualityGateGroupPermissionsDto setCreatedAt(Instant createdAt) {
     this.createdAt = createdAt;
     return this;
   }

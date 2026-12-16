@@ -24,7 +24,6 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -242,7 +241,7 @@ public class RegisterQualityGates implements Startable {
       .setBuiltIn(isBuiltIn)
       .setAiCodeSupported(aiCodeSupported)
       .setUuid(uuidFactory.create())
-      .setCreatedAt(new Date(system2.now()));
+      .setCreatedAt(Instant.ofEpochMilli(system2.now()));
     return qualityGateDao.insert(dbSession, qualityGate);
   }
 

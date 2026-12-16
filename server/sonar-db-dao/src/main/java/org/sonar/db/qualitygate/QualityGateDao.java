@@ -19,8 +19,8 @@
  */
 package org.sonar.db.qualitygate;
 
+import java.time.Instant;
 import java.util.Collection;
-import java.util.Date;
 import java.util.List;
 import javax.annotation.CheckForNull;
 import org.apache.ibatis.session.ResultHandler;
@@ -39,7 +39,7 @@ public class QualityGateDao implements Dao {
 
   public QualityGateDto insert(DbSession session, QualityGateDto newQualityGate) {
     newQualityGate.setUuid(uuidFactory.create());
-    mapper(session).insertQualityGate(newQualityGate.setCreatedAt(new Date()));
+    mapper(session).insertQualityGate(newQualityGate.setCreatedAt(Instant.now()));
 
     return newQualityGate;
   }
@@ -77,7 +77,7 @@ public class QualityGateDao implements Dao {
   }
 
   public void update(QualityGateDto qGate, DbSession session) {
-    mapper(session).update(qGate.setUpdatedAt(new Date()));
+    mapper(session).update(qGate.setUpdatedAt(Instant.now()));
   }
 
   public void ensureOnlySonarWayQualityGatesAreBuiltIn(DbSession dbSession, String... builtInName) {

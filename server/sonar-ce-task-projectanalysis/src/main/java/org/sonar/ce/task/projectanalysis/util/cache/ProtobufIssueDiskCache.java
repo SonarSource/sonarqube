@@ -29,13 +29,14 @@ import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.io.Serializable;
 import java.util.Collections;
-import java.util.Date;
 import java.util.Map;
+import java.util.Objects;
 import javax.annotation.CheckForNull;
 import org.sonar.api.issue.impact.Severity;
 import org.sonar.api.issue.impact.SoftwareQuality;
 import org.sonar.api.rule.RuleKey;
 import org.sonar.api.rules.CleanCodeAttribute;
+import org.sonar.api.utils.DateUtils;
 import org.sonar.api.utils.Duration;
 import org.sonar.api.utils.System2;
 import org.sonar.core.issue.DefaultImpact;
@@ -126,10 +127,10 @@ public class ProtobufIssueDiskCache implements DiskCache<DefaultIssue> {
     defaultIssue.setRuleDescriptionContextKey(next.hasRuleDescriptionContextKey() ? next.getRuleDescriptionContextKey() : null);
     defaultIssue.setLocations(next.hasLocations() ? next.getLocations() : null);
     defaultIssue.setIsFromExternalRuleEngine(next.getIsFromExternalRuleEngine());
-    defaultIssue.setCreationDate(new Date(next.getCreationDate()));
-    defaultIssue.setUpdateDate(next.hasUpdateDate() ? new Date(next.getUpdateDate()) : null);
-    defaultIssue.setCloseDate(next.hasCloseDate() ? new Date(next.getCloseDate()) : null);
-    defaultIssue.setDetectionDate(next.hasDetectionDate() ? new Date(next.getDetectionDate()) : null);
+    defaultIssue.setCreationDate(Objects.requireNonNull(DateUtils.longToDate(next.getCreationDate())));
+    defaultIssue.setUpdateDate(next.hasUpdateDate() ? DateUtils.longToDate(next.getUpdateDate()) : null);
+    defaultIssue.setCloseDate(next.hasCloseDate() ? DateUtils.longToDate(next.getCloseDate()) : null);
+    defaultIssue.setDetectionDate(next.hasDetectionDate() ? DateUtils.longToDate(next.getDetectionDate()) : null);
     defaultIssue.setCurrentChangeWithoutAddChange(next.hasCurrentChanges() ? toDefaultIssueChanges(next.getCurrentChanges()) : null);
     defaultIssue.setNew(next.getIsNew());
     defaultIssue.setIsOnChangedLine(next.getIsOnChangedLine());
@@ -191,10 +192,10 @@ public class ProtobufIssueDiskCache implements DiskCache<DefaultIssue> {
     ofNullable(defaultIssue.getLocations()).ifPresent(l -> builder.setLocations((DbIssues.Locations) l));
     defaultIssue.getRuleDescriptionContextKey().ifPresent(builder::setRuleDescriptionContextKey);
     builder.setIsFromExternalRuleEngine(defaultIssue.isFromExternalRuleEngine());
-    builder.setCreationDate(defaultIssue.creationDate().getTime());
-    ofNullable(defaultIssue.updateDate()).map(Date::getTime).ifPresent(builder::setUpdateDate);
-    ofNullable(defaultIssue.closeDate()).map(Date::getTime).ifPresent(builder::setCloseDate);
-    ofNullable(defaultIssue.detectionDate()).map(Date::getTime).ifPresent(builder::setDetectionDate);
+    builder.setCreationDate(Objects.requireNonNull(DateUtils.dateToLong(defaultIssue.creationDate())));
+    ofNullable(defaultIssue.updateDate()).map(DateUtils::dateToLong).ifPresent(builder::setUpdateDate);
+    ofNullable(defaultIssue.closeDate()).map(DateUtils::dateToLong).ifPresent(builder::setCloseDate);
+    ofNullable(defaultIssue.detectionDate()).map(DateUtils::dateToLong).ifPresent(builder::setDetectionDate);
     ofNullable(defaultIssue.currentChange()).ifPresent(c -> builder.setCurrentChanges(toProtoIssueChanges(c)));
     builder.setIsNew(defaultIssue.isNew());
     builder.setIsOnChangedLine(defaultIssue.isOnChangedLine());
@@ -227,8 +228,8 @@ public class ProtobufIssueDiskCache implements DiskCache<DefaultIssue> {
 
   private static DefaultIssueComment toDefaultIssueComment(IssueCache.Comment comment) {
     DefaultIssueComment issueComment = new DefaultIssueComment()
-      .setCreatedAt(new Date(comment.getCreatedAt()))
-      .setUpdatedAt(new Date(comment.getUpdatedAt()))
+      .setCreatedAt(Objects.requireNonNull(DateUtils.longToDate(comment.getCreatedAt())))
+      .setUpdatedAt(Objects.requireNonNull(DateUtils.longToDate(comment.getUpdatedAt())))
       .setNew(comment.getIsNew())
       .setKey(comment.getKey())
       .setIssueKey(comment.getIssueKey())
@@ -242,8 +243,8 @@ public class ProtobufIssueDiskCache implements DiskCache<DefaultIssue> {
 
   private static IssueCache.Comment toProtoComment(DefaultIssueComment comment) {
     IssueCache.Comment.Builder builder = IssueCache.Comment.newBuilder()
-      .setCreatedAt(comment.createdAt().getTime())
-      .setUpdatedAt(comment.updatedAt().getTime())
+      .setCreatedAt(Objects.requireNonNull(DateUtils.dateToLong(comment.createdAt())))
+      .setUpdatedAt(Objects.requireNonNull(DateUtils.dateToLong(comment.updatedAt())))
       .setIsNew(comment.isNew())
       .setKey(comment.key())
       .setIssueKey(comment.issueKey())
@@ -258,7 +259,7 @@ public class ProtobufIssueDiskCache implements DiskCache<DefaultIssue> {
   private static FieldDiffs toDefaultIssueChanges(IssueCache.FieldDiffs fieldDiffs) {
     FieldDiffs defaultIssueFieldDiffs = new FieldDiffs()
       .setUserUuid(fieldDiffs.getUserUuid())
-      .setCreationDate(new Date(fieldDiffs.getCreationDate()));
+      .setCreationDate(Objects.requireNonNull(DateUtils.longToDate(fieldDiffs.getCreationDate())));
 
     if (fieldDiffs.hasIssueKey()) {
       defaultIssueFieldDiffs.setIssueKey(fieldDiffs.getIssueKey());
@@ -275,7 +276,7 @@ public class ProtobufIssueDiskCache implements DiskCache<DefaultIssue> {
 
   private static IssueCache.FieldDiffs toProtoIssueChanges(FieldDiffs fieldDiffs) {
     IssueCache.FieldDiffs.Builder builder = IssueCache.FieldDiffs.newBuilder()
-      .setCreationDate(fieldDiffs.creationDate().getTime());
+      .setCreationDate(Objects.requireNonNull(DateUtils.dateToLong(fieldDiffs.creationDate())));
 
     fieldDiffs.issueKey().ifPresent(builder::setIssueKey);
     fieldDiffs.userUuid().ifPresent(builder::setUserUuid);

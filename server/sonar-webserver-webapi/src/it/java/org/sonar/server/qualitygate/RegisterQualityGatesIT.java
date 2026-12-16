@@ -21,8 +21,8 @@ package org.sonar.server.qualitygate;
 
 import com.tngtech.java.junit.dataprovider.DataProvider;
 import com.tngtech.java.junit.dataprovider.DataProviderRunner;
+import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Random;
 import org.junit.Rule;
@@ -170,7 +170,7 @@ public class RegisterQualityGatesIT {
       .setName("Sonar way")
       .setUuid(Uuids.createFast())
       .setBuiltIn(false)
-      .setCreatedAt(new Date(1_704_067_200_000L)));
+      .setCreatedAt(Instant.ofEpochMilli(1_704_067_200_000L)));
     dbSession.commit();
     createBuiltInConditions(qualityGate);
     dbSession.commit();
@@ -350,7 +350,7 @@ public class RegisterQualityGatesIT {
       .setUuid(Uuids.createFast())
       .setBuiltIn(true)
       .setAiCodeSupported(true)
-      .setCreatedAt(new Date()));
+      .setCreatedAt(Instant.now()));
     gateConditionDao.insert(new QualityGateConditionDto()
       .setUuid(Uuids.createFast())
       .setQualityGateUuid(existingQg.getUuid())

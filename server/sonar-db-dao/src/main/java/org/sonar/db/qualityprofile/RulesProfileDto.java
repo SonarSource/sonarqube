@@ -19,7 +19,6 @@
  */
 package org.sonar.db.qualityprofile;
 
-import java.util.Date;
 import org.sonar.core.util.UtcDateUtils;
 
 /**
@@ -98,8 +97,8 @@ public class RulesProfileDto {
     return this;
   }
 
-  public RulesProfileDto setRulesUpdatedAtAsDate(Date d) {
-    this.rulesUpdatedAt = UtcDateUtils.formatDateTime(d);
+  public RulesProfileDto setRulesUpdatedAtAsDate(long epochMilli) {
+    this.rulesUpdatedAt = UtcDateUtils.formatDateTime(epochMilli);
     return this;
   }
 

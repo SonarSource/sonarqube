@@ -19,7 +19,7 @@
  */
 package org.sonar.server.permission.ws.template;
 
-import java.util.Date;
+import java.time.Instant;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
 import org.sonar.api.server.ws.Request;
@@ -123,7 +123,7 @@ public class CreateTemplateAction implements PermissionsWsAction {
   }
 
   private PermissionTemplateDto insertTemplate(DbSession dbSession, CreateTemplateRequest request) {
-    Date now = new Date(system.now());
+    Instant now = Instant.ofEpochMilli(system.now());
     PermissionTemplateDto template = dbClient.permissionTemplateDao().insert(dbSession, new PermissionTemplateDto()
       .setUuid(Uuids.create())
       .setName(request.getName())

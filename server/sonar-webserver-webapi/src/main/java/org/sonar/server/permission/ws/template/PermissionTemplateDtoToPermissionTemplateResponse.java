@@ -43,8 +43,8 @@ public class PermissionTemplateDtoToPermissionTemplateResponse {
       PermissionTemplate.Builder permissionTemplateBuilder = PermissionTemplate.newBuilder()
         .setId(permissionTemplate.getUuid())
         .setName(permissionTemplate.getName())
-        .setCreatedAt(DateUtils.formatDateTime(permissionTemplate.getCreatedAt()))
-        .setUpdatedAt(DateUtils.formatDateTime(permissionTemplate.getUpdatedAt()));
+        .setCreatedAt(DateUtils.formatDateTime(permissionTemplate.getCreatedAt().toEpochMilli()))
+        .setUpdatedAt(DateUtils.formatDateTime(permissionTemplate.getUpdatedAt().toEpochMilli()));
       ofNullable(permissionTemplate.getDescription()).ifPresent(permissionTemplateBuilder::setDescription);
       ofNullable(permissionTemplate.getKeyPattern()).ifPresent(permissionTemplateBuilder::setProjectKeyPattern);
       return permissionTemplateBuilder.build();

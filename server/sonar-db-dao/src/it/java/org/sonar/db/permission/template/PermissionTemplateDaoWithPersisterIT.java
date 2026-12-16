@@ -19,7 +19,7 @@
  */
 package org.sonar.db.permission.template;
 
-import java.util.Date;
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
@@ -43,8 +43,8 @@ import static org.sonar.db.user.GroupTesting.newGroupDto;
 class PermissionTemplateDaoWithPersisterIT {
   private final AuditPersister auditPersister = mock(AuditPersister.class);
 
-  private static final Date PAST = new Date(100_000_000_000L);
-  private static final Date NOW = new Date(500_000_000_000L);
+  private static final Instant PAST = Instant.ofEpochMilli(100_000_000_000L);
+  private static final Instant NOW = Instant.ofEpochMilli(500_000_000_000L);
 
   @RegisterExtension
   private final DbTester db = DbTester.create(auditPersister);
@@ -197,8 +197,8 @@ class PermissionTemplateDaoWithPersisterIT {
       .setGroupUuid("group-id")
       .setPermission(ADMIN)
       .setTemplateUuid(templateDto.getUuid())
-      .setCreatedAt(new Date(1_704_067_200_000L))
-      .setUpdatedAt(new Date(1_704_067_200_000L));
+      .setCreatedAt(Instant.ofEpochMilli(1_704_067_200_000L))
+      .setUpdatedAt(Instant.ofEpochMilli(1_704_067_200_000L));
     underTest.insertGroupPermission(session, templateGroupDto, templateDto.getName());
 
     verify(auditPersister).addGroupToPermissionTemplate(eq(session), newValueCaptor.capture());

@@ -19,7 +19,7 @@
  */
 package org.sonar.db.permission.template;
 
-import java.util.Date;
+import java.time.Instant;
 import org.sonar.db.permission.ProjectPermission;
 
 public class PermissionTemplateGroupDto {
@@ -28,8 +28,12 @@ public class PermissionTemplateGroupDto {
   private String groupUuid;
   private String permission;
   private String groupName;
-  private Date createdAt;
-  private Date updatedAt;
+  private Instant createdAt;
+  private Instant updatedAt;
+
+  public PermissionTemplateGroupDto() {
+    // Default constructor required by MyBatis
+  }
 
   public String getUuid() {
     return uuid;
@@ -80,20 +84,20 @@ public class PermissionTemplateGroupDto {
     return this;
   }
 
-  public Date getCreatedAt() {
+  public Instant getCreatedAt() {
     return createdAt;
   }
 
-  public PermissionTemplateGroupDto setCreatedAt(Date createdAt) {
+  public PermissionTemplateGroupDto setCreatedAt(Instant createdAt) {
     this.createdAt = createdAt;
     return this;
   }
 
-  public Date getUpdatedAt() {
+  public Instant getUpdatedAt() {
     return updatedAt;
   }
 
-  public PermissionTemplateGroupDto setUpdatedAt(Date updatedAt) {
+  public PermissionTemplateGroupDto setUpdatedAt(Instant updatedAt) {
     this.updatedAt = updatedAt;
     return this;
   }

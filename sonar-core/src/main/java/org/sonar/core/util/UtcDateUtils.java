@@ -19,6 +19,7 @@
  */
 package org.sonar.core.util;
 
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -36,6 +37,10 @@ public class UtcDateUtils {
 
   public static String formatDateTime(Date date) {
     return formatter.format(date.toInstant());
+  }
+
+  public static String formatDateTime(long epochMilli) {
+    return formatter.format(Instant.ofEpochMilli(epochMilli));
   }
 
   public static Date parseDateTime(String s) {

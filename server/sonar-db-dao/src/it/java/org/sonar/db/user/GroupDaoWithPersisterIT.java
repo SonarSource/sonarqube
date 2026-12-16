@@ -19,7 +19,7 @@
  */
 package org.sonar.db.user;
 
-import java.util.Date;
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -79,7 +79,7 @@ class GroupDaoWithPersisterIT {
       .setUuid(aGroup.getUuid())
       .setName("new-name")
       .setDescription("New description")
-      .setCreatedAt(new Date(NOW + 1_000L));
+      .setCreatedAt(Instant.ofEpochMilli(NOW + 1_000L));
     underTest.update(db.getSession(), dto);
 
     verify(auditPersister).updateUserGroup(eq(db.getSession()), newValueCaptor.capture());

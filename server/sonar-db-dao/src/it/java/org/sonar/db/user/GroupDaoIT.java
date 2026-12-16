@@ -19,8 +19,8 @@
  */
 package org.sonar.db.user;
 
+import java.time.Instant;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -70,8 +70,8 @@ class GroupDaoIT {
     assertThat(group.getUuid()).isNotNull();
     assertThat(group.getName()).isEqualTo(aGroup.getName());
     assertThat(group.getDescription()).isEqualTo(aGroup.getDescription());
-    assertThat(group.getCreatedAt()).isEqualTo(new Date(NOW));
-    assertThat(group.getUpdatedAt()).isEqualTo(new Date(NOW));
+    assertThat(group.getCreatedAt()).isEqualTo(Instant.ofEpochMilli(NOW));
+    assertThat(group.getUpdatedAt()).isEqualTo(Instant.ofEpochMilli(NOW));
   }
 
   @Test
@@ -128,7 +128,7 @@ class GroupDaoIT {
       .setUuid(aGroup.getUuid())
       .setName("new-name")
       .setDescription("New description")
-      .setCreatedAt(new Date(NOW + 1_000L));
+      .setCreatedAt(Instant.ofEpochMilli(NOW + 1_000L));
 
     underTest.update(dbSession, dto);
 

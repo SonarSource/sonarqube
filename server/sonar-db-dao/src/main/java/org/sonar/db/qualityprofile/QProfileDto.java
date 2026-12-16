@@ -19,7 +19,6 @@
  */
 package org.sonar.db.qualityprofile;
 
-import java.util.Date;
 import java.util.Objects;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
@@ -94,8 +93,8 @@ public class QProfileDto implements Comparable<QProfileDto> {
     return this;
   }
 
-  public QProfileDto setRulesUpdatedAtAsDate(Date d) {
-    this.rulesUpdatedAt = UtcDateUtils.formatDateTime(d);
+  public QProfileDto setRulesUpdatedAtAsDate(long epochMilli) {
+    this.rulesUpdatedAt = UtcDateUtils.formatDateTime(epochMilli);
     return this;
   }
 

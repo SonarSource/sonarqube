@@ -19,8 +19,8 @@
  */
 package org.sonar.db.user;
 
+import java.time.Instant;
 import java.util.Collection;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.CheckForNull;
@@ -82,7 +82,7 @@ public class GroupDao implements Dao {
   }
 
   public GroupDto insert(DbSession session, GroupDto item) {
-    Date createdAt = new Date(system.now());
+    var createdAt = Instant.ofEpochMilli(system.now());
     item.setCreatedAt(createdAt)
       .setUpdatedAt(createdAt);
     mapper(session).insert(item);
@@ -91,7 +91,7 @@ public class GroupDao implements Dao {
   }
 
   public GroupDto update(DbSession session, GroupDto item) {
-    item.setUpdatedAt(new Date(system.now()));
+    item.setUpdatedAt(Instant.ofEpochMilli(system.now()));
     mapper(session).update(item);
     auditPersister.updateUserGroup(session, new UserGroupNewValue(item));
     return item;

@@ -19,7 +19,7 @@
  */
 package org.sonar.server.startup;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.Optional;
 import org.sonar.api.Startable;
 import org.sonar.api.security.DefaultGroups;
@@ -79,8 +79,8 @@ public class RegisterPermissionTemplates implements Startable {
       .setName("Default template")
       .setUuid(uuidFactory.create())
       .setDescription("This permission template will be used as default when no other permission configuration is available")
-      .setCreatedAt(new Date(system2.now()))
-      .setUpdatedAt(new Date(system2.now()));
+      .setCreatedAt(Instant.ofEpochMilli(system2.now()))
+      .setUpdatedAt(Instant.ofEpochMilli(system2.now()));
 
     dbClient.permissionTemplateDao().insert(dbSession, template);
     insertDefaultGroupPermissions(dbSession, template);
