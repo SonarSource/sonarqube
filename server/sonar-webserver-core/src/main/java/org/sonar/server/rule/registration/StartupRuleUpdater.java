@@ -362,16 +362,15 @@ public class StartupRuleUpdater {
         .setDefaultValue(param.defaultValue())
         .setType(param.type().toString());
       dbClient.ruleDao().insertRuleParam(session, rule, paramDto);
-      if (StringUtils.isEmpty(param.defaultValue())) {
-        continue;
+      if (StringUtils.isNotEmpty(param.defaultValue())) {
+        // Propagate the default value to existing active rule parameters
+        profiler.start();
+        for (ActiveRuleDto activeRule : dbClient.activeRuleDao().selectByRuleUuid(session, rule.getUuid())) {
+          ActiveRuleParamDto activeParam = ActiveRuleParamDto.createFor(paramDto).setValue(param.defaultValue());
+          dbClient.activeRuleDao().insertParam(session, activeRule, activeParam);
+        }
+        profiler.stopDebug(format("Propagate new param with name %s to active rules of rule %s", paramDto.getName(), rule.getKey()));
       }
-      // Propagate the default value to existing active rule parameters
-      profiler.start();
-      for (ActiveRuleDto activeRule : dbClient.activeRuleDao().selectByRuleUuid(session, rule.getUuid())) {
-        ActiveRuleParamDto activeParam = ActiveRuleParamDto.createFor(paramDto).setValue(param.defaultValue());
-        dbClient.activeRuleDao().insertParam(session, activeRule, activeParam);
-      }
-      profiler.stopDebug(format("Propagate new param with name %s to active rules of rule %s", paramDto.getName(), rule.getKey()));
     }
   }
 

@@ -25,6 +25,7 @@ import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -130,11 +131,7 @@ public class RecoveryIndexer implements Startable {
           break;
         }
 
-        if (loopResult.getTotal() == 0L) {
-          break;
-        }
-
-        items = dbClient.esQueueDao().selectForRecovery(dbSession, beforeDate, loopLimit);
+        items = loopResult.getTotal() == 0L ? Collections.emptyList() : dbClient.esQueueDao().selectForRecovery(dbSession, beforeDate, loopLimit);
       }
       if (result.getTotal() > 0L) {
         profiler.stopInfo(LOG_PREFIX + format("%d documents processed [%d failures]", result.getTotal(), result.getFailures()));

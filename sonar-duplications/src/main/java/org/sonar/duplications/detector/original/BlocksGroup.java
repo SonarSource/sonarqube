@@ -104,28 +104,22 @@ final class BlocksGroup {
       int c = RESOURCE_ID_COMPARATOR.compare(block1.getResourceId(), block2.getResourceId());
       if (c > 0) {
         j++;
-        continue;
-      }
-      if (c < 0) {
+      } else if (c < 0) {
         i++;
-        continue;
-      }
-      if (c == 0) {
+      } else {
         c = block1.getIndexInFile() + 1 - block2.getIndexInFile();
-      }
-      if (c == 0) {
-        // list1[i] == list2[j]
-        i++;
-        j++;
-        intersection.blocks.add(block2);
-      }
-      if (c > 0) {
-        // list1[i] > list2[j]
-        j++;
-      }
-      if (c < 0) {
-        // list1[i] < list2[j]
-        i++;
+        if (c == 0) {
+          // list1[i] == list2[j]
+          i++;
+          j++;
+          intersection.blocks.add(block2);
+        } else if (c > 0) {
+          // list1[i] > list2[j]
+          j++;
+        } else {
+          // list1[i] < list2[j]
+          i++;
+        }
       }
     }
     return intersection;
@@ -151,13 +145,11 @@ final class BlocksGroup {
       c = block1.getIndexInFile() - indexCorrection - block2.getIndexInFile();
       if (c < 0) {
         // list1[i] < list2[j]
-        break;
-      }
-      if (c != 0) {
+        return false;
+      } else if (c != 0) {
         // list1[i] != list2[j]
         j++;
-      }
-      if (c == 0) {
+      } else {
         // list1[i] == list2[j]
         i++;
         j++;

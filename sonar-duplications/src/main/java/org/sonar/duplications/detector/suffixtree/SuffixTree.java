@@ -72,19 +72,21 @@ public final class SuffixTree {
 
       // Step 1 is to try and find a matching edge for the given node.
       // If a matching edge exists, we are done adding edges, so we break out of this big loop.
+      boolean matchingEdgeFound;
       if (active.isExplicit()) {
         edge = active.getOriginNode().findEdge(symbolAt(endIndex));
-        if (edge != null) {
-          break;
-        }
+        matchingEdgeFound = edge != null;
       } else {
         // implicit node, a little more complicated
         edge = active.getOriginNode().findEdge(symbolAt(active.getBeginIndex()));
         int span = active.getSpan();
-        if (Objects.equals(symbolAt(edge.getBeginIndex() + span + 1), symbolAt(endIndex))) {
-          break;
+        matchingEdgeFound = Objects.equals(symbolAt(edge.getBeginIndex() + span + 1), symbolAt(endIndex));
+        if (!matchingEdgeFound) {
+          parentNode = edge.splitEdge(active);
         }
-        parentNode = edge.splitEdge(active);
+      }
+      if (matchingEdgeFound) {
+        break;
       }
 
       // We didn't find a matching edge, so we create a new one, add it to the tree at the parent node position,
