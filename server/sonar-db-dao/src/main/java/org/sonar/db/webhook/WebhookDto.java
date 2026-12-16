@@ -103,7 +103,6 @@ public class WebhookDto {
     return createdAt;
   }
 
-  @Nullable
   public long getUpdatedAt() {
     return updatedAt;
   }
