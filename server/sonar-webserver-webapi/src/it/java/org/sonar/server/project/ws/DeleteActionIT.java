@@ -20,7 +20,9 @@
 package org.sonar.server.project.ws;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import org.junit.Rule;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
@@ -43,7 +45,14 @@ import org.sonar.server.exceptions.NotFoundException;
 import org.sonar.server.exceptions.UnauthorizedException;
 import org.sonar.server.project.DeletedProject;
 import org.sonar.server.project.Project;
+import org.sonar.server.project.ProjectLifeCycleListener;
 import org.sonar.server.project.ProjectLifeCycleListeners;
+import org.sonar.server.project.ProjectLifeCycleListenersImpl;
+import org.sonarsource.organizations.api.event.ProjectDeletedEvent;
+import org.sonarsource.sonarqube.events.api.Event;
+import org.sonarsource.sonarqube.events.api.EventAsyncClient;
+import org.sonarsource.sonarqube.events.api.EventSource;
+import org.sonarsource.sonarqube.events.api.EventSourceBuilder;
 import org.sonar.server.tester.UserSessionRule;
 import org.sonar.server.ws.TestRequest;
 import org.sonar.server.ws.TestResponse;
@@ -63,6 +72,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 import static org.sonar.db.user.UserTesting.newUserDto;
 import static org.sonar.server.component.TestComponentFinder.from;
 import static org.sonarqube.ws.client.project.ProjectsWsParameters.PARAM_PROJECT;
@@ -102,6 +112,29 @@ public class DeleteActionIT {
     Project from = Project.from(projectData.getProjectDto());
     String mainBranchUuid = projectData.getMainBranchDto().getUuid();
     verify(projectLifeCycleListeners).onProjectsDeleted(singleton(new DeletedProject(from, mainBranchUuid)));
+  }
+
+  @Test
+  public void deleting_a_project_publishes_one_project_deleted_event() {
+    ProjectData projectData = db.components().insertPrivateProject();
+    userSessionRule.logIn().addPermission(GlobalPermission.ADMINISTER);
+    EventAsyncClient eventAsyncClient = mock(EventAsyncClient.class);
+    when(eventAsyncClient.publishCrossDomainEvents(any())).thenReturn(CompletableFuture.completedFuture(null));
+    EventSourceBuilder eventSourceBuilder = mock(EventSourceBuilder.class);
+    when(eventSourceBuilder.build(any(), any())).thenReturn(new EventSource("domain", "service", null, null, null));
+    ProjectLifeCycleListeners listeners = new ProjectLifeCycleListenersImpl(
+      new ProjectLifeCycleListener[] {new ProjectDeletedEventPublisher(eventAsyncClient, eventSourceBuilder, system2)});
+    WsActionTester ws = new WsActionTester(new DeleteAction(componentCleanerService, from(db), dbClient, userSessionRule, listeners));
+
+    call(ws.newRequest().setParam(PARAM_PROJECT, projectData.getProjectDto().getKey()));
+
+    ArgumentCaptor<Collection<Event<?>>> events = ArgumentCaptor.forClass(Collection.class);
+    verify(eventAsyncClient).publishCrossDomainEvents(events.capture());
+    assertThat(events.getValue()).singleElement().satisfies(event -> {
+      assertThat(event.metadata().eventType()).isEqualTo(ProjectDeletedEvent.EVENT_TYPE);
+      assertThat(event.payload()).isInstanceOfSatisfying(ProjectDeletedEvent.class,
+        payload -> assertThat(payload.projectUuid()).isEqualTo(projectData.getProjectDto().getUuid()));
+    });
   }
 
   @Test

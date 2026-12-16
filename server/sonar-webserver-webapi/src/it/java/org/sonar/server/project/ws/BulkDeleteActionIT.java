@@ -23,12 +23,14 @@ import java.net.HttpURLConnection;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -55,7 +57,14 @@ import org.sonar.server.es.TestIndexers;
 import org.sonar.server.exceptions.UnauthorizedException;
 import org.sonar.server.project.DeletedProject;
 import org.sonar.server.project.Project;
+import org.sonar.server.project.ProjectLifeCycleListener;
 import org.sonar.server.project.ProjectLifeCycleListeners;
+import org.sonar.server.project.ProjectLifeCycleListenersImpl;
+import org.sonarsource.organizations.api.event.ProjectDeletedEvent;
+import org.sonarsource.sonarqube.events.api.Event;
+import org.sonarsource.sonarqube.events.api.EventAsyncClient;
+import org.sonarsource.sonarqube.events.api.EventSource;
+import org.sonarsource.sonarqube.events.api.EventSourceBuilder;
 import org.sonar.server.tester.UserSessionRule;
 import org.sonar.server.ws.TestRequest;
 import org.sonar.server.ws.TestResponse;
@@ -76,6 +85,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 import static org.sonar.api.utils.DateUtils.formatDate;
 import static org.sonar.db.component.SnapshotTesting.newAnalysis;
 import static org.sonar.db.permission.GlobalPermission.ADMINISTER;
@@ -119,6 +129,31 @@ public class BulkDeleteActionIT {
     assertThat(result.getInput()).isEmpty();
     verifyEntityDeleted(project1ToDelete, project2ToDelete);
     verifyListenersOnProjectsDeleted(projectData1ToDelete, projectData2ToDelete);
+  }
+
+  @Test
+  public void deleting_projects_publishes_one_project_deleted_event_per_project() {
+    userSession.addPermission(ADMINISTER);
+    ProjectDto project1ToDelete = db.components().insertPrivateProject().getProjectDto();
+    ProjectDto project2ToDelete = db.components().insertPrivateProject().getProjectDto();
+    db.components().insertPrivateProject();
+    EventAsyncClient eventAsyncClient = mock(EventAsyncClient.class);
+    when(eventAsyncClient.publishCrossDomainEvents(any())).thenReturn(CompletableFuture.completedFuture(null));
+    EventSourceBuilder eventSourceBuilder = mock(EventSourceBuilder.class);
+    when(eventSourceBuilder.build(any(), any())).thenReturn(new EventSource("domain", "service", null, null, null));
+    ProjectLifeCycleListeners listeners = new ProjectLifeCycleListenersImpl(
+      new ProjectLifeCycleListener[] {new ProjectDeletedEventPublisher(eventAsyncClient, eventSourceBuilder, System2.INSTANCE)});
+    WsActionTester bulkDeleteWs = new WsActionTester(new BulkDeleteAction(componentCleanerService, dbClient, userSession, listeners));
+
+    bulkDeleteWs.newRequest()
+      .setParam(PARAM_PROJECTS, project1ToDelete.getKey() + "," + project2ToDelete.getKey())
+      .execute();
+
+    ArgumentCaptor<Collection<Event<?>>> events = ArgumentCaptor.forClass(Collection.class);
+    verify(eventAsyncClient).publishCrossDomainEvents(events.capture());
+    assertThat(events.getValue())
+      .extracting(event -> ((ProjectDeletedEvent) event.payload()).projectUuid())
+      .containsExactlyInAnyOrder(project1ToDelete.getUuid(), project2ToDelete.getUuid());
   }
 
   @Test

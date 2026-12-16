@@ -38,6 +38,7 @@ public class ProjectsWsModule extends Module {
       ProjectDefaultVisibility.class,
       ProjectFinder.class,
       ProjectLifeCycleListenersImpl.class,
+      ProjectDeletedEventPublisher.class,
       ProjectsWs.class,
       ProjectCreator.class,
       CreateAction.class,
