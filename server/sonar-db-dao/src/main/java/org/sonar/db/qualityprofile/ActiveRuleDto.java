@@ -188,7 +188,7 @@ public class ActiveRuleDto {
   }
 
   public ActiveRuleDto setImpacts(Map<SoftwareQuality, Severity> impacts) {
-    this.impacts = !impacts.isEmpty() ? GSON.toJson(impacts, TYPE) : null;
+    this.impacts = impacts.isEmpty() ? null : GSON.toJson(impacts, TYPE);
     return this;
   }
 
