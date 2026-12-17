@@ -43,6 +43,32 @@ public class MyNewIssuesEmailTemplateTest {
   }
 
   @Test
+  public void reference_branch_link_includes_backdated_and_current_analysis_issues() {
+    Notification notification = newNotification(2)
+      .setFieldValue("issueFilter", "ALL")
+      .setFieldValue("branch", "feature/example");
+
+    EmailMessage message = underTest.format(notification);
+
+    assertThat(message.getMessage())
+      .contains("id=org.apache%3Astruts", "&branch=feature%2Fexample", "&assignees=lo.gin")
+      .doesNotContain("&createdAt=", "&inNewCodePeriod=");
+  }
+
+  @Test
+  public void links_to_new_code_when_notification_includes_backdated_issues() {
+    Notification notification = newNotification(1)
+      .setFieldValue("issueFilter", "NEW_CODE")
+      .setFieldValue("branch", "feature/example");
+
+    EmailMessage message = underTest.format(notification);
+
+    assertThat(message.getMessage())
+      .contains("&branch=feature%2Fexample", "&inNewCodePeriod=true")
+      .doesNotContain("&createdAt=");
+  }
+
+  @Test
   public void no_format_if_not_the_correct_notif() {
     Notification notification = new Notification("new-issues");
     EmailMessage message = underTest.format(notification);

@@ -51,6 +51,7 @@ import org.sonar.ce.task.projectanalysis.analysis.Branch;
 import org.sonar.ce.task.projectanalysis.component.Component;
 import org.sonar.ce.task.projectanalysis.component.DefaultBranchImpl;
 import org.sonar.ce.task.projectanalysis.component.TreeRootHolderRule;
+import org.sonar.ce.task.projectanalysis.issue.NewIssueClassifier;
 import org.sonar.ce.task.projectanalysis.issue.ProtoIssueCache;
 import org.sonar.ce.task.projectanalysis.notification.NotificationFactory;
 import org.sonar.ce.task.projectanalysis.util.cache.DiskCache;
@@ -158,7 +159,7 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
   public void setUp() throws Exception {
     protoIssueCache = new ProtoIssueCache(temp.newFile(), System2.INSTANCE);
     underTest = new SendIssueNotificationsStep(protoIssueCache, treeRootHolder, notificationService, analysisMetadataHolder,
-      notificationFactory, db.getDbClient());
+      notificationFactory, db.getDbClient(), mock(NewIssueClassifier.class));
     when(notificationFactory.newNewIssuesNotification(any(assigneeCacheType))).thenReturn(newIssuesNotificationMock);
     when(notificationFactory.newMyNewIssuesNotification(any(assigneeCacheType))).thenReturn(myNewIssuesNotificationMock);
   }
@@ -366,7 +367,7 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
     doReturn(myNewIssuesNotificationMock1).doReturn(myNewIssuesNotificationMock2).when(localNotificationFactory).newMyNewIssuesNotification(any(assigneeCacheType));
 
     TestComputationStepContext context = new TestComputationStepContext();
-    new SendIssueNotificationsStep(localProtoIssueCache, treeRootHolder, notificationService, analysisMetadataHolder, localNotificationFactory, db.getDbClient())
+    new SendIssueNotificationsStep(localProtoIssueCache, treeRootHolder, notificationService, analysisMetadataHolder, localNotificationFactory, db.getDbClient(), mock(NewIssueClassifier.class))
       .execute(context);
 
     verify(notificationService).deliverEmails(ImmutableSet.of(myNewIssuesNotificationMock1, myNewIssuesNotificationMock2));

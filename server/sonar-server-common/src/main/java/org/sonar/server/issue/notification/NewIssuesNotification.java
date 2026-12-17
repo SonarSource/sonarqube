@@ -34,6 +34,7 @@ import org.sonar.server.issue.notification.NewIssuesStatistics.Metric;
 
 import static java.util.Objects.requireNonNull;
 import static org.sonar.server.issue.notification.AbstractNewIssuesEmailTemplate.FIELD_BRANCH;
+import static org.sonar.server.issue.notification.AbstractNewIssuesEmailTemplate.FIELD_ISSUE_FILTER;
 import static org.sonar.server.issue.notification.AbstractNewIssuesEmailTemplate.FIELD_PROJECT_VERSION;
 import static org.sonar.server.issue.notification.AbstractNewIssuesEmailTemplate.FIELD_PULL_REQUEST;
 import static org.sonar.server.issue.notification.NewIssuesEmailTemplate.FIELD_PROJECT_DATE;
@@ -91,6 +92,15 @@ public class NewIssuesNotification extends Notification {
 
   public NewIssuesNotification setAnalysisDate(Date d) {
     setFieldValue(FIELD_PROJECT_DATE, DateUtils.formatDateTime(d));
+    return this;
+  }
+
+  public enum IssueFilter {
+    ANALYSIS_DATE, NEW_CODE, ALL
+  }
+
+  public NewIssuesNotification setIssueFilter(IssueFilter filter) {
+    setFieldValue(FIELD_ISSUE_FILTER, filter.name());
     return this;
   }
 

@@ -19,10 +19,8 @@
  */
 package org.sonar.server.issue.notification;
 
-import java.util.Date;
 import org.sonar.api.notifications.Notification;
 import org.sonar.api.platform.Server;
-import org.sonar.api.utils.DateUtils;
 import org.sonar.server.issue.notification.NewIssuesStatistics.Metric;
 
 /**
@@ -59,7 +57,6 @@ public class MyNewIssuesEmailTemplate extends AbstractNewIssuesEmailTemplate {
     String dateString = notification.getFieldValue(FIELD_PROJECT_DATE);
     String assignee = notification.getFieldValue(FIELD_ASSIGNEE);
     if (projectKey != null && dateString != null && assignee != null) {
-      Date date = DateUtils.parseDateTime(dateString);
       String url = String.format("%s/project/issues?id=%s&assignees=%s",
         server.getPublicRootUrl(),
         encode(projectKey),
@@ -72,7 +69,7 @@ public class MyNewIssuesEmailTemplate extends AbstractNewIssuesEmailTemplate {
       if (pullRequest != null) {
         url += "&pullRequest=" + encode(pullRequest);
       }
-      url += "&createdAt=" + encode(DateUtils.formatDateTime(date));
+      url += issueFilter(notification, dateString);
       message
         .append("More details at: ")
         .append(url)

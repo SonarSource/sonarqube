@@ -23,6 +23,7 @@ import com.google.common.collect.ImmutableSet;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,7 @@ import org.sonar.ce.task.projectanalysis.analysis.AnalysisMetadataHolder;
 import org.sonar.ce.task.projectanalysis.analysis.Branch;
 import org.sonar.ce.task.projectanalysis.component.Component;
 import org.sonar.ce.task.projectanalysis.component.TreeRootHolder;
+import org.sonar.ce.task.projectanalysis.issue.NewIssueClassifier;
 import org.sonar.ce.task.projectanalysis.issue.ProtoIssueCache;
 import org.sonar.ce.task.projectanalysis.notification.NotificationFactory;
 import org.sonar.ce.task.step.ComputationStep;
@@ -50,6 +52,7 @@ import org.sonar.scanner.protobuf.utils.CloseableIterator;
 import org.sonar.server.issue.notification.IssuesChangesNotification;
 import org.sonar.server.issue.notification.MyNewIssuesNotification;
 import org.sonar.server.issue.notification.NewIssuesNotification;
+import org.sonar.server.issue.notification.NewIssuesNotification.IssueFilter;
 import org.sonar.server.issue.notification.NewIssuesStatistics;
 import org.sonar.server.notification.NotificationService;
 
@@ -75,16 +78,18 @@ public class SendIssueNotificationsStep implements ComputationStep {
   private final AnalysisMetadataHolder analysisMetadataHolder;
   private final NotificationFactory notificationFactory;
   private final DbClient dbClient;
+  private final NewIssueClassifier newIssueClassifier;
 
   public SendIssueNotificationsStep(ProtoIssueCache protoIssueCache, TreeRootHolder treeRootHolder,
     NotificationService service, AnalysisMetadataHolder analysisMetadataHolder,
-    NotificationFactory notificationFactory, DbClient dbClient) {
+    NotificationFactory notificationFactory, DbClient dbClient, NewIssueClassifier newIssueClassifier) {
     this.protoIssueCache = protoIssueCache;
     this.treeRootHolder = treeRootHolder;
     this.service = service;
     this.analysisMetadataHolder = analysisMetadataHolder;
     this.notificationFactory = notificationFactory;
     this.dbClient = dbClient;
+    this.newIssueClassifier = newIssueClassifier;
   }
 
   @Override
@@ -104,8 +109,11 @@ public class SendIssueNotificationsStep implements ComputationStep {
 
   private void doExecute(NotificationStatistics notificationStatistics, Component project) {
     long analysisDate = analysisMetadataHolder.getAnalysisDate();
-    Predicate<DefaultIssue> onCurrentAnalysis = i -> i.isNew() && i.creationDate().getTime() >= truncateToSeconds(analysisDate);
+    // Preserve notifications for non-backdated issues, and also include backdated issues that belong to new code.
+    Predicate<DefaultIssue> onCurrentAnalysis = i -> i.isNew() && ((i.creationDate().getTime() >= truncateToSeconds(analysisDate))
+      || isOnNewCode(i));
     NewIssuesStatistics newIssuesStats = new NewIssuesStatistics(onCurrentAnalysis);
+    NotificationIssueFilters issueFilters = new NotificationIssueFilters(analysisDate, onCurrentAnalysis);
     Map<String, UserDto> assigneesByUuid;
     try (DbSession dbSession = dbClient.openSession(false)) {
       Iterable<DefaultIssue> iterable = protoIssueCache::traverse;
@@ -114,11 +122,62 @@ public class SendIssueNotificationsStep implements ComputationStep {
     }
 
     try (CloseableIterator<DefaultIssue> issues = protoIssueCache.traverse()) {
-      processIssues(newIssuesStats, issues, assigneesByUuid, notificationStatistics);
+      processIssues(newIssuesStats, issues, assigneesByUuid, notificationStatistics, issueFilters);
     }
     if (newIssuesStats.hasIssuesOnCurrentAnalysis()) {
-      sendNewIssuesNotification(newIssuesStats, project, assigneesByUuid, analysisDate, notificationStatistics);
-      sendMyNewIssuesNotification(newIssuesStats, project, assigneesByUuid, analysisDate, notificationStatistics);
+      sendNewIssuesNotification(newIssuesStats, project, assigneesByUuid, analysisDate, notificationStatistics, issueFilters);
+      sendMyNewIssuesNotification(newIssuesStats, project, assigneesByUuid, analysisDate, notificationStatistics, issueFilters);
+    }
+  }
+
+  private boolean isOnNewCode(DefaultIssue issue) {
+    String componentUuid = issue.componentUuid();
+    if (componentUuid == null || !newIssueClassifier.isEnabled()) {
+      return false;
+    }
+    Component component = treeRootHolder.getComponentByUuid(componentUuid);
+    return component != null && newIssueClassifier.isNew(component, issue);
+  }
+
+  private class NotificationIssueFilters {
+    private final long analysisDate;
+    private final Predicate<DefaultIssue> includedInNotification;
+    private final FilterCandidates global = new FilterCandidates();
+    private final Map<String, FilterCandidates> byAssignee = new HashMap<>();
+
+    private NotificationIssueFilters(long analysisDate, Predicate<DefaultIssue> includedInNotification) {
+      this.analysisDate = truncateToSeconds(analysisDate);
+      this.includedInNotification = includedInNotification;
+    }
+
+    private void add(DefaultIssue issue) {
+      if (!includedInNotification.test(issue)) {
+        return;
+      }
+      boolean atAnalysisDate = issue.creationDate().getTime() >= analysisDate;
+      boolean onNewCode = isOnNewCode(issue);
+      global.add(atAnalysisDate, onNewCode);
+      String assignee = issue.assignee();
+      if (assignee != null) {
+        byAssignee.computeIfAbsent(assignee, key -> new FilterCandidates()).add(atAnalysisDate, onNewCode);
+      }
+    }
+  }
+
+  private static class FilterCandidates {
+    private boolean allAtAnalysisDate = true;
+    private boolean allOnNewCode = true;
+
+    private void add(boolean atAnalysisDate, boolean onNewCode) {
+      allAtAnalysisDate &= atAnalysisDate;
+      allOnNewCode &= onNewCode;
+    }
+
+    private IssueFilter getIssueFilter() {
+      if (allAtAnalysisDate) {
+        return IssueFilter.ANALYSIS_DATE;
+      }
+      return allOnNewCode ? IssueFilter.NEW_CODE : IssueFilter.ALL;
     }
   }
 
@@ -133,7 +192,7 @@ public class SendIssueNotificationsStep implements ComputationStep {
   }
 
   private void processIssues(NewIssuesStatistics newIssuesStats, CloseableIterator<DefaultIssue> issues,
-    Map<String, UserDto> assigneesByUuid, NotificationStatistics notificationStatistics) {
+    Map<String, UserDto> assigneesByUuid, NotificationStatistics notificationStatistics, NotificationIssueFilters issueFilters) {
     int batchSize = 1000;
     Set<DefaultIssue> changedIssuesToNotify = HashSet.newHashSet(batchSize);
     while (issues.hasNext()) {
@@ -141,6 +200,7 @@ public class SendIssueNotificationsStep implements ComputationStep {
       if (issue.type() != RuleType.SECURITY_HOTSPOT) {
         if (issue.isNew() && issue.resolution() == null) {
           newIssuesStats.add(issue);
+          issueFilters.add(issue);
         } else if (issue.isChanged() && issue.mustSendNotifications()) {
           changedIssuesToNotify.add(issue);
         }
@@ -168,7 +228,7 @@ public class SendIssueNotificationsStep implements ComputationStep {
   }
 
   private void sendNewIssuesNotification(NewIssuesStatistics statistics, Component project, Map<String, UserDto> assigneesByUuid,
-    long analysisDate, NotificationStatistics notificationStatistics) {
+    long analysisDate, NotificationStatistics notificationStatistics, NotificationIssueFilters issueFilters) {
     NewIssuesStatistics.Stats globalStatistics = statistics.globalStatistics();
     NewIssuesNotification notification = notificationFactory
       .newNewIssuesNotification(assigneesByUuid)
@@ -176,6 +236,7 @@ public class SendIssueNotificationsStep implements ComputationStep {
       .setProjectVersion(project.getProjectAttributes().getProjectVersion())
       .setAnalysisDate(new Date(analysisDate))
       .setStatistics(project.getName(), globalStatistics);
+    notification.setIssueFilter(issueFilters.global.getIssueFilter());
     notificationStatistics.newIssuesDeliveries += service.deliverEmails(singleton(notification));
     notificationStatistics.newIssues++;
 
@@ -184,7 +245,7 @@ public class SendIssueNotificationsStep implements ComputationStep {
   }
 
   private void sendMyNewIssuesNotification(NewIssuesStatistics statistics, Component project, Map<String, UserDto> assigneesByUuid, long analysisDate,
-    NotificationStatistics notificationStatistics) {
+    NotificationStatistics notificationStatistics, NotificationIssueFilters issueFilters) {
     Map<String, UserDto> userDtoByUuid = loadUserDtoByUuid(statistics);
     Set<MyNewIssuesNotification> myNewIssuesNotifications = statistics.getAssigneesStatistics().entrySet()
       .stream()
@@ -200,6 +261,7 @@ public class SendIssueNotificationsStep implements ComputationStep {
           .setProjectVersion(project.getProjectAttributes().getProjectVersion())
           .setAnalysisDate(new Date(analysisDate))
           .setStatistics(project.getName(), assigneeStatistics);
+        myNewIssuesNotification.setIssueFilter(issueFilters.byAssignee.get(assigneeUuid).getIssueFilter());
 
         return myNewIssuesNotification;
       })

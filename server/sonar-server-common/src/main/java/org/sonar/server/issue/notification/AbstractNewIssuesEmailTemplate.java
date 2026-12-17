@@ -21,7 +21,6 @@ package org.sonar.server.issue.notification;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
-import java.util.Date;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
 import org.sonar.api.notifications.Notification;
@@ -46,6 +45,7 @@ public abstract class AbstractNewIssuesEmailTemplate implements EmailTemplate {
   static final String FIELD_PROJECT_NAME = "projectName";
   static final String FIELD_PROJECT_KEY = "projectKey";
   static final String FIELD_PROJECT_DATE = "projectDate";
+  static final String FIELD_ISSUE_FILTER = "issueFilter";
   static final String FIELD_PROJECT_VERSION = "projectVersion";
   static final String FIELD_ASSIGNEE = "assignee";
   static final String FIELD_BRANCH = "branch";
@@ -174,7 +174,6 @@ public abstract class AbstractNewIssuesEmailTemplate implements EmailTemplate {
     String projectKey = notification.getFieldValue(FIELD_PROJECT_KEY);
     String dateString = notification.getFieldValue(FIELD_PROJECT_DATE);
     if (projectKey != null && dateString != null) {
-      Date date = DateUtils.parseDateTime(dateString);
       String url = String.format("%s/project/issues?id=%s", server.getPublicRootUrl(), encode(projectKey));
       String branchName = notification.getFieldValue(FIELD_BRANCH);
       if (branchName != null) {
@@ -184,11 +183,22 @@ public abstract class AbstractNewIssuesEmailTemplate implements EmailTemplate {
       if (pullRequest != null) {
         url += "&pullRequest=" + encode(pullRequest);
       }
-      url += "&createdAt=" + encode(DateUtils.formatDateTime(date));
+      url += issueFilter(notification, dateString);
       message
         .append("More details at: ")
         .append(url)
         .append(NEW_LINE);
     }
+  }
+
+  protected static String issueFilter(Notification notification, String dateString) {
+    String filter = notification.getFieldValue(FIELD_ISSUE_FILTER);
+    if (NewIssuesNotification.IssueFilter.ALL.name().equals(filter)) {
+      return "";
+    }
+    if (NewIssuesNotification.IssueFilter.NEW_CODE.name().equals(filter)) {
+      return "&inNewCodePeriod=true";
+    }
+    return "&createdAt=" + encode(DateUtils.formatDateTime(DateUtils.parseDateTime(dateString)));
   }
 }
