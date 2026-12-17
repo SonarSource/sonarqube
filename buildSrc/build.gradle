@@ -1,0 +1,43 @@
+// The build logic shared by the projects of the build. Its tests run with `./gradlew :buildSrc:test`, and as part of
+// `:private:checkQaRegistry` (so of `check`): since Gradle 8, building buildSrc no longer runs them.
+plugins {
+  id 'groovy'
+}
+
+repositories {
+  // Same repositories as the main build (see its build.gradle): repox when a token is set, else Maven Central
+  def artifactoryToken = System.getenv('ARTIFACTORY_ACCESS_TOKEN') ?: (project.hasProperty('artifactoryPassword') ? project.getProperty('artifactoryPassword') : '')
+  def artifactoryUrl = System.getenv('ARTIFACTORY_URL') ?: (project.hasProperty('artifactoryUrl') ? project.getProperty('artifactoryUrl') : '')
+  if (artifactoryToken) {
+    if (artifactoryUrl == '') {
+      throw new GradleException('Invalid artifactoryUrl')
+    }
+    maven {
+      authentication {
+        header(HttpHeaderAuthentication)
+      }
+      credentials(HttpHeaderCredentials) {
+        name = "Authorization"
+        value = "Bearer $artifactoryToken"
+      }
+      url "${artifactoryUrl}/sonarsource"
+    }
+  } else {
+    mavenCentral()
+  }
+}
+
+dependencies {
+  implementation gradleApi()
+  implementation localGroovy()
+
+  testImplementation platform('org.junit:junit-bom:6.1.3')
+  testImplementation 'org.junit.jupiter:junit-jupiter'
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+  useJUnitPlatform()
+  // ProjectBuilder injects classes into java.lang
+  jvmArgs '--add-opens=java.base/java.lang=ALL-UNNAMED'
+}

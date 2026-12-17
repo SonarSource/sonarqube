@@ -1,0 +1,37 @@
+{
+  "description": "A registry that agrees with ci-build.yml next to it: the tests change one thing in either and check the violation it gives.",
+  "matrixJobs": ["qa-postgres", "qa-oracle-mssql"],
+  "modules": {
+    ":it-core": { "testTask": "integrationTest", "sourceSet": "test" },
+    ":it-ldap": { "testTask": "blackBoxTest", "sourceSet": "bbt", "extraBuildTasks": [":plugins:ldap-plugin:jar"] }
+  },
+  "categories": {
+    "CORE": {
+      "module": ":it-core", "tests": ["org.it.core.*Suite"], "editions": ["de", "ee"],
+      "schedules": ["pr", "full-qa", "nightly"], "jobs": ["qa-postgres", "qa-oracle-mssql"], "databases": ["postgres", "oracle", "mssql"],
+      "owner": "Squad A"
+    },
+    "CORE_NIGHTLY": {
+      "module": ":it-core", "tests": ["org.it.nightly.*Suite"], "excludeTests": ["org.it.nightly.Flaky*"], "editions": ["ee"],
+      "schedules": ["nightly"], "jobs": ["qa-postgres", "qa-oracle-mssql"], "databases": ["postgres", "oracle", "mssql"],
+      "owner": "Squad A",
+      "reason": "Too slow for pull requests."
+    },
+    "LDAP": {
+      "module": ":it-ldap", "tags": ["ldap"], "editions": [],
+      "schedules": ["pr-paths", "full-qa", "nightly"], "jobs": ["ldap"], "databases": ["postgres"],
+      "owner": "Squad B",
+      "reason": "On pull requests it runs only when its path filter matches."
+    }
+  },
+  "allowedSkips": {
+    "ldap": "On pull requests it runs only when its path filter matches.",
+    "qa-oracle-mssql": "Runs only on nightly builds."
+  },
+  "extractedModules": [
+    {
+      "name": "core", "repository": "SonarSource/core", "artifacts": ["sonar-core-api"], "qa": "The core repository",
+      "testedAgainstServer": true, "categoriesHere": ["CORE"]
+    }
+  ]
+}

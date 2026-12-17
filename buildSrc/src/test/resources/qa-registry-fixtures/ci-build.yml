@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  workflow_call:
+
+jobs:
+  env-variables:
+    uses: ./.github/workflows/ci-setup-variables.yml
+
+  qa-postgres:
+    name: General QA (Postgres)
+    needs: [ build, env-variables ]
+    strategy:
+      fail-fast: false
+      matrix:
+        QA_CATEGORY: ${{ fromJSON(needs.env-variables.outputs.QA_JOBS) }}
+    uses: ./.github/workflows/ci-qa.yml
+    with:
+      QA_CATEGORY: ${{ matrix.QA_CATEGORY }}
+      DB_VENDOR: Postgres
+
+  qa-oracle-mssql:
+    if: inputs.CRON_TYPE == 'nightly'
+    name: General QA (Oracle/MSSQL)
+    needs: [ build, env-variables ]
+    strategy:
+      fail-fast: false
+      matrix:
+        QA_CATEGORY: ${{ fromJSON(needs.env-variables.outputs.QA_JOBS) }}
+        DB_VENDOR: [ Oracle, Mssql ]
+    uses: ./.github/workflows/ci-qa.yml
+    with:
+      QA_CATEGORY: ${{ matrix.QA_CATEGORY }}
+      DB_VENDOR: ${{ matrix.DB_VENDOR }}
+
+  ldap:
+    if: needs.env-variables.outputs.IS_LDAP_JOB_NEEDED == 'true'
+    name: LDAP
+    needs: [ build, env-variables ]
+    uses: ./.github/workflows/ci-qa.yml
+    with:
+      QA_CATEGORY: LDAP
+      DB_VENDOR: Postgres
+
+  qa-validator:
+    if: always()
+    name: QA Validator
+    needs:
+      - qa-postgres
+      # Nightly only
+      - qa-oracle-mssql
+      - ldap
+    runs-on: sonar-xs
+    steps:
+      - uses: step-security/alls-green@42a30a1f2469c81cb95ae89a722da4c1c4fcc240 # v1.3.0
+        id: alls-green
+        with:
+          jobs: ${{ toJSON(needs) }}
+          allowed-skips: 'ldap,qa-oracle-mssql'
