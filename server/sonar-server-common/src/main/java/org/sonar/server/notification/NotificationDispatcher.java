@@ -65,7 +65,7 @@ public abstract class NotificationDispatcher {
    * 
    * @param notificationType the type of notifications handled by this dispatcher
    */
-  public NotificationDispatcher(String notificationType) {
+  protected NotificationDispatcher(String notificationType) {
     this.notificationType = notificationType;
   }
 
@@ -75,7 +75,7 @@ public abstract class NotificationDispatcher {
    * Should be avoided and replaced by the other constructor - as it is easier to understand that a
    * dispatcher listens for a specific type of notification.
    */
-  public NotificationDispatcher() {
+  protected NotificationDispatcher() {
     this("");
   }
 

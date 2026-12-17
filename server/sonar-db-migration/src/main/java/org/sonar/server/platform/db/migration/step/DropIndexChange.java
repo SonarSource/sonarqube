@@ -35,7 +35,7 @@ public abstract class DropIndexChange extends DdlChange {
   private final String indexName;
   private final String tableName;
 
-  public DropIndexChange(Database db, String indexName, String tableName) {
+  protected DropIndexChange(Database db, String indexName, String tableName) {
     super(db);
     Validations.validateIndexName(indexName);
     Validations.validateTableName(tableName);

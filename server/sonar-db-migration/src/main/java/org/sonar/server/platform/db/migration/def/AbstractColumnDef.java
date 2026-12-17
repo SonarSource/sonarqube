@@ -28,7 +28,7 @@ public abstract class AbstractColumnDef implements ColumnDef {
   @CheckForNull
   private final Object defaultValue;
 
-  public AbstractColumnDef(String columnName, boolean isNullable, @Nullable Object defaultValue) {
+  protected AbstractColumnDef(String columnName, boolean isNullable, @Nullable Object defaultValue) {
     this.columnName = columnName;
     this.isNullable = isNullable;
     this.defaultValue = defaultValue;

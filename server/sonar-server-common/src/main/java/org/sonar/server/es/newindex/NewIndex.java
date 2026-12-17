@@ -47,7 +47,7 @@ public abstract class NewIndex<T extends NewIndex<T>> {
   private final Map<String, Object> properties = new TreeMap<>();
   private final Map<String, String> customHashMetadata = new TreeMap<>();
 
-  public NewIndex(Index index, SettingsConfiguration settingsConfiguration) {
+  protected NewIndex(Index index, SettingsConfiguration settingsConfiguration) {
     this.index = index;
     applySettingsConfiguration(settingsConfiguration);
     configureDefaultAttributes();

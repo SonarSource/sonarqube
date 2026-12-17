@@ -28,7 +28,7 @@ public abstract class DataChange implements MigrationStep {
 
   private final Database db;
 
-  public DataChange(Database db) {
+  protected DataChange(Database db) {
     this.db = db;
   }
 

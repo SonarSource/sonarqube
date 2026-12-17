@@ -36,7 +36,7 @@ public abstract class BaseService {
   private final WsConnector wsConnector;
   protected final String controller;
 
-  public BaseService(WsConnector wsConnector, String controllerPath) {
+  protected BaseService(WsConnector wsConnector, String controllerPath) {
     checkArgument(!isNullOrEmpty(controllerPath), "Controller path cannot be empty");
     this.wsConnector = wsConnector;
     this.controller = controllerPath;

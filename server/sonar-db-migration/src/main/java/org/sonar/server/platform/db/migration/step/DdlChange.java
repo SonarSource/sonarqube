@@ -34,7 +34,7 @@ public abstract class DdlChange implements MigrationStep {
 
   private final Database db;
 
-  public DdlChange(Database db) {
+  protected DdlChange(Database db) {
     this.db = db;
   }
 

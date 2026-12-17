@@ -36,7 +36,7 @@ import org.slf4j.LoggerFactory;
 public abstract class AbstractStoppableExecutorService<D extends ExecutorService> implements StoppableExecutorService {
   protected final D delegate;
 
-  public AbstractStoppableExecutorService(D delegate) {
+  protected AbstractStoppableExecutorService(D delegate) {
     this.delegate = delegate;
   }
 

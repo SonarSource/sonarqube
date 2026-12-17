@@ -26,11 +26,11 @@ public abstract class AbstractText implements Text {
 
   protected final List<Object> symbols;
 
-  public AbstractText(int size) {
+  protected AbstractText(int size) {
     this.symbols = new ArrayList<>(size);
   }
 
-  public AbstractText(List<Object> symbols) {
+  protected AbstractText(List<Object> symbols) {
     this.symbols = symbols;
   }
 
