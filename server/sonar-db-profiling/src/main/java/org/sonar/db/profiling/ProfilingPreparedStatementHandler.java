@@ -39,7 +39,7 @@ class ProfilingPreparedStatementHandler implements InvocationHandler {
   @Override
   public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
     if (method.getName().startsWith("execute")) {
-      Profiler profiler = Profiler.create(ProfiledDataSource.SQL_LOGGER).start();
+      Profiler profiler = Profiler.create(ProfiledDataSource.getSqlLogger()).start();
       Object result;
       try {
         result = InvocationUtils.invokeQuietly(statement, method, args);

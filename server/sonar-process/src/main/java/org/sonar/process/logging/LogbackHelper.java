@@ -41,6 +41,7 @@ import java.io.File;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.logging.LogManager;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.LoggerFactory;
@@ -82,8 +83,8 @@ public class LogbackHelper extends AbstractLogHelper {
   }
 
   public LoggerContext getRootContext() {
-    org.slf4j.Logger logger;
-    while (!((logger = LoggerFactory.getLogger(ROOT_LOGGER_NAME)) instanceof Logger)) {
+    Optional<LoggerContext> rootContext = findRootContext();
+    while (rootContext.isEmpty()) {
       // It occurs when the initialization step is still not finished because of a race condition
       // on ILoggerFactory.getILoggerFactory
       // http://jira.qos.ch/browse/SLF4J-167
@@ -95,8 +96,16 @@ public class LogbackHelper extends AbstractLogHelper {
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
       }
+      rootContext = findRootContext();
     }
-    return ((Logger) logger).getLoggerContext();
+    return rootContext.get();
+  }
+
+  private static Optional<LoggerContext> findRootContext() {
+    return Optional.of(LoggerFactory.getLogger(ROOT_LOGGER_NAME))
+      .filter(Logger.class::isInstance)
+      .map(Logger.class::cast)
+      .map(Logger::getLoggerContext);
   }
 
   public LoggerContextListener enableJulChangePropagation(LoggerContext loggerContext) {

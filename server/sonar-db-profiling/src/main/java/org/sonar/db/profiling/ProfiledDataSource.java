@@ -39,7 +39,7 @@ import org.sonar.api.utils.log.Loggers;
 
 public class ProfiledDataSource extends HikariDataSource {
 
-  static final Logger SQL_LOGGER = Loggers.get("sql");
+  private static final Logger LOGGER = Loggers.get("sql");
 
   private final HikariDataSource delegate;
   private ConnectionInterceptor connectionInterceptor;
@@ -47,6 +47,10 @@ public class ProfiledDataSource extends HikariDataSource {
   public ProfiledDataSource(HikariDataSource delegate, ConnectionInterceptor connectionInterceptor) {
     this.delegate = delegate;
     this.connectionInterceptor = connectionInterceptor;
+  }
+
+  static Logger getSqlLogger() {
+    return LOGGER;
   }
 
   public HikariDataSource getDelegate() {
