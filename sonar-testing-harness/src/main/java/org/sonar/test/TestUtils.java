@@ -37,6 +37,7 @@ public final class TestUtils {
    * only static methods. If a constructor does not have any parameters, then
    * it's instantiated.
    */
+  @SuppressWarnings("java:S3011")
   public static boolean hasOnlyPrivateConstructors(Class clazz) {
     boolean ok = true;
     for (Constructor constructor : clazz.getDeclaredConstructors()) {
