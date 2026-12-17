@@ -33,7 +33,7 @@ import org.springframework.context.annotation.Bean;
  * This directory is located in the "ce" directory of the temp directory of the SonarQube instance.
  */
 public class ComputationTempFolderProvider {
-  @Bean("ComputationTempFolder")
+  @Bean("computationTempFolder")
   public TempFolder provide(ServerFileSystem fs) {
     File tempDir = new File(fs.getTempDir(), "ce");
     try {

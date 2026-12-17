@@ -27,7 +27,7 @@ import org.sonar.api.utils.TempFolder;
 import org.springframework.context.annotation.Bean;
 
 public class TempFolderProvider {
-  @Bean("TempFolder")
+  @Bean("tempFolder")
   public TempFolder provide(ServerFileSystem fs) {
     File tempDir = new File(fs.getTempDir(), "tmp");
     try {

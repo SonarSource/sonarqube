@@ -28,7 +28,7 @@ import org.springframework.context.annotation.Bean;
  * ensures that there's only one such instance.
  */
 public class MigrationStepsProvider {
-  @Bean("MigrationSteps")
+  @Bean("migrationSteps")
   public MigrationSteps provide(InternalMigrationStepRegistry migrationStepRegistry, DbVersion... dbVersions) {
     Arrays.stream(dbVersions).forEach(dbVersion -> dbVersion.addSteps(migrationStepRegistry));
     return migrationStepRegistry.build();

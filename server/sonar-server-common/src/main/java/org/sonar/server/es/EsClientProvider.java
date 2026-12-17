@@ -51,7 +51,7 @@ import static org.sonar.process.cluster.NodeType.SEARCH;
 public class EsClientProvider {
   private static final Logger LOGGER = LoggerFactory.getLogger(EsClientProvider.class);
 
-  @Bean("EsClient")
+  @Bean("esClient")
   public EsClient provide(Configuration config) {
     // mandatory property defined by bootstrap process — validated by the .get() below
     config.get(CLUSTER_NAME.getKey()).orElseThrow(() -> new IllegalStateException("Missing setting " + CLUSTER_NAME.getKey()));

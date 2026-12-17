@@ -32,7 +32,7 @@ import static org.sonar.api.config.internal.MultivalueProperty.parseAsCsv;
 
 public class ConfigurationProvider {
 
-  @Bean("Configuration")
+  @Bean("configuration")
   public Configuration provide(Settings settings) {
     return new ServerConfigurationAdapter(settings);
   }

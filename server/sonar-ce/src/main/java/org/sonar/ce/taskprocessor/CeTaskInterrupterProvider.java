@@ -29,7 +29,7 @@ import static com.google.common.base.Preconditions.checkState;
 public class CeTaskInterrupterProvider {
   private static final String PROPERTY_CE_TASK_TIMEOUT = "sonar.ce.task.timeoutSeconds";
 
-  @Bean("CeTaskInterrupter")
+  @Bean("ceTaskInterrupter")
   public CeTaskInterrupter provide(Configuration configuration, CeWorkerController ceWorkerController, System2 system2) {
     return configuration.getLong(PROPERTY_CE_TASK_TIMEOUT)
       .filter(timeOutInSeconds -> {

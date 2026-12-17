@@ -27,7 +27,7 @@ import org.sonar.api.resources.Languages;
 import org.springframework.context.annotation.Bean;
 
 public class LanguagesProvider {
-  @Bean("Languages")
+  @Bean("languages")
   public Languages provide(Optional<List<Language>> languages) {
     if (languages.isPresent()) {
       return new Languages(languages.get().toArray(new Language[0]));

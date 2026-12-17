@@ -38,7 +38,7 @@ import static org.sonar.api.CoreProperties.SERVER_STARTTIME;
 @ComputeEngineSide
 @ServerSide
 public class StartupMetadataProvider {
-  @Bean("StartupMetadata")
+  @Bean("startupMetadata")
   public StartupMetadata provide(System2 system, SonarRuntime runtime, NodeInformation nodeInformation, DbClient dbClient) {
     if (runtime.getSonarQubeSide() == SonarQubeSide.SERVER && nodeInformation.isStartupLeader()) {
       return generate(system);

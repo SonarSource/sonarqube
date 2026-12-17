@@ -33,6 +33,7 @@
 /server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/scm/ @sonarsource/code-orchestration-analysis-processing-squad
 /server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/source/ @sonarsource/code-orchestration-analysis-processing-squad
 /server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/step/ @sonarsource/code-orchestration-analysis-processing-squad
+/server/sonar-ce-task-projectanalysis/src/main/java/org/sonar/ce/task/projectanalysis/step/SendIssueNotificationsStep.java @sonarsource/code-orchestration-workflow-standard-squad
 
 /server/sonar-db-dao/src/main/java/org/sonar/db/component/ @sonarsource/code-orchestration-analysis-processing-squad
 /server/sonar-db-dao/src/main/java/org/sonar/db/duplication/ @sonarsource/code-orchestration-analysis-processing-squad
