@@ -210,9 +210,6 @@ public class RuleIndex {
   }
 
   /**
-   * Return all rule uuids matching the search query, without pagination nor facets
-   */
-  /**
    * ES 8: Return all rule uuids matching the search query, without pagination nor facets.
    * Uses search_after API for efficient deep pagination.
    */
