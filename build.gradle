@@ -471,9 +471,9 @@ subprojects {
       dependency 'org.sonarsource.java:sonar-java-symbolic-execution-plugin:8.24.0.2319'
       dependency 'org.sonarsource.javascript:sonar-javascript-plugin-zip:14.7.0.46738'
       dependency 'org.sonarsource.php:sonar-php-plugin:4.3.0.27406'
-      dependency 'org.sonarsource.python:sonar-python-plugin:5.34.0.50317'
+      dependency 'org.sonarsource.python:sonar-python-plugin:5.35.0.51447'
       dependency 'com.sonarsource.rust:sonar-rust-enterprise-plugin:2.2.0.2669'
-      dependency 'com.sonarsource.python:sonar-python-enterprise-plugin:5.34.0.50317'
+      dependency 'com.sonarsource.python:sonar-python-enterprise-plugin:5.35.0.51447'
       dependency 'org.sonarsource.kotlin:sonar-kotlin-plugin:3.14.0.11245'
       dependency "org.sonarsource.sonarqube:users-api:$usersApiVersion"
       dependency "org.sonarsource.sonarqube:users-server-app:$usersApiVersion"
