@@ -353,6 +353,12 @@ subprojects {
     }
   }
 
+  // The QA tasks test a live SonarQube server and database, which are not task inputs: a result restored from the
+  // build cache would pass a QA job that tested nothing (see .github/ci-files/verify-qa-run.sh).
+  tasks.withType(Test).matching { it.name in ['integrationTest', 'blackBoxTest'] }.configureEach {
+    outputs.doNotCacheIf('QA tests run against a live SonarQube server and database') { true }
+  }
+
   ext {
     springSecurityVersion = '7.1.2'
     elasticSearchClientVersion = '7.17.29' // Old REST High Level Client (to be removed)
