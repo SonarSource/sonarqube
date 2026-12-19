@@ -57,6 +57,16 @@ public final class MultipartMessageAssert extends AbstractAssert<MultipartMessag
     }
   }
 
+  @Override
+  public boolean equals(Object obj) {
+    return super.equals(obj);
+  }
+
+  @Override
+  public int hashCode() {
+    return super.hashCode();
+  }
+
   private static class BodyPartIterator implements Iterator<BodyPart> {
     private final int count;
     private final MimeMultipart m;
