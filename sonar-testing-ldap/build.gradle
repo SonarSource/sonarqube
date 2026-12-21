@@ -6,7 +6,7 @@ sonar {
 
 dependencies {
     api 'org.apache.mina:mina-core'
-    implementation 'org.apache.directory.server:apacheds-server-integ'
+    api 'org.apache.directory.server:apacheds-server-integ'
     implementation 'org.apache.kerby:kerb-simplekdc'
     implementation 'org.apache.kerby:ldap-backend'
 

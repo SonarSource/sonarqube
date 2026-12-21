@@ -408,7 +408,7 @@ class StaticResourcesServletTest {
   @Test
   void do_not_fail_when_response_is_committed_after_other_error() throws Exception {
     system.isCommitted = true;
-    system.pluginStreamException = new RuntimeException("Simulating a error");
+    system.pluginStreamException = new IOException("Simulating a error");
     when(pluginRepository.hasPlugin("myplugin")).thenReturn(true);
 
     HttpResponse<String> response = callAndStop("/static/myplugin/foo.css");
@@ -422,7 +422,7 @@ class StaticResourcesServletTest {
     private final CoreExtensionRepository coreExtensionRepository;
     @Nullable
     private InputStream pluginStream;
-    private Exception pluginStreamException = null;
+    private IOException pluginStreamException = null;
     @Nullable
     private String pluginResource;
     @Nullable
@@ -449,7 +449,7 @@ class StaticResourcesServletTest {
 
     @CheckForNull
     @Override
-    InputStream openPluginResourceStream(String pluginKey, String resource, PluginRepository pluginRepository) throws Exception {
+    InputStream openPluginResourceStream(String pluginKey, String resource, PluginRepository pluginRepository) throws IOException {
       pluginResource = resource;
       if (pluginStreamException != null) {
         throw pluginStreamException;

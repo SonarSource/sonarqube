@@ -123,7 +123,7 @@ public class StaticResourcesServlet extends HttpServlet {
     }
   }
 
-  private InputStream openStaticResourceStream(ServerPluginRepository pluginRepository, String pluginKey, boolean coreExtension, String resource) throws Exception {
+  private InputStream openStaticResourceStream(ServerPluginRepository pluginRepository, String pluginKey, boolean coreExtension, String resource) throws IOException {
     if (coreExtension) {
       return system.openCoreExtensionResourceStream(resource);
     }
@@ -203,10 +203,10 @@ public class StaticResourcesServlet extends HttpServlet {
     /**
      * Opens a stream on a resource provided by the given plugin.
      *
-     * @throws Exception overriding implementations may fail while opening the resource stream
+     * @throws IOException overriding implementations may fail while opening the resource stream
      */
     @CheckForNull
-    InputStream openPluginResourceStream(String pluginKey, String resource, PluginRepository pluginRepository) throws Exception {
+    InputStream openPluginResourceStream(String pluginKey, String resource, PluginRepository pluginRepository) throws IOException {
       ClassLoader pluginClassLoader = pluginRepository.getPluginInstance(pluginKey).getClass().getClassLoader();
       return pluginClassLoader.getResourceAsStream(resource);
     }

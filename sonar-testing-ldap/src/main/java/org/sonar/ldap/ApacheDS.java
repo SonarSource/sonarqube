@@ -30,6 +30,7 @@ import org.apache.directory.api.ldap.model.constants.SupportedSaslMechanisms;
 import org.apache.directory.api.ldap.model.entry.DefaultEntry;
 import org.apache.directory.api.ldap.model.entry.DefaultModification;
 import org.apache.directory.api.ldap.model.entry.ModificationOperation;
+import org.apache.directory.api.ldap.model.exception.LdapException;
 import org.apache.directory.api.ldap.model.ldif.ChangeType;
 import org.apache.directory.api.ldap.model.ldif.LdifEntry;
 import org.apache.directory.api.ldap.model.ldif.LdifReader;
@@ -110,8 +111,11 @@ public final class ApacheDS {
 
   /**
    * Stream will be closed automatically.
+   *
+   * @throws LdapException if the LDIF cannot be parsed or applied
+   * @throws IOException if the stream cannot be read or closed
    */
-  public void importLdif(InputStream is) throws Exception {
+  public void importLdif(InputStream is) throws LdapException, IOException {
     try (LdifReader reader = new LdifReader(is)) {
       CoreSession coreSession = directoryService.getAdminSession();
       // see LdifFileLoader
@@ -239,8 +243,10 @@ public final class ApacheDS {
 
   /**
    * This seems to be required for objectClass posixGroup.
+   *
+   * @throws LdapException if the schema entry cannot be modified
    */
-  private ApacheDS activateNis() throws Exception {
+  private ApacheDS activateNis() throws LdapException {
     directoryService.getAdminSession().modify(
       new Dn("cn=nis,ou=schema"),
       new DefaultModification(ModificationOperation.REPLACE_ATTRIBUTE, "m-disabled", "FALSE"));
