@@ -73,7 +73,7 @@ public class NotificationQueueDto {
     try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
       ObjectOutputStream objectOutputStream = new ObjectOutputStream(byteArrayOutputStream)) {
       objectOutputStream.writeObject(notification);
-      objectOutputStream.close();
+      objectOutputStream.flush();
       return new NotificationQueueDto().setData(byteArrayOutputStream.toByteArray());
 
     } catch (IOException e) {
@@ -89,7 +89,6 @@ public class NotificationQueueDto {
     try (ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(this.data);
       ObjectInputStream objectInputStream = new ObjectInputStream(byteArrayInputStream)) {
       Object result = objectInputStream.readObject();
-      objectInputStream.close();
       return (T) result;
     }
   }
