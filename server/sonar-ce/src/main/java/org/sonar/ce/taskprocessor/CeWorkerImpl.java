@@ -44,7 +44,6 @@ import org.sonar.db.ce.CeActivityDto;
 import org.sonar.server.es.EsClusterOperational;
 
 import static com.google.common.base.Preconditions.checkArgument;
-import static java.lang.String.format;
 import static org.sonar.ce.task.CeTaskInterruptedException.isTaskInterruptedException;
 import static org.sonar.ce.taskprocessor.CeWorker.Result.DISABLED;
 import static org.sonar.ce.taskprocessor.CeWorker.Result.NO_TASK;
@@ -168,7 +167,7 @@ public class CeWorkerImpl implements CeWorker {
       ExecuteTask executeTask = new ExecuteTask(localRunningState, ceTask.get())) {
       executeTask.run();
     } catch (Exception e) {
-      LOG.error(format("An error occurred while executing task with uuid '%s'", ceTask.get().getUuid()), e);
+      LOG.error("An error occurred while executing task with uuid '{}'", ceTask.get().getUuid(), e);
     }
     return TASK_PROCESSED;
   }
@@ -268,7 +267,7 @@ public class CeWorkerImpl implements CeWorker {
         if (error != null) {
           e.addSuppressed(error);
         }
-        LOG.error(format("Failed to finalize task with uuid '%s' and persist its state to db", task.getUuid()), e);
+        LOG.error("Failed to finalize task with uuid '{}' and persist its state to db", task.getUuid(), e);
       } finally {
         ceProfiler.addContext("status", status.name());
         long durationMs = ceProfiler.stopInfo("Executed task");
@@ -282,7 +281,7 @@ public class CeWorkerImpl implements CeWorker {
         try {
           call.accept(listener);
         } catch (Throwable t) {
-          LOG.error(format("Call to listener %s failed.", listener.getClass().getSimpleName()), t);
+          LOG.error("Call to listener {} failed.", listener.getClass().getSimpleName(), t);
         }
       });
     }

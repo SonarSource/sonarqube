@@ -41,7 +41,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.sonar.process.ProcessProperties.Property;
 
-import static java.lang.String.format;
 import static java.util.stream.Collectors.joining;
 
 /**
@@ -101,10 +100,10 @@ public class RootFilter implements Filter {
       } catch (Throwable e) {
         if (httpResponse.isCommitted()) {
           // Request has been aborted by the client, nothing can been done as Tomcat has committed the response
-          LOGGER.debug(format("Processing of request %s failed", toUrl(httpRequest)), e);
+          LOGGER.debug("Processing of request {} failed", toUrl(httpRequest), e);
           return;
         }
-        LOGGER.error(format("Processing of request %s failed", toUrl(httpRequest)), e);
+        LOGGER.error("Processing of request {} failed", toUrl(httpRequest), e);
         httpResponse.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
       }
     } else {

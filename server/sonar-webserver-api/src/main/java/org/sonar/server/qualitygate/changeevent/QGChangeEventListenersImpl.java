@@ -31,7 +31,6 @@ import org.sonar.core.util.stream.MoreCollectors;
 import org.sonar.server.qualitygate.changeevent.QGChangeEventListener.ChangedIssue;
 
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
-import static java.lang.String.format;
 
 /**
  * Broadcast a given collection of {@link QGChangeEvent} for a specific trigger to all the registered
@@ -60,7 +59,7 @@ public class QGChangeEventListenersImpl implements QGChangeEventListeners {
     try {
       broadcastChangeEventsToBranches(issues, changeEvents, fromAlm);
     } catch (Error e) {
-      LOG.warn(format("Broadcasting to listeners failed for %s events", changeEvents.size()), e);
+      LOG.warn("Broadcasting to listeners failed for {} events", changeEvents.size(), e);
     }
   }
 
@@ -75,7 +74,7 @@ public class QGChangeEventListenersImpl implements QGChangeEventListeners {
         listeners.forEach(listener -> broadcastChangeEventToListener(Set.of(), changeEvent, listener));
       }
     } catch (Error e) {
-      LOG.warn(format("Broadcasting to listeners failed for %s events", changeEvents.size()), e);
+      LOG.warn("Broadcasting to listeners failed for {} events", changeEvents.size(), e);
     }
   }
 
@@ -110,7 +109,7 @@ public class QGChangeEventListenersImpl implements QGChangeEventListeners {
       LOG.trace("calling onChange() on listener {} for events {}...", listener.getClass().getName(), changeEvent);
       listener.onIssueChanges(changeEvent, changedIssues);
     } catch (Exception e) {
-      LOG.warn(format("onChange() call failed on listener %s for events %s", listener.getClass().getName(), changeEvent), e);
+      LOG.warn("onChange() call failed on listener {} for events {}", listener.getClass().getName(), changeEvent, e);
     }
   }
 

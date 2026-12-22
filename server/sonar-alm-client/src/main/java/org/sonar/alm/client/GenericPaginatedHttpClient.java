@@ -133,7 +133,7 @@ public abstract class GenericPaginatedHttpClient implements PaginatedHttpClient 
       rateLimitChecker.checkRateLimit(rateLimitRecord, 0);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-      LOG.warn(format("Thread interrupted: %s", e.getMessage()), e);
+      LOG.warn("Thread interrupted: {}", e.getMessage(), e);
     }
   }
 

@@ -47,7 +47,6 @@ import org.sonarqube.ws.MediaTypes;
 
 import static jakarta.servlet.http.HttpServletResponse.SC_INTERNAL_SERVER_ERROR;
 import static jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND;
-import static java.lang.String.format;
 
 public class StaticResourcesServlet extends HttpServlet {
 
@@ -115,7 +114,7 @@ public class StaticResourcesServlet extends HttpServlet {
     } catch (ClientAbortException e) {
       LOG.trace("Client canceled loading resource [{}] from plugin [{}]: {}", resource, pluginKey, e);
     } catch (Exception e) {
-      LOG.error(format("Unable to load resource [%s] from plugin [%s]", resource, pluginKey), e);
+      LOG.error("Unable to load resource [{}] from plugin [{}]", resource, pluginKey, e);
       silentlySendError(response, SC_INTERNAL_SERVER_ERROR);
     } finally {
       IOUtils.closeQuietly(in);

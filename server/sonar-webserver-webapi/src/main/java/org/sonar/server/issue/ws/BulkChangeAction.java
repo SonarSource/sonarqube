@@ -306,8 +306,8 @@ public class BulkChangeAction implements IssuesWsAction {
         }
       } catch (Exception e) {
         result.increaseFailure();
-        LOG.error(format("An error occur when trying to apply the action : %s on issue : %s. This issue has been ignored. Error is '%s'",
-          action.key(), issue.key(), e.getMessage()), e);
+        LOG.error("An error occur when trying to apply the action : {} on issue : {}. This issue has been ignored. Error is '{}'",
+          action.key(), issue.key(), e.getMessage(), e);
       }
     };
   }

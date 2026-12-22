@@ -123,7 +123,7 @@ public class NotificationService {
         dispatcher.performDispatch(notification, context);
       } catch (Exception e) {
         // catch all exceptions in order to dispatch using other dispatchers
-        LOG.warn(String.format("Unable to dispatch notification %s using %s", notification, dispatcher), e);
+        LOG.warn("Unable to dispatch notification {} using {}", notification, dispatcher, e);
       }
     }
     return dispatch(notification, recipients);
