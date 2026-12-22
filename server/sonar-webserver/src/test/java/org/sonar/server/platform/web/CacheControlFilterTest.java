@@ -19,10 +19,14 @@
  */
 package org.sonar.server.platform.web;
 
+import com.tngtech.java.junit.dataprovider.DataProvider;
+import com.tngtech.java.junit.dataprovider.DataProviderRunner;
+import com.tngtech.java.junit.dataprovider.UseDataProvider;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 import static java.lang.String.format;
 import static org.mockito.Mockito.mock;
@@ -30,6 +34,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+@RunWith(DataProviderRunner.class)
 public class CacheControlFilterTest {
 
   private HttpServletResponse response = mock(HttpServletResponse.class);
@@ -38,48 +43,24 @@ public class CacheControlFilterTest {
   private CacheControlFilter underTest = new CacheControlFilter();
 
   @Test
-  public void max_age_is_set_to_one_year_on_js() throws Exception {
-    HttpServletRequest request = newRequest("/js/sonar.js");
+  @UseDataProvider("pathsAndMaxAges")
+  public void max_age_is_set_according_to_path(String path, int maxAge) throws Exception {
+    HttpServletRequest request = newRequest(path);
 
     underTest.doFilter(request, response, chain);
 
-    verify(response).addHeader("Cache-Control", format("max-age=%s", 31_536_000));
+    verify(response).addHeader("Cache-Control", format("max-age=%s", maxAge));
   }
 
-  @Test
-  public void max_age_is_set_to_one_year_on_css() throws Exception {
-    HttpServletRequest request = newRequest("/css/sonar.css");
-
-    underTest.doFilter(request, response, chain);
-
-    verify(response).addHeader("Cache-Control", format("max-age=%s", 31_536_000));
-  }
-
-  @Test
-  public void max_age_is_set_to_five_minutes_on_images() throws Exception {
-    HttpServletRequest request = newRequest("/images/logo.png");
-
-    underTest.doFilter(request, response, chain);
-
-    verify(response).addHeader("Cache-Control", format("max-age=%s", 300));
-  }
-
-  @Test
-  public void max_age_is_set_to_five_minutes_on_static() throws Exception {
-    HttpServletRequest request = newRequest("/static/something");
-
-    underTest.doFilter(request, response, chain);
-
-    verify(response).addHeader("Cache-Control", format("max-age=%s", 300));
-  }
-
-  @Test
-  public void max_age_is_set_to_five_minutes_on_css_of_static() throws Exception {
-    HttpServletRequest request = newRequest("/static/css/custom.css");
-
-    underTest.doFilter(request, response, chain);
-
-    verify(response).addHeader("Cache-Control", format("max-age=%s", 300));
+  @DataProvider
+  public static Object[][] pathsAndMaxAges() {
+    return new Object[][] {
+      {"/js/sonar.js", 31_536_000},
+      {"/css/sonar.css", 31_536_000},
+      {"/images/logo.png", 300},
+      {"/static/something", 300},
+      {"/static/css/custom.css", 300},
+    };
   }
 
   @Test

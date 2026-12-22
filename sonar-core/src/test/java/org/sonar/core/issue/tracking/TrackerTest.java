@@ -19,6 +19,9 @@
  */
 package org.sonar.core.issue.tracking;
 
+import com.tngtech.java.junit.dataprovider.DataProvider;
+import com.tngtech.java.junit.dataprovider.DataProviderRunner;
+import com.tngtech.java.junit.dataprovider.UseDataProvider;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
@@ -27,12 +30,14 @@ import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.sonar.api.rule.RuleKey;
 
 import static java.util.Arrays.asList;
 import static org.apache.commons.lang3.StringUtils.trim;
 import static org.assertj.core.api.Assertions.assertThat;
 
+@RunWith(DataProviderRunner.class)
 public class TrackerTest {
 
   public static final RuleKey RULE_SYSTEM_PRINT = RuleKey.of("java", "SystemPrint");
@@ -110,42 +115,28 @@ public class TrackerTest {
   }
 
   @Test
-  public void similar_issues_except_message_match() {
+  @UseDataProvider("rawHashesAndMessages")
+  public void similar_issues_match_despite_message_or_line_hash_differences(String rawHash, String baseMessage, String rawMessage) {
     FakeInput baseInput = new FakeInput("H1");
-    Issue base = baseInput.createIssueOnLine(1, RULE_SYSTEM_PRINT, "msg1");
+    Issue base = baseInput.createIssueOnLine(1, RULE_SYSTEM_PRINT, baseMessage);
 
-    FakeInput rawInput = new FakeInput("H1");
-    Issue raw = rawInput.createIssueOnLine(1, RULE_SYSTEM_PRINT, "msg2");
+    FakeInput rawInput = new FakeInput(rawHash);
+    Issue raw = rawInput.createIssueOnLine(1, RULE_SYSTEM_PRINT, rawMessage);
 
     Tracking<Issue, Issue> tracking = tracker.trackNonClosed(rawInput, baseInput);
     assertThat(tracking.baseFor(raw)).isSameAs(base);
   }
 
-  @Test
-  public void similar_issues_if_trimmed_messages_match() {
-    FakeInput baseInput = new FakeInput("H1");
-    Issue base = baseInput.createIssueOnLine(1, RULE_SYSTEM_PRINT, "   message  ");
-
-    FakeInput rawInput = new FakeInput("H2");
-    Issue raw = rawInput.createIssueOnLine(1, RULE_SYSTEM_PRINT, "message");
-
-    Tracking<Issue, Issue> tracking = tracker.trackNonClosed(rawInput, baseInput);
-    assertThat(tracking.baseFor(raw)).isSameAs(base);
-  }
-
-  /**
-   * Source code of this line was changed, but line and message still match
-   */
-  @Test
-  public void similar_issues_except_line_hash_match() {
-    FakeInput baseInput = new FakeInput("H1");
-    Issue base = baseInput.createIssueOnLine(1, RULE_SYSTEM_PRINT, "msg");
-
-    FakeInput rawInput = new FakeInput("H2");
-    Issue raw = rawInput.createIssueOnLine(1, RULE_SYSTEM_PRINT, "msg");
-
-    Tracking<Issue, Issue> tracking = tracker.trackNonClosed(rawInput, baseInput);
-    assertThat(tracking.baseFor(raw)).isSameAs(base);
+  @DataProvider
+  public static Object[][] rawHashesAndMessages() {
+    return new Object[][] {
+      // message differs, line hash matches
+      {"H1", "msg1", "msg2"},
+      // trimmed messages match, line hash differs
+      {"H2", "   message  ", "message"},
+      // source code of this line was changed, but line and message still match
+      {"H2", "msg", "msg"},
+    };
   }
 
   @Test

@@ -19,9 +19,13 @@
  */
 package org.sonar.ce.task.projectanalysis.duplication;
 
+import com.tngtech.java.junit.dataprovider.DataProvider;
+import com.tngtech.java.junit.dataprovider.DataProviderRunner;
+import com.tngtech.java.junit.dataprovider.UseDataProvider;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.slf4j.event.Level;
 import org.sonar.api.testfixtures.log.LogTester;
 import org.sonar.ce.task.projectanalysis.analysis.AnalysisMetadataHolderRule;
@@ -32,6 +36,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+@RunWith(DataProviderRunner.class)
 public class CrossProjectDuplicationStatusHolderImplTest {
 
   @Rule
@@ -58,36 +63,24 @@ public class CrossProjectDuplicationStatusHolderImplTest {
   }
 
   @Test
-  public void cross_project_duplication_is_disabled_when_not_enabled_in_report() {
+  @UseDataProvider("crossProjectDuplicationDisabledScenarios")
+  public void cross_project_duplication_is_disabled(boolean crossProjectDuplicationEnabled, boolean branchSupportsCrossProjectCpd, String expectedMessage) {
     analysisMetadataHolder
-      .setCrossProjectDuplicationEnabled(false)
-      .setBranch(newBranch(true));
+      .setCrossProjectDuplicationEnabled(crossProjectDuplicationEnabled)
+      .setBranch(newBranch(branchSupportsCrossProjectCpd));
     underTest.start();
 
     assertThat(underTest.isEnabled()).isFalse();
-    assertThat(logTester.logs(Level.DEBUG)).containsOnly("Cross project duplication is disabled because it's disabled in the analysis report");
+    assertThat(logTester.logs(Level.DEBUG)).containsOnly(expectedMessage);
   }
 
-  @Test
-  public void cross_project_duplication_is_disabled_when_branch_is_used() {
-    analysisMetadataHolder
-      .setCrossProjectDuplicationEnabled(true)
-      .setBranch(newBranch(false));
-    underTest.start();
-
-    assertThat(underTest.isEnabled()).isFalse();
-    assertThat(logTester.logs(Level.DEBUG)).containsOnly("Cross project duplication is disabled because of a branch is used");
-  }
-
-  @Test
-  public void cross_project_duplication_is_disabled_when_not_enabled_in_report_and_when_branch_is_used() {
-    analysisMetadataHolder
-      .setCrossProjectDuplicationEnabled(false)
-      .setBranch(newBranch(false));
-    underTest.start();
-
-    assertThat(underTest.isEnabled()).isFalse();
-    assertThat(logTester.logs(Level.DEBUG)).containsOnly("Cross project duplication is disabled because it's disabled in the analysis report");
+  @DataProvider
+  public static Object[][] crossProjectDuplicationDisabledScenarios() {
+    return new Object[][] {
+      {false, true, "Cross project duplication is disabled because it's disabled in the analysis report"},
+      {true, false, "Cross project duplication is disabled because of a branch is used"},
+      {false, false, "Cross project duplication is disabled because it's disabled in the analysis report"},
+    };
   }
 
   @Test

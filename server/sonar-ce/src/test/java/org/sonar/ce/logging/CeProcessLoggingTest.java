@@ -27,6 +27,9 @@ import ch.qos.logback.core.Appender;
 import ch.qos.logback.core.ConsoleAppender;
 import ch.qos.logback.core.FileAppender;
 import ch.qos.logback.core.joran.spi.JoranException;
+import com.tngtech.java.junit.dataprovider.DataProvider;
+import com.tngtech.java.junit.dataprovider.DataProviderRunner;
+import com.tngtech.java.junit.dataprovider.UseDataProvider;
 import java.io.File;
 import java.io.IOException;
 import java.util.Properties;
@@ -36,6 +39,7 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import org.junit.runner.RunWith;
 import org.sonar.process.Props;
 import org.sonar.process.logging.LogbackHelper;
 import org.sonar.process.logging.PatternLayoutEncoder;
@@ -45,6 +49,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.slf4j.Logger.ROOT_LOGGER_NAME;
 import static org.sonar.process.ProcessProperties.Property.PATH_LOGS;
 
+@RunWith(DataProviderRunner.class)
 public class CeProcessLoggingTest {
 
   @Rule
@@ -175,33 +180,23 @@ public class CeProcessLoggingTest {
   }
 
   @Test
-  public void sql_logger_level_is_configured_from_ce_sql_property_over_ce_property() {
-    props.set("sonar.log.level.ce.sql", "debug");
-    props.set("sonar.log.level.ce", "TRACE");
+  @UseDataProvider("sqlLoggerPriorityProperties")
+  public void sql_logger_level_is_configured_from_more_specific_property_over_less_specific_property(String higherPriorityProperty, String lowerPriorityProperty) {
+    props.set(higherPriorityProperty, "debug");
+    props.set(lowerPriorityProperty, "TRACE");
 
     LoggerContext ctx = underTest.configure(props);
 
     verifySqlLogLevel(ctx, Level.DEBUG);
   }
 
-  @Test
-  public void sql_logger_level_is_configured_from_ce_sql_property_over_global_property() {
-    props.set("sonar.log.level.ce.sql", "debug");
-    props.set("sonar.log.level", "TRACE");
-
-    LoggerContext ctx = underTest.configure(props);
-
-    verifySqlLogLevel(ctx, Level.DEBUG);
-  }
-
-  @Test
-  public void sql_logger_level_is_configured_from_ce_property_over_global_property() {
-    props.set("sonar.log.level.ce", "debug");
-    props.set("sonar.log.level", "TRACE");
-
-    LoggerContext ctx = underTest.configure(props);
-
-    verifySqlLogLevel(ctx, Level.DEBUG);
+  @DataProvider
+  public static Object[][] sqlLoggerPriorityProperties() {
+    return new Object[][] {
+      {"sonar.log.level.ce.sql", "sonar.log.level.ce"},
+      {"sonar.log.level.ce.sql", "sonar.log.level"},
+      {"sonar.log.level.ce", "sonar.log.level"},
+    };
   }
 
   @Test
@@ -232,33 +227,23 @@ public class CeProcessLoggingTest {
   }
 
   @Test
-  public void es_logger_level_is_configured_from_ce_es_property_over_ce_property() {
-    props.set("sonar.log.level.ce.es", "debug");
-    props.set("sonar.log.level.ce", "TRACE");
+  @UseDataProvider("esLoggerPriorityProperties")
+  public void es_logger_level_is_configured_from_more_specific_property_over_less_specific_property(String higherPriorityProperty, String lowerPriorityProperty) {
+    props.set(higherPriorityProperty, "debug");
+    props.set(lowerPriorityProperty, "TRACE");
 
     LoggerContext ctx = underTest.configure(props);
 
     verifyEsLogLevel(ctx, Level.DEBUG);
   }
 
-  @Test
-  public void es_logger_level_is_configured_from_ce_es_property_over_global_property() {
-    props.set("sonar.log.level.ce.es", "debug");
-    props.set("sonar.log.level", "TRACE");
-
-    LoggerContext ctx = underTest.configure(props);
-
-    verifyEsLogLevel(ctx, Level.DEBUG);
-  }
-
-  @Test
-  public void es_logger_level_is_configured_from_ce_property_over_global_property() {
-    props.set("sonar.log.level.ce", "debug");
-    props.set("sonar.log.level", "TRACE");
-
-    LoggerContext ctx = underTest.configure(props);
-
-    verifyEsLogLevel(ctx, Level.DEBUG);
+  @DataProvider
+  public static Object[][] esLoggerPriorityProperties() {
+    return new Object[][] {
+      {"sonar.log.level.ce.es", "sonar.log.level.ce"},
+      {"sonar.log.level.ce.es", "sonar.log.level"},
+      {"sonar.log.level.ce", "sonar.log.level"},
+    };
   }
 
   @Test
@@ -289,33 +274,23 @@ public class CeProcessLoggingTest {
   }
 
   @Test
-  public void jmx_logger_level_is_configured_from_ce_jmx_property_over_ce_property() {
-    props.set("sonar.log.level.ce.jmx", "debug");
-    props.set("sonar.log.level.ce", "TRACE");
+  @UseDataProvider("jmxLoggerPriorityProperties")
+  public void jmx_logger_level_is_configured_from_more_specific_property_over_less_specific_property(String higherPriorityProperty, String lowerPriorityProperty) {
+    props.set(higherPriorityProperty, "debug");
+    props.set(lowerPriorityProperty, "TRACE");
 
     LoggerContext ctx = underTest.configure(props);
 
     verifyJmxLogLevel(ctx, Level.DEBUG);
   }
 
-  @Test
-  public void jmx_logger_level_is_configured_from_ce_jmx_property_over_global_property() {
-    props.set("sonar.log.level.ce.jmx", "debug");
-    props.set("sonar.log.level", "TRACE");
-
-    LoggerContext ctx = underTest.configure(props);
-
-    verifyJmxLogLevel(ctx, Level.DEBUG);
-  }
-
-  @Test
-  public void jmx_logger_level_is_configured_from_ce_property_over_global_property() {
-    props.set("sonar.log.level.ce", "debug");
-    props.set("sonar.log.level", "TRACE");
-
-    LoggerContext ctx = underTest.configure(props);
-
-    verifyJmxLogLevel(ctx, Level.DEBUG);
+  @DataProvider
+  public static Object[][] jmxLoggerPriorityProperties() {
+    return new Object[][] {
+      {"sonar.log.level.ce.jmx", "sonar.log.level.ce"},
+      {"sonar.log.level.ce.jmx", "sonar.log.level"},
+      {"sonar.log.level.ce", "sonar.log.level"},
+    };
   }
 
   @Test

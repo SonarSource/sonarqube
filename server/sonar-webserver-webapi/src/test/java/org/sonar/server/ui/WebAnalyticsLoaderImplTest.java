@@ -19,7 +19,11 @@
  */
 package org.sonar.server.ui;
 
+import com.tngtech.java.junit.dataprovider.DataProvider;
+import com.tngtech.java.junit.dataprovider.DataProviderRunner;
+import com.tngtech.java.junit.dataprovider.UseDataProvider;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.sonar.api.utils.MessageException;
 import org.sonar.api.web.WebAnalytics;
 
@@ -28,6 +32,7 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+@RunWith(DataProviderRunner.class)
 public class WebAnalyticsLoaderImplTest {
 
   @Test
@@ -45,27 +50,21 @@ public class WebAnalyticsLoaderImplTest {
   }
 
   @Test
-  public void return_empty_if_path_starts_with_slash() {
-    WebAnalytics analytics = newWebAnalytics("/api/google/analytics");
+  @UseDataProvider("invalidPaths")
+  public void return_empty_if_path_is_invalid(String path) {
+    WebAnalytics analytics = newWebAnalytics(path);
     WebAnalyticsLoaderImpl underTest = new WebAnalyticsLoaderImpl(new WebAnalytics[] {analytics});
 
     assertThat(underTest.getUrlPathToJs()).isEmpty();
   }
 
-  @Test
-  public void return_empty_if_path_is_an_url() {
-    WebAnalytics analytics = newWebAnalytics("http://foo");
-    WebAnalyticsLoaderImpl underTest = new WebAnalyticsLoaderImpl(new WebAnalytics[] {analytics});
-
-    assertThat(underTest.getUrlPathToJs()).isEmpty();
-  }
-
-  @Test
-  public void return_empty_if_path_has_up_operation() {
-    WebAnalytics analytics = newWebAnalytics("foo/../bar");
-    WebAnalyticsLoaderImpl underTest = new WebAnalyticsLoaderImpl(new WebAnalytics[] {analytics});
-
-    assertThat(underTest.getUrlPathToJs()).isEmpty();
+  @DataProvider
+  public static Object[][] invalidPaths() {
+    return new Object[][] {
+      {"/api/google/analytics"},
+      {"http://foo"},
+      {"foo/../bar"},
+    };
   }
 
   @Test

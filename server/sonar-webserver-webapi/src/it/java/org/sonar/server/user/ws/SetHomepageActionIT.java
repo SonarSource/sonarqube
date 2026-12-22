@@ -19,8 +19,12 @@
  */
 package org.sonar.server.user.ws;
 
+import com.tngtech.java.junit.dataprovider.DataProvider;
+import com.tngtech.java.junit.dataprovider.DataProviderRunner;
+import com.tngtech.java.junit.dataprovider.UseDataProvider;
 import org.junit.Rule;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.sonar.api.server.ws.WebService;
 import org.sonar.db.DbClient;
 import org.sonar.db.DbTester;
@@ -39,6 +43,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.sonar.server.user.ws.SetHomepageAction.PARAM_COMPONENT;
 import static org.sonar.server.user.ws.SetHomepageAction.PARAM_TYPE;
 
+@RunWith(DataProviderRunner.class)
 public class SetHomepageActionIT {
 
   @Rule
@@ -116,52 +121,29 @@ public class SetHomepageActionIT {
     assertThat(actual.getHomepageParameter()).isEqualTo(branch.uuid());
   }
 
-  @Test
-  public void set_issues_homepage() {
-
-    UserDto user = db.users().insertUser();
-    userSession.logIn(user);
-
-    ws.newRequest()
-      .setMethod("POST")
-      .setParam(PARAM_TYPE, "ISSUES")
-      .execute();
-
-    UserDto actual = db.getDbClient().userDao().selectByLogin(db.getSession(), user.getLogin());
-    assertThat(actual).isNotNull();
-    assertThat(actual.getHomepageType()).isEqualTo("ISSUES");
-    assertThat(actual.getHomepageParameter()).isNullOrEmpty();
+  @DataProvider
+  public static Object[][] homepageTypesWithoutParameter() {
+    return new Object[][] {
+      {"ISSUES"},
+      {"PROJECTS"},
+      {"PORTFOLIOS"}
+    };
   }
 
   @Test
-  public void set_projects_homepage() {
+  @UseDataProvider("homepageTypesWithoutParameter")
+  public void set_homepage_without_parameter(String homepageType) {
     UserDto user = db.users().insertUser();
     userSession.logIn(user);
 
     ws.newRequest()
       .setMethod("POST")
-      .setParam(PARAM_TYPE, "PROJECTS")
+      .setParam(PARAM_TYPE, homepageType)
       .execute();
 
     UserDto actual = db.getDbClient().userDao().selectByLogin(db.getSession(), user.getLogin());
     assertThat(actual).isNotNull();
-    assertThat(actual.getHomepageType()).isEqualTo("PROJECTS");
-    assertThat(actual.getHomepageParameter()).isNullOrEmpty();
-  }
-
-  @Test
-  public void set_portfolios_homepage() {
-    UserDto user = db.users().insertUser();
-    userSession.logIn(user);
-
-    ws.newRequest()
-      .setMethod("POST")
-      .setParam(PARAM_TYPE, "PORTFOLIOS")
-      .execute();
-
-    UserDto actual = db.getDbClient().userDao().selectByLogin(db.getSession(), user.getLogin());
-    assertThat(actual).isNotNull();
-    assertThat(actual.getHomepageType()).isEqualTo("PORTFOLIOS");
+    assertThat(actual.getHomepageType()).isEqualTo(homepageType);
     assertThat(actual.getHomepageParameter()).isNullOrEmpty();
   }
 

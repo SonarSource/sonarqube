@@ -19,8 +19,12 @@
  */
 package org.sonar.server.permission.ws;
 
+import com.tngtech.java.junit.dataprovider.DataProvider;
+import com.tngtech.java.junit.dataprovider.DataProviderRunner;
+import com.tngtech.java.junit.dataprovider.UseDataProvider;
 import java.util.Set;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.sonar.api.server.ws.WebService.Param;
 import org.sonar.api.server.ws.WebService.SelectionMode;
 import org.sonar.db.permission.ProjectPermission;
@@ -62,6 +66,7 @@ import static org.sonarqube.ws.client.permission.PermissionsWsParameters.PARAM_P
 import static org.sonarqube.ws.client.permission.PermissionsWsParameters.PARAM_PROJECT_KEY;
 import static org.sonarqube.ws.client.permission.PermissionsWsParameters.PARAM_USER_LOGIN;
 
+@RunWith(DataProviderRunner.class)
 public class UsersActionIT extends BasePermissionWsIT<UsersAction> {
 
   private final ComponentTypes componentTypes = new ComponentTypesRule().setRootQualifiers(ComponentQualifiers.PROJECT);
@@ -129,8 +134,18 @@ public class UsersActionIT extends BasePermissionWsIT<UsersAction> {
       .doesNotContain(withoutPermission.getLogin());
   }
 
+  @DataProvider
+  public static Object[][] searchQueries() {
+    return new Object[][] {
+      {"with"},
+      {"email"},
+      {"login"}
+    };
+  }
+
   @Test
-  public void search_also_for_users_without_permission_when_filtering_name() {
+  @UseDataProvider("searchQueries")
+  public void search_also_for_users_without_permission_when_filtering(String query) {
     // User with permission on project
     ProjectDto project = db.components().insertPrivateProject().getProjectDto();
     UserDto user = db.users().insertUser(newUserDto("with-permission-login", "with-permission-name", "with-permission-email"));
@@ -143,43 +158,9 @@ public class UsersActionIT extends BasePermissionWsIT<UsersAction> {
     loginAsAdmin();
     String result = newRequest()
       .setParam(PARAM_PROJECT_ID, project.getUuid())
-      .setParam(TEXT_QUERY, "with")
+      .setParam(TEXT_QUERY, query)
       .execute()
       .getInput();
-
-    assertThat(result).contains(user.getLogin(), withoutPermission.getLogin()).doesNotContain(anotherUser.getLogin());
-  }
-
-  @Test
-  public void search_also_for_users_without_permission_when_filtering_email() {
-    // User with permission on project
-    ProjectDto project = db.components().insertPrivateProject().getProjectDto();
-    UserDto user = db.users().insertUser(newUserDto("with-permission-login", "with-permission-name", "with-permission-email"));
-    db.users().insertProjectPermissionOnUser(user, ProjectPermission.ISSUE_ADMIN, project);
-
-    // User without permission
-    UserDto withoutPermission = db.users().insertUser(newUserDto("without-permission-login", "without-permission-name", "without-permission-email"));
-    UserDto anotherUser = db.users().insertUser(newUserDto("another-user", "another-user", "another-user"));
-
-    loginAsAdmin();
-    String result = newRequest().setParam(PARAM_PROJECT_ID, project.getUuid()).setParam(TEXT_QUERY, "email").execute().getInput();
-
-    assertThat(result).contains(user.getLogin(), withoutPermission.getLogin()).doesNotContain(anotherUser.getLogin());
-  }
-
-  @Test
-  public void search_also_for_users_without_permission_when_filtering_login() {
-    // User with permission on project
-    ProjectDto project = db.components().insertPrivateProject().getProjectDto();
-    UserDto user = db.users().insertUser(newUserDto("with-permission-login", "with-permission-name", "with-permission-email"));
-    db.users().insertProjectPermissionOnUser(user, ProjectPermission.ISSUE_ADMIN, project);
-
-    // User without permission
-    UserDto withoutPermission = db.users().insertUser(newUserDto("without-permission-login", "without-permission-name", "without-permission-email"));
-    UserDto anotherUser = db.users().insertUser(newUserDto("another-user", "another-user", "another-user"));
-
-    loginAsAdmin();
-    String result = newRequest().setParam(PARAM_PROJECT_ID, project.getUuid()).setParam(TEXT_QUERY, "login").execute().getInput();
 
     assertThat(result).contains(user.getLogin(), withoutPermission.getLogin()).doesNotContain(anotherUser.getLogin());
   }

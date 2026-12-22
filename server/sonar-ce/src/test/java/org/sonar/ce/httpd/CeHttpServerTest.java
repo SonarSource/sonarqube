@@ -19,6 +19,9 @@
  */
 package org.sonar.ce.httpd;
 
+import com.tngtech.java.junit.dataprovider.DataProvider;
+import com.tngtech.java.junit.dataprovider.DataProviderRunner;
+import com.tngtech.java.junit.dataprovider.UseDataProvider;
 import java.io.File;
 import java.io.IOException;
 import java.net.ConnectException;
@@ -41,6 +44,7 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import org.junit.runner.RunWith;
 import org.sonar.process.sharedmemoryfile.DefaultProcessCommands;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -48,6 +52,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.sonar.process.ProcessEntryPoint.PROPERTY_PROCESS_INDEX;
 import static org.sonar.process.ProcessEntryPoint.PROPERTY_SHARED_PATH;
 
+@RunWith(DataProviderRunner.class)
 public class CeHttpServerTest {
 
   @Rule
@@ -100,27 +105,24 @@ public class CeHttpServerTest {
   }
 
   @Test
-  public void action_is_matched_on_exact_URL() throws IOException {
-    Response response = call(underTest.getUrl() + "/pompom");
+  @UseDataProvider("urlsMatchingPomPomAction")
+  public void action_is_matched_on_URL(String url) throws IOException {
+    Response response = call(underTest.getUrl() + url);
     assertIsPomPomResponse(response);
+  }
+
+  @DataProvider
+  public static Object[][] urlsMatchingPomPomAction() {
+    return new Object[][] {
+      {"/pompom"},
+      {"/pompom?toto=2"},
+    };
   }
 
   @Test
   public void action_is_matched_on_URL_ignoring_case() throws IOException {
     Response response = call(underTest.getUrl() + "/pOMpoM");
     assertThat(response.code()).isEqualTo(404);
-  }
-
-  @Test
-  public void action_is_matched_on_URL_with_parameters() throws IOException {
-    Response response = call(underTest.getUrl() + "/pompom?toto=2");
-    assertIsPomPomResponse(response);
-  }
-
-  @Test
-  public void start_starts_http_server_and_publishes_URL_in_IPC() throws Exception {
-    Response response = call(underTest.getUrl() + "/pompom?toto=2");
-    assertIsPomPomResponse(response);
   }
 
   @Test

@@ -19,6 +19,9 @@
  */
 package org.sonar.application.config;
 
+import com.tngtech.java.junit.dataprovider.DataProvider;
+import com.tngtech.java.junit.dataprovider.DataProviderRunner;
+import com.tngtech.java.junit.dataprovider.UseDataProvider;
 import java.io.File;
 import java.net.InetAddress;
 import java.util.Properties;
@@ -27,6 +30,7 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import org.junit.runner.RunWith;
 import org.sonar.process.MessageException;
 import org.sonar.process.Props;
 
@@ -38,6 +42,7 @@ import static org.sonar.process.ProcessProperties.Property.JDBC_DRIVER_PATH;
 import static org.sonar.process.ProcessProperties.Property.JDBC_URL;
 import static org.sonar.process.ProcessProperties.Property.PATH_HOME;
 
+@RunWith(DataProviderRunner.class)
 public class JdbcSettingsTest {
 
   @Rule
@@ -106,33 +111,23 @@ public class JdbcSettingsTest {
   }
 
   @Test
-  public void checkAndComplete_sets_driver_path_for_oracle() throws Exception {
-    File driverFile = new File(homeDir, "extensions/jdbc-driver/oracle/ojdbc6.jar");
+  @UseDataProvider("driverPathsByJdbcUrl")
+  public void checkAndComplete_sets_driver_path(String driverRelativePath, String jdbcUrl) throws Exception {
+    File driverFile = new File(homeDir, driverRelativePath);
     FileUtils.touch(driverFile);
 
-    Props props = newProps(JDBC_URL.getKey(), "jdbc:oracle:thin:@localhost/XE");
+    Props props = newProps(JDBC_URL.getKey(), jdbcUrl);
     underTest.accept(props);
     assertThat(props.nonNullValueAsFile(JDBC_DRIVER_PATH.getKey())).isEqualTo(driverFile);
   }
 
-  @Test
-  public void sets_driver_path_for_h2() throws Exception {
-    File driverFile = new File(homeDir, "lib/jdbc/h2/h2.jar");
-    FileUtils.touch(driverFile);
-
-    Props props = newProps(JDBC_URL.getKey(), "jdbc:h2:tcp://localhost:9092/sonar");
-    underTest.accept(props);
-    assertThat(props.nonNullValueAsFile(JDBC_DRIVER_PATH.getKey())).isEqualTo(driverFile);
-  }
-
-  @Test
-  public void checkAndComplete_sets_driver_path_for_postgresql() throws Exception {
-    File driverFile = new File(homeDir, "lib/jdbc/postgresql/pg.jar");
-    FileUtils.touch(driverFile);
-
-    Props props = newProps(JDBC_URL.getKey(), "jdbc:postgresql://localhost/sonar");
-    underTest.accept(props);
-    assertThat(props.nonNullValueAsFile(JDBC_DRIVER_PATH.getKey())).isEqualTo(driverFile);
+  @DataProvider
+  public static Object[][] driverPathsByJdbcUrl() {
+    return new Object[][] {
+      {"extensions/jdbc-driver/oracle/ojdbc6.jar", "jdbc:oracle:thin:@localhost/XE"},
+      {"lib/jdbc/h2/h2.jar", "jdbc:h2:tcp://localhost:9092/sonar"},
+      {"lib/jdbc/postgresql/pg.jar", "jdbc:postgresql://localhost/sonar"},
+    };
   }
 
   @Test
