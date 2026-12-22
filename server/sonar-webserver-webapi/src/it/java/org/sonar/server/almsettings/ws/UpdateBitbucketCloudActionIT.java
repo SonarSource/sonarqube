@@ -62,7 +62,7 @@ public class UpdateBitbucketCloudActionIT {
     when(encryption.isEncrypted(any())).thenReturn(false);
     UserDto user = db.users().insertUser();
     userSession.logIn(user).setSystemAdministrator();
-    AlmSettingDto almSettingDto = db.almSettings().insertBitbucketAlmSetting();
+    AlmSettingDto almSettingDto = db.almSettings().insertBitbucketCloudAlmSetting();
 
     ws.newRequest()
       .setParam("key", almSettingDto.getKey())
@@ -84,7 +84,7 @@ public class UpdateBitbucketCloudActionIT {
     UserDto user = db.users().insertUser();
     userSession.logIn(user).setSystemAdministrator();
 
-    AlmSettingDto almSettingDto = db.almSettings().insertBitbucketAlmSetting();
+    AlmSettingDto almSettingDto = db.almSettings().insertBitbucketCloudAlmSetting();
 
     ws.newRequest()
       .setParam("key", almSettingDto.getKey())
@@ -105,7 +105,7 @@ public class UpdateBitbucketCloudActionIT {
 
     UserDto user = db.users().insertUser();
     userSession.logIn(user).setSystemAdministrator();
-    AlmSettingDto almSetting = db.almSettings().insertBitbucketAlmSetting();
+    AlmSettingDto almSetting = db.almSettings().insertBitbucketCloudAlmSetting();
 
     ws.newRequest()
       .setParam("key", almSetting.getKey())
@@ -128,7 +128,7 @@ public class UpdateBitbucketCloudActionIT {
     UserDto user = db.users().insertUser();
     userSession.logIn(user).setSystemAdministrator();
 
-    AlmSettingDto almSettingDto = db.almSettings().insertBitbucketAlmSetting();
+    AlmSettingDto almSettingDto = db.almSettings().insertBitbucketCloudAlmSetting();
 
     ws.newRequest()
       .setParam("key", almSettingDto.getKey())
@@ -138,7 +138,7 @@ public class UpdateBitbucketCloudActionIT {
     assertThat(db.getDbClient().almSettingDao().selectAll(db.getSession()))
       .extracting(AlmSettingDto::getKey, AlmSettingDto::getClientId,
         s -> s.getDecryptedClientSecret(encryption), AlmSettingDto::getAppId)
-      .containsOnly(tuple(almSettingDto.getKey(), "id", almSettingDto.getDecryptedPrivateKey(encryption), "workspace"));
+      .containsOnly(tuple(almSettingDto.getKey(), "id", almSettingDto.getDecryptedClientSecret(encryption), "workspace"));
   }
 
   @Test
@@ -157,11 +157,31 @@ public class UpdateBitbucketCloudActionIT {
   }
 
   @Test
+  public void fail_when_key_belongs_to_another_platform() {
+    UserDto user = db.users().insertUser();
+    userSession.logIn(user).setSystemAdministrator();
+    AlmSettingDto otherPlatformSetting = db.almSettings().insertBitbucketAlmSetting();
+    TestRequest request = ws.newRequest()
+      .setParam("key", otherPlatformSetting.getKey())
+      .setParam("workspace", "workspace")
+      .setParam("clientId", "id")
+      .setParam("clientSecret", "secret");
+
+    assertThatThrownBy(request::execute)
+      .isInstanceOf(NotFoundException.class)
+      .hasMessage(format("DevOps Platform setting with key '%s' cannot be found", otherPlatformSetting.getKey()));
+    assertThat(db.getDbClient().almSettingDao().selectByUuid(db.getSession(), otherPlatformSetting.getUuid()))
+      .get()
+      .usingRecursiveComparison()
+      .isEqualTo(otherPlatformSetting);
+  }
+
+  @Test
   public void fail_when_new_key_matches_existing_alm_setting() {
     UserDto user = db.users().insertUser();
     userSession.logIn(user).setSystemAdministrator();
-    AlmSettingDto almSetting1 = db.almSettings().insertBitbucketAlmSetting();
-    AlmSettingDto almSetting2 = db.almSettings().insertBitbucketAlmSetting();
+    AlmSettingDto almSetting1 = db.almSettings().insertBitbucketCloudAlmSetting();
+    AlmSettingDto almSetting2 = db.almSettings().insertBitbucketCloudAlmSetting();
     TestRequest request = ws.newRequest()
       .setParam("key", almSetting1.getKey())
       .setParam("newKey", almSetting2.getKey())
@@ -178,7 +198,7 @@ public class UpdateBitbucketCloudActionIT {
   public void fail_when_missing_administer_system_permission() {
     UserDto user = db.users().insertUser();
     userSession.logIn(user);
-    AlmSettingDto almSettingDto = db.almSettings().insertBitbucketAlmSetting();
+    AlmSettingDto almSettingDto = db.almSettings().insertBitbucketCloudAlmSetting();
     TestRequest request = ws.newRequest()
       .setParam("key", almSettingDto.getKey())
       .setParam("newKey", "Bitbucket Server - Infra Team")
@@ -195,7 +215,7 @@ public class UpdateBitbucketCloudActionIT {
     String workspace = "workspace/name";
     UserDto user = db.users().insertUser();
     userSession.logIn(user).setSystemAdministrator();
-    AlmSettingDto almSettingDto = db.almSettings().insertBitbucketAlmSetting();
+    AlmSettingDto almSettingDto = db.almSettings().insertBitbucketCloudAlmSetting();
 
     TestRequest request = ws.newRequest()
       .setParam("key", almSettingDto.getKey())
@@ -216,7 +236,7 @@ public class UpdateBitbucketCloudActionIT {
     String workspace = "work-space_123";
     UserDto user = db.users().insertUser();
     userSession.logIn(user).setSystemAdministrator();
-    AlmSettingDto almSettingDto = db.almSettings().insertBitbucketAlmSetting();
+    AlmSettingDto almSettingDto = db.almSettings().insertBitbucketCloudAlmSetting();
 
     TestRequest request = ws.newRequest()
       .setParam("key", almSettingDto.getKey())

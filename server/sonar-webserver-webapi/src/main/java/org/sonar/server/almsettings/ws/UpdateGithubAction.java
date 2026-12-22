@@ -31,6 +31,7 @@ import org.sonar.server.user.UserSession;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 import static org.apache.commons.lang3.Strings.CS;
+import static org.sonar.db.alm.setting.ALM.GITHUB;
 
 public class UpdateGithubAction implements AlmSettingsWsAction {
 
@@ -121,7 +122,7 @@ public class UpdateGithubAction implements AlmSettingsWsAction {
       almSettingsSupport.checkAlmSettingDoesNotAlreadyExist(dbSession, newKey);
     }
 
-    AlmSettingDto almSettingDto = almSettingsSupport.getAlmSetting(dbSession, key);
+    AlmSettingDto almSettingDto = almSettingsSupport.getAlmSetting(dbSession, key, GITHUB);
     String url = request.mandatoryParam(PARAM_URL);
     String privateKey = request.param(PARAM_PRIVATE_KEY);
 

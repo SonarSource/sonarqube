@@ -30,6 +30,7 @@ import org.sonar.db.alm.setting.AlmSettingDto;
 import org.sonar.server.user.UserSession;
 
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
+import static org.sonar.db.alm.setting.ALM.AZURE_DEVOPS;
 import static org.sonar.server.projectlink.ws.ProjectLinksWsParameters.PARAM_URL;
 
 public class UpdateAzureAction implements AlmSettingsWsAction {
@@ -96,7 +97,7 @@ public class UpdateAzureAction implements AlmSettingsWsAction {
     String url = request.mandatoryParam(PARAM_URL);
 
     try (DbSession dbSession = dbClient.openSession(false)) {
-      AlmSettingDto almSettingDto = almSettingsSupport.getAlmSetting(dbSession, key);
+      AlmSettingDto almSettingDto = almSettingsSupport.getAlmSetting(dbSession, key, AZURE_DEVOPS);
       if (isNotBlank(newKey) && !newKey.equals(key)) {
         almSettingsSupport.checkAlmSettingDoesNotAlreadyExist(dbSession, newKey);
       }

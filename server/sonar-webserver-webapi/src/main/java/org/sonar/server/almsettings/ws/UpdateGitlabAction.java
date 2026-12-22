@@ -30,6 +30,7 @@ import org.sonar.db.alm.setting.AlmSettingDto;
 import org.sonar.server.user.UserSession;
 
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
+import static org.sonar.db.alm.setting.ALM.GITLAB;
 
 public class UpdateGitlabAction implements AlmSettingsWsAction {
 
@@ -91,7 +92,7 @@ public class UpdateGitlabAction implements AlmSettingsWsAction {
     String pat = request.param(PARAM_PERSONAL_ACCESS_TOKEN);
 
     try (DbSession dbSession = dbClient.openSession(false)) {
-      AlmSettingDto almSettingDto = almSettingsSupport.getAlmSetting(dbSession, key);
+      AlmSettingDto almSettingDto = almSettingsSupport.getAlmSetting(dbSession, key, GITLAB);
       if (isNotBlank(newKey) && !newKey.equals(key)) {
         almSettingsSupport.checkAlmSettingDoesNotAlreadyExist(dbSession, newKey);
       }

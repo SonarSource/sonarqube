@@ -155,6 +155,20 @@ public class UpdateGithubActionIT {
   }
 
   @Test
+  public void fail_when_key_belongs_to_another_platform() {
+    AlmSettingDto otherPlatformSetting = db.almSettings().insertGitlabAlmSetting();
+    TestRequest request = buildTestRequest().setParam("key", otherPlatformSetting.getKey());
+
+    assertThatThrownBy(request::execute)
+      .isInstanceOf(NotFoundException.class)
+      .hasMessage(format("DevOps Platform setting with key '%s' cannot be found", otherPlatformSetting.getKey()));
+    assertThat(db.getDbClient().almSettingDao().selectByUuid(db.getSession(), otherPlatformSetting.getUuid()))
+      .get()
+      .usingRecursiveComparison()
+      .isEqualTo(otherPlatformSetting);
+  }
+
+  @Test
   public void fail_when_new_key_matches_existing_alm_setting() {
     AlmSettingDto almSetting2 = db.almSettings().insertGitHubAlmSetting();
 

@@ -245,7 +245,17 @@ public class AlmSettingsSupport {
 
   public AlmSettingDto getAlmSetting(DbSession dbSession, String almSetting) {
     return dbClient.almSettingDao().selectByKey(dbSession, almSetting)
-      .orElseThrow(() -> new NotFoundException(format("DevOps Platform setting with key '%s' cannot be found", almSetting)));
+      .orElseThrow(() -> almSettingNotFound(almSetting));
+  }
+
+  public AlmSettingDto getAlmSetting(DbSession dbSession, String almSetting, ALM expectedAlm) {
+    return dbClient.almSettingDao().selectByKey(dbSession, almSetting)
+      .filter(dto -> dto.getAlm() == expectedAlm)
+      .orElseThrow(() -> almSettingNotFound(almSetting));
+  }
+
+  private static NotFoundException almSettingNotFound(String almSetting) {
+    return new NotFoundException(format("DevOps Platform setting with key '%s' cannot be found", almSetting));
   }
 
   public void checkPrivateKeyOnUrlUpdate(AlmSettingDto almSettingDto, String url, @Nullable String privateKey) {

@@ -28,6 +28,7 @@ import org.sonar.db.alm.setting.AlmSettingDto;
 import org.sonar.server.user.UserSession;
 
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
+import static org.sonar.db.alm.setting.ALM.BITBUCKET_CLOUD;
 
 public class UpdateBitbucketCloudAction implements AlmSettingsWsAction {
 
@@ -93,7 +94,7 @@ public class UpdateBitbucketCloudAction implements AlmSettingsWsAction {
     String clientSecret = request.param(PARAM_CLIENT_SECRET);
 
     try (DbSession dbSession = dbClient.openSession(false)) {
-      AlmSettingDto almSettingDto = almSettingsSupport.getAlmSetting(dbSession, key);
+      AlmSettingDto almSettingDto = almSettingsSupport.getAlmSetting(dbSession, key, BITBUCKET_CLOUD);
       if (isNotBlank(newKey) && !newKey.equals(key)) {
         almSettingsSupport.checkAlmSettingDoesNotAlreadyExist(dbSession, newKey);
       }

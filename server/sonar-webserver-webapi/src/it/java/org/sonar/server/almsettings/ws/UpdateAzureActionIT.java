@@ -207,6 +207,25 @@ public class UpdateAzureActionIT {
   }
 
   @Test
+  public void fail_when_key_belongs_to_another_platform() {
+    UserDto user = db.users().insertUser();
+    userSession.logIn(user).setSystemAdministrator();
+    AlmSettingDto otherPlatformSetting = db.almSettings().insertGitlabAlmSetting();
+    TestRequest request = ws.newRequest()
+      .setParam("key", otherPlatformSetting.getKey())
+      .setParam("url", AZURE_URL)
+      .setParam("personalAccessToken", "98765432100");
+
+    assertThatThrownBy(request::execute)
+      .isInstanceOf(NotFoundException.class)
+      .hasMessage(format("DevOps Platform setting with key '%s' cannot be found", otherPlatformSetting.getKey()));
+    assertThat(db.getDbClient().almSettingDao().selectByUuid(db.getSession(), otherPlatformSetting.getUuid()))
+      .get()
+      .usingRecursiveComparison()
+      .isEqualTo(otherPlatformSetting);
+  }
+
+  @Test
   public void fail_when_new_key_matches_existing_alm_setting() {
     UserDto user = db.users().insertUser();
     userSession.logIn(user).setSystemAdministrator();
