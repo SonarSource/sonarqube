@@ -19,11 +19,11 @@
  */
 package org.sonar.test;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +39,8 @@ import static java.util.Collections.synchronizedSet;
 
 @ThreadSafe
 class JsonComparison {
+
+  private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssZ");
 
   private boolean strictTimezone = false;
   private boolean strictArrayOrder = false;
@@ -124,10 +126,10 @@ class JsonComparison {
   private boolean compareStrings(String expected, String actual) {
     if (!strictTimezone) {
       // two instants with different timezones are considered as identical (2015-01-01T13:00:00+0100 and 2015-01-01T12:00:00+0000)
-      Date expectedDate = tryParseDate(expected);
-      Date actualDate = tryParseDate(actual);
+      OffsetDateTime expectedDate = tryParseDate(expected);
+      OffsetDateTime actualDate = tryParseDate(actual);
       if (expectedDate != null && actualDate != null) {
-        return expectedDate.getTime() == actualDate.getTime();
+        return expectedDate.isEqual(actualDate);
       }
     }
     return expected.equals(actual);
@@ -200,10 +202,10 @@ class JsonComparison {
   }
 
   @CheckForNull
-  private static Date tryParseDate(String s) {
+  private static OffsetDateTime tryParseDate(String s) {
     try {
-      return new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ").parse(s);
-    } catch (ParseException ignored) {
+      return OffsetDateTime.parse(s, DATE_TIME_FORMATTER);
+    } catch (DateTimeParseException ignored) {
       // not a datetime
       return null;
     }
