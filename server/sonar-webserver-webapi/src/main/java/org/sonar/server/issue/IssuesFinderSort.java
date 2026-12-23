@@ -22,7 +22,6 @@ package org.sonar.server.issue;
 import com.google.common.base.Function;
 import com.google.common.collect.Ordering;
 import java.util.Collection;
-import java.util.Date;
 import java.util.List;
 import javax.annotation.Nonnull;
 import org.sonar.api.rule.Severity;
@@ -125,14 +124,14 @@ class IssuesFinderSort {
   abstract static class DateSortRowProcessor implements IssueProcessor {
     @Override
     public Function sortFieldFunction() {
-      return (Function<IssueDto, Date>) this::sortField;
+      return (Function<IssueDto, Long>) this::sortField;
     }
 
-    abstract Date sortField(IssueDto issueDto);
+    abstract Long sortField(IssueDto issueDto);
 
     @Override
     public Ordering sortFieldOrdering(boolean ascending) {
-      Ordering<Date> ordering = Ordering.<Date>natural().nullsLast();
+      Ordering<Long> ordering = Ordering.<Long>natural().nullsLast();
       if (!ascending) {
         ordering = ordering.reverse();
       }
@@ -142,22 +141,22 @@ class IssuesFinderSort {
 
   static class CreationDateSortIssueProcessor extends DateSortRowProcessor {
     @Override
-    Date sortField(IssueDto issueDto) {
-      return issueDto.getIssueCreationDate();
+    Long sortField(IssueDto issueDto) {
+      return issueDto.getIssueCreationTime();
     }
   }
 
   static class UpdateDateSortIssueProcessor extends DateSortRowProcessor {
     @Override
-    Date sortField(IssueDto issueDto) {
-      return issueDto.getIssueUpdateDate();
+    Long sortField(IssueDto issueDto) {
+      return issueDto.getIssueUpdateTime();
     }
   }
 
   static class CloseDateSortIssueProcessor extends DateSortRowProcessor {
     @Override
-    Date sortField(IssueDto issueDto) {
-      return issueDto.getIssueCloseDate();
+    Long sortField(IssueDto issueDto) {
+      return issueDto.getIssueCloseTime();
     }
   }
 

@@ -20,7 +20,7 @@
 package org.sonar.server.issue.ws;
 
 import com.google.common.io.Resources;
-import java.util.Date;
+import java.time.Instant;
 import java.util.Map;
 import javax.annotation.Nullable;
 import org.apache.commons.lang3.tuple.Pair;
@@ -140,7 +140,7 @@ public class SetSeverityAction implements IssuesWsAction {
     DefaultIssue issue = issueDto.toDefaultIssue();
     userSession.checkComponentUuidPermission(ISSUE_ADMIN, issue.projectUuid());
 
-    IssueChangeContext context = issueChangeContextByUserBuilder(new Date(), userSession.getUuid()).withRefreshMeasures().build();
+    IssueChangeContext context = issueChangeContextByUserBuilder(Instant.now(), userSession.getUuid()).withRefreshMeasures().build();
     SearchResponseData response;
     if (severity != null) {
       response = setManualSeverity(session, issue, issueDto, severity, context);

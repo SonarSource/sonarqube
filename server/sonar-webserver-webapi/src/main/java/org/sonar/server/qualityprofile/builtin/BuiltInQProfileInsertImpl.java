@@ -20,7 +20,6 @@
 package org.sonar.server.qualityprofile.builtin;
 
 import com.google.common.base.Splitter;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -81,11 +80,11 @@ public class BuiltInQProfileInsertImpl implements BuiltInQProfileInsert {
   public List<ActiveRuleChange> create(DbSession batchDbSession, BuiltInQProfile builtInQProfile) {
     initRuleRepository(batchDbSession);
 
-    Date now = new Date(system2.now());
+    long now = system2.now();
     RulesProfileDto ruleProfile = insertRulesProfile(batchDbSession, builtInQProfile, now);
 
     List<ActiveRuleChange> changes = builtInQProfile.getActiveRules().stream()
-      .map(activeRule -> insertActiveRule(batchDbSession, ruleProfile, activeRule, now.getTime()))
+      .map(activeRule -> insertActiveRule(batchDbSession, ruleProfile, activeRule, now))
       .toList();
 
     List<QProfileChangeDto> changeDtos = changes.stream()
@@ -122,13 +121,13 @@ public class BuiltInQProfileInsertImpl implements BuiltInQProfileInsert {
     }
   }
 
-  private RulesProfileDto insertRulesProfile(DbSession dbSession, BuiltInQProfile builtIn, Date now) {
+  private RulesProfileDto insertRulesProfile(DbSession dbSession, BuiltInQProfile builtIn, long now) {
     RulesProfileDto dto = new RulesProfileDto()
       .setUuid(uuidFactory.create())
       .setName(builtIn.getName())
       .setLanguage(builtIn.getLanguage())
       .setIsBuiltIn(true)
-      .setRulesUpdatedAtAsDate(now.getTime());
+      .setRulesUpdatedAtAsDate(now);
     dbClient.qualityProfileDao().insert(dbSession, dto);
     return dto;
   }

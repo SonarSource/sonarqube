@@ -21,7 +21,7 @@ package org.sonar.server.issue.ws;
 
 import com.google.common.base.Strings;
 import com.google.common.io.Resources;
-import java.util.Date;
+import java.time.Instant;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
 import org.sonar.api.issue.impact.Severity;
@@ -114,7 +114,7 @@ public class AssignAction implements IssuesWsAction {
       IssueDto issueDto = issueFinder.getByKey(dbSession, issueKey);
       DefaultIssue issue = issueDto.toDefaultIssue();
       UserDto user = getUser(dbSession, login);
-      IssueChangeContext context = issueChangeContextByUserBuilder(new Date(system2.now()), userSession.getUuid()).build();
+      IssueChangeContext context = issueChangeContextByUserBuilder(Instant.ofEpochMilli(system2.now()), userSession.getUuid()).build();
       if (issueFieldsSetter.assign(issue, user, context)) {
         return issueUpdater.saveIssueAndPreloadSearchResponseData(dbSession, issueDto, issue, context);
       }

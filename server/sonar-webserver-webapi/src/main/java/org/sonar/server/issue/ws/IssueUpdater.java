@@ -19,7 +19,6 @@
  */
 package org.sonar.server.issue.ws;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
@@ -111,7 +110,7 @@ public class IssueUpdater {
   private IssueDto doSaveIssue(DbSession session, IssueDto originalIssue, DefaultIssue issue, IssueChangeContext context,
     @Nullable RuleDto ruleDto, ComponentDto project, BranchDto branchDto) {
     IssueDto issueDto = issueStorage.save(session, singletonList(issue)).iterator().next();
-    Date updateDate = issue.updateDate();
+    var updateDate = issue.updateDate();
     if (
       // since this method is called after an update of the issue, date should never be null
       updateDate == null

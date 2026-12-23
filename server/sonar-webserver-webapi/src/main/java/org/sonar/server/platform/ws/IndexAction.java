@@ -19,7 +19,6 @@
  */
 package org.sonar.server.platform.ws;
 
-import java.util.Date;
 import java.util.Locale;
 import java.util.MissingResourceException;
 import org.sonar.api.platform.Server;
@@ -66,7 +65,7 @@ public class IndexAction implements WsAction {
 
   @Override
   public void handle(Request request, Response response) throws Exception {
-    Date timestamp = request.paramAsDateTime(TS_PARAM);
+    var timestamp = request.paramAsDateTime(TS_PARAM);
     if (timestamp != null && timestamp.after(server.getStartedAt())) {
       response.stream().setStatus(HTTP_NOT_MODIFIED).output().close();
       return;

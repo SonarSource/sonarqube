@@ -19,7 +19,7 @@
  */
 package org.sonar.server.hotspot.ws;
 
-import java.util.Date;
+import java.time.Instant;
 import org.sonar.api.issue.Issue;
 import org.sonar.core.rule.RuleType;
 import org.sonar.api.utils.System2;
@@ -83,10 +83,10 @@ public class HotspotWsSupport {
   }
 
   IssueChangeContext newIssueChangeContextWithoutMeasureRefresh() {
-    return issueChangeContextByUserBuilder(new Date(system2.now()), checkLoggedIn()).build();
+    return issueChangeContextByUserBuilder(Instant.ofEpochMilli(system2.now()), checkLoggedIn()).build();
   }
 
   IssueChangeContext newIssueChangeContextWithMeasureRefresh() {
-    return issueChangeContextByUserBuilder(new Date(system2.now()), checkLoggedIn()).withRefreshMeasures().build();
+    return issueChangeContextByUserBuilder(Instant.ofEpochMilli(system2.now()), checkLoggedIn()).withRefreshMeasures().build();
   }
 }

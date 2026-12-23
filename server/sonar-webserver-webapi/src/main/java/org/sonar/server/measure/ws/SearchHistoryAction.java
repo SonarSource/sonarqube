@@ -20,7 +20,6 @@
 package org.sonar.server.measure.ws;
 
 import com.google.common.collect.Sets;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -240,8 +239,8 @@ public class SearchHistoryAction implements MeasuresWsAction {
   }
 
   private List<ProjectMeasureDto> searchMeasures(DbSession dbSession, SearchHistoryRequest request, SearchHistoryResult result) {
-    Date from = parseStartingDateOrDateTime(request.getFrom());
-    Date to = parseEndingDateOrDateTime(request.getTo());
+    var from = parseStartingDateOrDateTime(request.getFrom());
+    var to = parseEndingDateOrDateTime(request.getTo());
     PastMeasureQuery dbQuery = new PastMeasureQuery(
       result.getComponent().uuid(),
       result.getMetrics().stream().map(MetricDto::getUuid).toList(),

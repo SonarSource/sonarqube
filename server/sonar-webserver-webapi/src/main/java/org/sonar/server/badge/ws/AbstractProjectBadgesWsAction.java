@@ -20,8 +20,9 @@
 package org.sonar.server.badge.ws;
 
 import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
 import org.sonar.api.server.ws.Request;
@@ -62,8 +63,8 @@ public abstract class AbstractProjectBadgesWsAction implements ProjectBadgesWsAc
       write(result, response.stream().output(), UTF_8);
     } catch (ProjectBadgesException | ForbiddenException | NotFoundException e) {
       // There is an issue, so do not return any ETag but make this response expire now
-      SimpleDateFormat sdf = new SimpleDateFormat(RFC1123_DATE, Locale.US);
-      response.setHeader("Expires", sdf.format(new Date()));
+      DateTimeFormatter formatter = DateTimeFormatter.ofPattern(RFC1123_DATE, Locale.US);
+      response.setHeader("Expires", ZonedDateTime.now(ZoneId.systemDefault()).format(formatter));
       write(svgGenerator.generateError(e.getMessage()), response.stream().output(), UTF_8);
     }
   }

@@ -19,7 +19,6 @@
  */
 package org.sonar.server.source.ws;
 
-import java.util.Date;
 import java.util.Optional;
 import java.util.function.Supplier;
 import org.sonar.api.utils.DateUtils;
@@ -48,7 +47,7 @@ public class LinesJsonWriter {
         json.prop("scmAuthor", line.getScmAuthor());
       }
       if (line.hasScmDate()) {
-        json.prop("scmDate", DateUtils.formatDateTime(new Date(line.getScmDate())));
+        json.prop("scmDate", DateUtils.formatDateTime(line.getScmDate()));
       }
       getLineHits(line).ifPresent(lh -> {
         json.prop("utLineHits", lh);

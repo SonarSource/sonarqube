@@ -21,7 +21,6 @@ package org.sonar.server.qualityprofile;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -84,7 +83,7 @@ public class QProfileFactoryImpl implements QProfileFactory {
       throw BadRequestException.create("quality_profiles.profile_name_cant_be_blank");
     }
     checkRequest(!QualityProfileDisplayNames.isReservedName(name.getName()), "Name '%s' is reserved", name.getName());
-    Date now = new Date(system2.now());
+    long now = system2.now();
     QProfileDto dto = new QProfileDto()
       .setKee(uuidFactory.create())
       .setRulesProfileUuid(uuidFactory.create())
@@ -92,7 +91,7 @@ public class QProfileFactoryImpl implements QProfileFactory {
       .setLanguage(name.getLanguage())
       .setIsBuiltIn(isBuiltIn)
       .setParentKee(parentKey)
-      .setRulesUpdatedAtAsDate(now.getTime());
+      .setRulesUpdatedAtAsDate(now);
     db.qualityProfileDao().insert(dbSession, dto);
     if (isDefault) {
       db.defaultQProfileDao().insertOrUpdate(dbSession, DefaultQProfileDto.from(dto));

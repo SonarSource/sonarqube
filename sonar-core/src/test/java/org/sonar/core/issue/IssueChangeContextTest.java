@@ -19,6 +19,7 @@
  */
 package org.sonar.core.issue;
 
+import java.time.Instant;
 import java.util.Date;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -49,6 +50,18 @@ public class IssueChangeContextTest {
     context = issueChangeContextByUserBuilder(NOW, USER_UUID).build();
 
     verifyContext(false, false, USER_UUID, null, null);
+  }
+
+  @Test
+  public void test_issueChangeContextByUserBuilder_withInstant() {
+    Instant instant = NOW.toInstant();
+
+    context = issueChangeContextByUserBuilder(instant, USER_UUID).build();
+
+    assertThat(context.date()).isEqualTo(Date.from(instant));
+    assertThat(context.date()).isEqualTo(new Date(instant.toEpochMilli()));
+    assertThat(context.userUuid()).isEqualTo(USER_UUID);
+    assertThat(context.scan()).isFalse();
   }
 
   @Test

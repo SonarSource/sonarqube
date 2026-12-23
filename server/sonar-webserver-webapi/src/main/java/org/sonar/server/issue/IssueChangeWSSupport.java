@@ -26,7 +26,6 @@ import com.google.common.collect.Sets;
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -270,7 +269,7 @@ public class IssueChangeWSSupport {
           .clear()
           .setKey(comment.getKey())
           .setUpdatable(formattingContext.isUpdatableComment(comment))
-          .setCreatedAt(DateUtils.formatDateTime(new Date(comment.getIssueChangeCreationDate())));
+          .setCreatedAt(DateUtils.formatDateTime(comment.getIssueChangeCreationDate()));
         String markdown = comment.getChangeData();
         formattingContext.getUserByUuid(comment.getUserUuid()).ifPresent(user -> commentBuilder.setLogin(user.getLogin()));
         if (markdown != null) {

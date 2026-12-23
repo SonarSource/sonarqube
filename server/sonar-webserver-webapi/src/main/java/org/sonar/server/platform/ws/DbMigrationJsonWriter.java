@@ -19,7 +19,8 @@
  */
 package org.sonar.server.platform.ws;
 
-import java.util.Date;
+import java.time.Instant;
+import org.sonar.api.utils.DateUtils;
 import org.sonar.api.utils.text.JsonWriter;
 import org.sonar.server.platform.db.migration.DatabaseMigrationState;
 
@@ -41,7 +42,7 @@ public class DbMigrationJsonWriter {
     json.beginObject()
       .prop(FIELD_STATE, databaseMigrationState.getStatus().toString())
       .prop(FIELD_MESSAGE, writeMessageIncludingError(databaseMigrationState))
-      .propDateTime(FIELD_STARTED_AT, databaseMigrationState.getStartedAt().map(Date::from).orElse(null))
+      .propDateTime(FIELD_STARTED_AT, databaseMigrationState.getStartedAt().map(Instant::toEpochMilli).map(DateUtils::longToDate).orElse(null))
       .endObject();
   }
 
@@ -65,7 +66,7 @@ public class DbMigrationJsonWriter {
     json.beginObject()
       .prop(FIELD_STATE, RUNNING.toString())
       .prop(FIELD_MESSAGE, RUNNING.getMessage())
-      .propDateTime(FIELD_STARTED_AT, databaseMigrationState.getStartedAt().map(Date::from).orElse(null))
+      .propDateTime(FIELD_STARTED_AT, databaseMigrationState.getStartedAt().map(Instant::toEpochMilli).map(DateUtils::longToDate).orElse(null))
       .endObject();
   }
 

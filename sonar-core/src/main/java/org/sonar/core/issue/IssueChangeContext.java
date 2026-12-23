@@ -20,6 +20,7 @@
 package org.sonar.core.issue;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.util.Date;
 import java.util.Objects;
 import javax.annotation.CheckForNull;
@@ -101,6 +102,10 @@ public class IssueChangeContext implements Serializable {
 
   public static IssueChangeContextBuilder issueChangeContextByUserBuilder(Date date, @Nullable String userUuid) {
     return newBuilder().setUserUuid(userUuid).setDate(date);
+  }
+
+  public static IssueChangeContextBuilder issueChangeContextByUserBuilder(Instant instant, @Nullable String userUuid) {
+    return issueChangeContextByUserBuilder(Date.from(requireNonNull(instant)), userUuid);
   }
 
   public static final class IssueChangeContextBuilder {

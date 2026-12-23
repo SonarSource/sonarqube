@@ -20,7 +20,7 @@
 package org.sonar.server.issue.ws;
 
 import com.google.common.io.Resources;
-import java.util.Date;
+import java.time.Instant;
 import java.util.EnumSet;
 import java.util.Map;
 import org.sonar.core.rule.RuleType;
@@ -124,7 +124,7 @@ public class SetTypeAction implements IssuesWsAction {
 
     userSession.checkComponentUuidPermission(ISSUE_ADMIN, issue.projectUuid());
 
-    IssueChangeContext context = issueChangeContextByUserBuilder(new Date(system2.now()), userSession.getUuid()).withRefreshMeasures().build();
+    IssueChangeContext context = issueChangeContextByUserBuilder(Instant.ofEpochMilli(system2.now()), userSession.getUuid()).withRefreshMeasures().build();
     if (issueFieldsSetter.setType(issue, ruleType, context)) {
       BranchDto branch = issueUpdater.getBranch(session, issue);
       SearchResponseData response = issueUpdater.saveIssueAndPreloadSearchResponseData(session, issueDto, issue, context, branch);

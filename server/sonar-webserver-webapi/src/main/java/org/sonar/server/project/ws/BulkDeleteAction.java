@@ -20,7 +20,7 @@
 package org.sonar.server.project.ws;
 
 import com.google.common.base.Strings;
-import java.util.Date;
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -191,7 +191,7 @@ public class BulkDeleteAction implements ProjectsWsAction {
       .filter(StringUtils::isNotEmpty)
       .map(DateUtils::parseDateOrDateTime)
       .ifPresent(analyzedBeforeDate -> {
-        boolean isFutureDate = new Date().compareTo(analyzedBeforeDate) < 0;
+        boolean isFutureDate = Instant.now().compareTo(analyzedBeforeDate.toInstant()) < 0;
         checkArgument(!isFutureDate, format("Provided value for parameter %s must not be a future date", PARAM_ANALYZED_BEFORE));
       });
   }

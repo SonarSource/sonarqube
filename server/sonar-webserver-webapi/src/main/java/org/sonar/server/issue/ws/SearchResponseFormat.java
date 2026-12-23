@@ -21,7 +21,6 @@ package org.sonar.server.issue.ws;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -303,7 +302,7 @@ public class SearchResponseFormat {
           .clear()
           .setKey(commentKey)
           .setUpdatable(data.isUpdatableComment(commentKey))
-          .setCreatedAt(DateUtils.formatDateTime(new Date(comment.getIssueChangeCreationDate())));
+          .setCreatedAt(DateUtils.formatDateTime(comment.getIssueChangeCreationDate()));
         ofNullable(data.getUserByUuid(comment.getUserUuid())).ifPresent(user -> wsComment.setLogin(user.getLogin()));
         if (markdown != null) {
           wsComment
