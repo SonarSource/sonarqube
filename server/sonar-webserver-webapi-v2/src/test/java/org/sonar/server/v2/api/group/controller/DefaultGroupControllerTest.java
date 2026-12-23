@@ -31,6 +31,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.sonar.db.DbClient;
 import org.sonar.db.DbSession;
@@ -53,7 +54,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.sonar.server.v2.WebApiEndpoints.GROUPS_ENDPOINT;
@@ -75,16 +76,21 @@ public class DefaultGroupControllerTest {
   @Rule
   public UserSessionRule userSession = UserSessionRule.standalone();
 
-  private final GroupService groupService = mock();
-  private final DbClient dbClient = mock();
-  private final DbSession dbSession = mock();
-  private final ManagedInstanceChecker managedInstanceChecker = mock();
-  private final MockMvc mockMvc = ControllerTester
-    .getMockMvc(new DefaultGroupController(userSession, dbClient, groupService, managedInstanceChecker));
+  @Mock
+  private GroupService groupService;
+  @Mock
+  private DbClient dbClient;
+  @Mock
+  private DbSession dbSession;
+  @Mock
+  private ManagedInstanceChecker managedInstanceChecker;
+
+  private MockMvc mockMvc;
 
   @Before
   public void setUp() {
-    when(dbClient.openSession(false)).thenReturn(dbSession);
+    lenient().when(dbClient.openSession(false)).thenReturn(dbSession);
+    mockMvc = ControllerTester.getMockMvc(new DefaultGroupController(userSession, dbClient, groupService, managedInstanceChecker));
   }
 
   @Test

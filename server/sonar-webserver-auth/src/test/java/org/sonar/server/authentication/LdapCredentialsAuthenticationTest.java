@@ -45,7 +45,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.refEq;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -87,7 +86,7 @@ public class LdapCredentialsAuthenticationTest {
   private AuthenticationEvent authenticationEvent;
 
   @Mock
-  private HttpRequest request = mock(HttpRequest.class);
+  private HttpRequest request;
 
   @Mock
   private LdapAuthenticator ldapAuthenticator;

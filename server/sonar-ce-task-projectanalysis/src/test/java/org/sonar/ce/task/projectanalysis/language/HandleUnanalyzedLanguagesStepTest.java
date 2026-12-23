@@ -21,11 +21,13 @@ package org.sonar.ce.task.projectanalysis.language;
 
 import java.util.List;
 import java.util.Optional;
+import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
+import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.sonar.api.utils.System2;
 import org.sonar.ce.common.scanner.ScannerReportReaderRule;
@@ -45,7 +47,6 @@ import org.sonar.scanner.protocol.output.ScannerReport;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -76,11 +77,18 @@ public class HandleUnanalyzedLanguagesStepTest {
   @Captor
   private ArgumentCaptor<Message> argumentCaptor;
 
-  private final PlatformEditionProvider editionProvider = mock(PlatformEditionProvider.class);
-  private final CeTaskMessages ceTaskMessages = mock(CeTaskMessages.class);
+  @Mock
+  private PlatformEditionProvider editionProvider;
+  @Mock
+  private CeTaskMessages ceTaskMessages;
 
-  private final HandleUnanalyzedLanguagesStep underTest = new HandleUnanalyzedLanguagesStep(reportReader, ceTaskMessages, editionProvider, System2.INSTANCE, treeRootHolder,
-    metricRepository, measureRepository);
+  private HandleUnanalyzedLanguagesStep underTest;
+
+  @Before
+  public void setUp() {
+    underTest = new HandleUnanalyzedLanguagesStep(reportReader, ceTaskMessages, editionProvider, System2.INSTANCE, treeRootHolder,
+      metricRepository, measureRepository);
+  }
 
   @Test
   public void getDescription() {

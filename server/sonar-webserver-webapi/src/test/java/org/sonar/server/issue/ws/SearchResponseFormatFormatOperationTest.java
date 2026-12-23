@@ -29,6 +29,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.sonar.api.issue.IssueStatus;
 import org.sonar.api.resources.Languages;
@@ -56,8 +57,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.groups.Tuple.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.lenient;
 import static org.sonar.api.rule.RuleKey.EXTERNAL_RULE_REPO_PREFIX;
 import static org.sonar.api.utils.DateUtils.formatDateTime;
 import static org.sonar.core.rule.RuleType.CODE_SMELL;
@@ -76,13 +76,16 @@ class SearchResponseFormatFormatOperationTest {
   @RegisterExtension
   DbTester db = DbTester.create();
   private final Durations durations = new Durations();
-  private final Languages languages = mock(Languages.class);
-  private final TextRangeResponseFormatter textRangeResponseFormatter = mock(TextRangeResponseFormatter.class);
-  private final UserResponseFormatter userResponseFormatter = mock(UserResponseFormatter.class);
-  private final Common.User user = mock(Common.User.class);
-  private final SearchResponseFormat searchResponseFormat = new SearchResponseFormat(durations, languages, textRangeResponseFormatter,
-    userResponseFormatter);
+  @Mock
+  private Languages languages;
+  @Mock
+  private TextRangeResponseFormatter textRangeResponseFormatter;
+  @Mock
+  private UserResponseFormatter userResponseFormatter;
+  @Mock
+  private Common.User user;
 
+  private SearchResponseFormat searchResponseFormat;
   private SearchResponseData searchResponseData;
   private IssueDto issueDto;
   private ComponentDto componentDto;
@@ -90,6 +93,7 @@ class SearchResponseFormatFormatOperationTest {
 
   @BeforeEach
   void setUp() {
+    searchResponseFormat = new SearchResponseFormat(durations, languages, textRangeResponseFormatter, userResponseFormatter);
     searchResponseData = newSearchResponseDataMainBranch();
   }
 
@@ -377,7 +381,7 @@ class SearchResponseFormatFormatOperationTest {
     localSearchResponseData.addUsers(List.of(userDto));
     localSearchResponseData.addBranches(List.of(branch));
 
-    when(userResponseFormatter.formatUser(any(Common.User.Builder.class), eq(userDto))).thenReturn(user);
+    lenient().when(userResponseFormatter.formatUser(any(Common.User.Builder.class), eq(userDto))).thenReturn(user);
 
     return localSearchResponseData;
   }

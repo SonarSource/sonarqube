@@ -20,11 +20,13 @@
 package org.sonar.ce.task.projectanalysis.step;
 
 import java.util.List;
+import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
+import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.sonar.ce.task.log.CeTaskMessages;
 import org.sonar.ce.common.scanner.ScannerReportReaderRule;
@@ -35,7 +37,6 @@ import org.sonar.scanner.protocol.output.ScannerReport;
 import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -49,8 +50,15 @@ public class PersistAnalysisWarningsStepTest {
   @Captor
   private ArgumentCaptor<List<CeTaskMessages.Message>> argumentCaptor;
 
-  private final CeTaskMessages ceTaskMessages = mock(CeTaskMessages.class);
-  private final PersistAnalysisWarningsStep underTest = new PersistAnalysisWarningsStep(reportReader, ceTaskMessages);
+  @Mock
+  private CeTaskMessages ceTaskMessages;
+
+  private PersistAnalysisWarningsStep underTest;
+
+  @Before
+  public void setUp() {
+    underTest = new PersistAnalysisWarningsStep(reportReader, ceTaskMessages);
+  }
 
   @Test
   public void getDescription() {

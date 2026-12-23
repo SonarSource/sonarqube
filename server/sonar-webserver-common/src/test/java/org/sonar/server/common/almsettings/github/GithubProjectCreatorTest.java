@@ -103,7 +103,8 @@ class GithubProjectCreatorTest {
   @Mock
   private DevOpsProjectCreationContext devOpsProjectCreationContext;
 
-  private final GitHubSettings gitHubSettings = mock();
+  @Mock
+  private GitHubSettings gitHubSettings;
 
   private GithubProjectCreator githubProjectCreator;
 
@@ -122,7 +123,7 @@ class GithubProjectCreatorTest {
     lenient().when(devOpsProjectCreationContext.fullName()).thenReturn(ORGANIZATION_NAME + "/" + REPOSITORY_NAME);
     lenient().when(devOpsProjectCreationContext.defaultBranchName()).thenReturn(MAIN_BRANCH_NAME);
 
-    when(gitHubSettings.getDevOpsPlatform()).thenReturn(GITHUB.getKey());
+    lenient().when(gitHubSettings.getDevOpsPlatform()).thenReturn(GITHUB.getKey());
 
     ProjectCreator projectCreator = new ProjectCreator(dbClient, userSession, projectDefaultVisibility, componentUpdater);
     githubProjectCreator = new GithubProjectCreator(dbClient, devOpsProjectCreationContext, projectKeyGenerator, gitHubSettings, projectCreator, permissionService,

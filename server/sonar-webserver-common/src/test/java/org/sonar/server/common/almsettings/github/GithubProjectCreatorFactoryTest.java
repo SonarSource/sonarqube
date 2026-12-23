@@ -77,7 +77,9 @@ public class GithubProjectCreatorFactoryTest {
     DEVOPS_PLATFORM_PROJECT_IDENTIFIER, GITHUB_PROJECT_DESCRIPTOR.repositoryIdentifier());
   private static final long APP_INSTALLATION_ID = 534534534543L;
   private static final String USER_ACCESS_TOKEN = "userPat";
-  private static final DevOpsProjectCreationContext DEV_OPS_PROJECT = mock();
+
+  @Mock
+  private DevOpsProjectCreationContext devOpsProject;
 
   @Mock
   private DbSession dbSession;
@@ -162,7 +164,7 @@ public class GithubProjectCreatorFactoryTest {
     AlmSettingDto almSettingDto = mockAlmSettingDto(true);
     mockSuccessfulGithubInteraction();
 
-    when(devOpsProjectService.createDevOpsProject(almSettingDto, GITHUB_PROJECT_DESCRIPTOR, appInstallationToken)).thenReturn(DEV_OPS_PROJECT);
+    when(devOpsProjectService.createDevOpsProject(almSettingDto, GITHUB_PROJECT_DESCRIPTOR, appInstallationToken)).thenReturn(devOpsProject);
     DevOpsProjectCreator devOpsProjectCreator = githubProjectCreatorFactory.getDevOpsProjectCreator(dbSession, VALID_GITHUB_PROJECT_COORDINATES).orElseThrow();
 
     GithubProjectCreator expectedGithubProjectCreator = getExpectedGithubProjectCreator(false);
@@ -180,9 +182,9 @@ public class GithubProjectCreatorFactoryTest {
     long authAppInstallationId = 32;
     when(githubApplicationClient.getInstallationId(any(), eq(GITHUB_REPO_FULL_NAME))).thenReturn(Optional.of(authAppInstallationId));
     when(githubApplicationClient.createAppInstallationToken(any(), eq(authAppInstallationId))).thenReturn(Optional.of(authAppInstallationToken));
-    when(DEV_OPS_PROJECT.devOpsPlatformIdentifier()).thenReturn(GITHUB_REPO_FULL_NAME);
+    when(devOpsProject.devOpsPlatformIdentifier()).thenReturn(GITHUB_REPO_FULL_NAME);
 
-    when(devOpsProjectService.createDevOpsProject(almSettingDto, GITHUB_PROJECT_DESCRIPTOR, authAppInstallationToken)).thenReturn(DEV_OPS_PROJECT);
+    when(devOpsProjectService.createDevOpsProject(almSettingDto, GITHUB_PROJECT_DESCRIPTOR, authAppInstallationToken)).thenReturn(devOpsProject);
     DevOpsProjectCreator devOpsProjectCreator = githubProjectCreatorFactory.getDevOpsProjectCreator(dbSession, VALID_GITHUB_PROJECT_COORDINATES).orElseThrow();
 
     GithubProjectCreator expectedGithubProjectCreator = getExpectedGithubProjectCreator(true);
@@ -197,7 +199,7 @@ public class GithubProjectCreatorFactoryTest {
 
     mockSuccessfulGithubInteraction();
 
-    when(devOpsProjectService.createDevOpsProject(matchingAlmSettingDto, GITHUB_PROJECT_DESCRIPTOR, appInstallationToken)).thenReturn(DEV_OPS_PROJECT);
+    when(devOpsProjectService.createDevOpsProject(matchingAlmSettingDto, GITHUB_PROJECT_DESCRIPTOR, appInstallationToken)).thenReturn(devOpsProject);
     DevOpsProjectCreator devOpsProjectCreator = githubProjectCreatorFactory.getDevOpsProjectCreator(dbSession, VALID_GITHUB_PROJECT_COORDINATES).orElseThrow();
 
     GithubProjectCreator expectedGithubProjectCreator = getExpectedGithubProjectCreator(false);
@@ -211,7 +213,7 @@ public class GithubProjectCreatorFactoryTest {
 
     mockSuccessfulGithubInteraction();
 
-    when(devOpsProjectService.create(mockAlmSettingDto, GITHUB_PROJECT_DESCRIPTOR)).thenReturn(DEV_OPS_PROJECT);
+    when(devOpsProjectService.create(mockAlmSettingDto, GITHUB_PROJECT_DESCRIPTOR)).thenReturn(devOpsProject);
     DevOpsProjectCreator devOpsProjectCreator = githubProjectCreatorFactory.getDevOpsProjectCreator(mockAlmSettingDto, GITHUB_PROJECT_DESCRIPTOR).orElseThrow();
 
     GithubProjectCreator expectedGithubProjectCreator = getExpectedGithubProjectCreator(false);
@@ -226,8 +228,8 @@ public class GithubProjectCreatorFactoryTest {
     mockValidGitHubSettings();
 
     when(githubApplicationClient.getInstallationId(any(), eq(GITHUB_REPO_FULL_NAME))).thenReturn(Optional.empty());
-    when(devOpsProjectService.create(mockAlmSettingDto, GITHUB_PROJECT_DESCRIPTOR)).thenReturn(DEV_OPS_PROJECT);
-    when(DEV_OPS_PROJECT.devOpsPlatformIdentifier()).thenReturn(GITHUB_PROJECT_DESCRIPTOR.repositoryIdentifier());
+    when(devOpsProjectService.create(mockAlmSettingDto, GITHUB_PROJECT_DESCRIPTOR)).thenReturn(devOpsProject);
+    when(devOpsProject.devOpsPlatformIdentifier()).thenReturn(GITHUB_PROJECT_DESCRIPTOR.repositoryIdentifier());
 
     assertThatThrownBy(() -> githubProjectCreatorFactory.getDevOpsProjectCreator(mockAlmSettingDto, GITHUB_PROJECT_DESCRIPTOR))
       .isInstanceOf(BadConfigurationException.class)
@@ -250,7 +252,7 @@ public class GithubProjectCreatorFactoryTest {
 
   private GithubProjectCreator getExpectedGithubProjectCreator(boolean isInstanceManaged) {
     AppInstallationToken authAppInstallToken = isInstanceManaged ? authAppInstallationToken : null;
-    return new GithubProjectCreator(dbClient, DEV_OPS_PROJECT,
+    return new GithubProjectCreator(dbClient, devOpsProject,
       projectKeyGenerator, gitHubSettings, projectCreator, permissionService, permissionUpdater, managedProjectService, githubApplicationClient,
       githubPermissionConverter, authAppInstallToken);
   }
