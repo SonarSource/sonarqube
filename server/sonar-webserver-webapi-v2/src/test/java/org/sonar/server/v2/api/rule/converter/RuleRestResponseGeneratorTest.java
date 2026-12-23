@@ -150,22 +150,21 @@ public class RuleRestResponseGeneratorTest {
   }
 
   @Test
-  public void toRuleRestResponse_shouldReturnRemediationFunctions() {
-    when(macroInterpreter.interpret(Mockito.anyString())).thenAnswer(invocation -> "interpreted" + invocation.getArgument(0));
+  public void toRuleRestResponse_shouldReturnDefaultRemediationFunction_whenRemediationFunctionIsNotSet() {
     RuleDto dto = RuleTesting.newRule();
-    dto.setIsAdHoc(true);
-    dto.setAdHocName("adhocName");
-    dto.setAdHocDescription("adhocDescription");
-    dto.setAdHocSeverity(Severity.INFO);
-    dto.setAdHocType(RuleType.BUG.getDbConstant());
+    dto.setRemediationFunction(null);
+    dto.setRemediationGapMultiplier(null);
+    dto.setRemediationBaseEffort(null);
 
     RuleRestResponse ruleRestResponse = ruleRestResponseGenerator.toRuleRestResponse(new RuleInformation(dto, List.of()));
-    assertThat(ruleRestResponse.name()).isEqualTo(dto.getAdHocName());
-    assertThat(ruleRestResponse.descriptionSections())
-      .extracting(RuleDescriptionSectionRestResponse::key, RuleDescriptionSectionRestResponse::content, RuleDescriptionSectionRestResponse::context)
-      .containsExactly(tuple("default", "interpreted" + dto.getAdHocDescription(), null));
-    assertThat(ruleRestResponse.severity()).isEqualTo(dto.getAdHocSeverity());
-    assertThat(ruleRestResponse.type().name()).isEqualTo(RuleType.fromDbConstant(dto.getAdHocType()).name());
+
+    DefaultDebtRemediationFunction function = new DefaultDebtRemediationFunction(
+      DebtRemediationFunction.Type.valueOf(dto.getDefRemediationFunction().toUpperCase(Locale.ENGLISH)),
+      dto.getDefRemediationGapMultiplier(),
+      dto.getDefRemediationBaseEffort());
+    assertThat(ruleRestResponse.remediationFunctionBaseEffort()).isEqualTo(function.baseEffort());
+    assertThat(ruleRestResponse.remediationFunctionGapMultiplier()).isEqualTo(function.gapMultiplier());
+    assertThat(ruleRestResponse.remediationFunctionType()).isEqualTo(dto.getDefRemediationFunction());
   }
 
 }

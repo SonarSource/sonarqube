@@ -329,8 +329,8 @@ public class MssqlCharsetHandlerTest {
   }
 
   @Test
-  @UseDataProvider("combinationOfBinAndSuffix")
-  public void do_not_repair_if_collation_contains_BIN(String collation) throws Exception {
+  @UseDataProvider("combinationOfBinAndBin2AndSuffix")
+  public void do_not_repair_if_collation_contains_BIN_or_BIN2(String collation) throws Exception {
     answerDefaultCollation("Latin1_General_CS_AS");
     answerColumnDefs(new ColumnDef(TABLE_PROJECTS, COLUMN_NAME, "Latin1_General", collation, "varchar", 10, false));
 
@@ -340,27 +340,10 @@ public class MssqlCharsetHandlerTest {
   }
 
   @DataProvider
-  public static Object[][] combinationOfBinAndSuffix() {
-    return Stream.of("", "_KS_WS")
-      .map(suffix -> new String[] {format("Latin1_General_BIN%s", suffix)})
-      .toArray(Object[][]::new);
-  }
-
-  @Test
-  @UseDataProvider("combinationOfBin2AndSuffix")
-  public void do_not_repair_if_collation_contains_BIN2(String collation) throws Exception {
-    answerDefaultCollation("Latin1_General_CS_AS");
-    answerColumnDefs(new ColumnDef(TABLE_PROJECTS, COLUMN_NAME, "Latin1_General", collation, "varchar", 10, false));
-
-    underTest.handle(connection, DatabaseCharsetChecker.State.UPGRADE);
-
-    verify(sqlExecutor, never()).executeDdl(any(Connection.class), anyString());
-  }
-
-  @DataProvider
-  public static Object[][] combinationOfBin2AndSuffix() {
-    return Stream.of("", "_KS_WS")
-      .map(suffix -> new String[] {format("Latin1_General_BIN2%s", suffix)})
+  public static Object[][] combinationOfBinAndBin2AndSuffix() {
+    return Stream.of("BIN", "BIN2")
+      .flatMap(bin -> Stream.of("", "_KS_WS").map(suffix -> format("Latin1_General_%s%s", bin, suffix)))
+      .map(collation -> new String[] {collation})
       .toArray(Object[][]::new);
   }
 

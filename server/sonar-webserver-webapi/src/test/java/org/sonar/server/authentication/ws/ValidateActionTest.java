@@ -161,7 +161,7 @@ public class ValidateActionTest {
 
   @Test
   public void doFiler_whenUserTokenAuthenticationThrowsUnauthorizedException_shouldReturnFalse() throws IOException {
-    doThrow(AuthenticationException.class).when(httpHeadersAuthentication).authenticate(request, response);
+    doThrow(AuthenticationException.class).when(userTokenAuthentication).authenticate(request);
     underTest.doFilter(request, response, chain);
     verifyResponseIsFalse();
   }

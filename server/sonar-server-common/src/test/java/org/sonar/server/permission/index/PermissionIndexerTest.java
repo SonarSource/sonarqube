@@ -264,7 +264,7 @@ public class PermissionIndexerTest {
   public void permissions_are_not_updated_on_project_key_update() {
     ProjectDto project = createAndIndexPublicProject();
 
-    indexPermissions(project, EntityEvent.PROJECT_TAGS_UPDATE);
+    indexPermissions(project, EntityEvent.PROJECT_KEY_UPDATE);
 
     assertThatAuthIndexHasSize(0);
     verifyAnyoneNotAuthorized(project);

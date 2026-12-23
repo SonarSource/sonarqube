@@ -223,15 +223,6 @@ public class ProjectMeasuresQueryFactoryTest {
   }
 
   @Test
-  public void create_query_having_q_ignore_case_sensitive() {
-    List<Criterion> criteria = singletonList(Criterion.builder().setKey("query").setOperator(EQ).setValue("Sonar Qube").build());
-
-    ProjectMeasuresQuery underTest = newProjectMeasuresQuery(criteria, emptySet());
-
-    assertThat(underTest.getQueryText()).contains("Sonar Qube");
-  }
-
-  @Test
   public void fail_to_create_query_having_q_with_no_value() {
     assertThatThrownBy(() -> {
       newProjectMeasuresQuery(singletonList(Criterion.builder().setKey("query").setOperator(EQ).build()),

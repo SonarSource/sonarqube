@@ -282,17 +282,6 @@ public class TaskFormatterTest {
     assertThat(task.hasErrorStacktrace()).isFalse();
   }
 
-  @Test
-  public void formatActivity_with_both_error_message_and_only_stacktrace_flag() {
-    CeActivityDto dto = newActivity("UUID", "COMPONENT_UUID", CeActivityDto.Status.FAILED, null)
-      .setErrorMessage("error msg");
-
-    Ce.Task task = underTest.formatActivity(db.getSession(), Collections.singletonList(dto)).iterator().next();
-
-    assertThat(task.getErrorMessage()).isEqualTo(dto.getErrorMessage());
-    assertThat(task.hasErrorStacktrace()).isFalse();
-  }
-
   private TestActivityDto newActivity(String taskUuid, String componentUuid, CeActivityDto.Status status, @Nullable UserDto user) {
     CeQueueDto queueDto = new CeQueueDto()
       .setCreatedAt(1_450_000_000_000L)

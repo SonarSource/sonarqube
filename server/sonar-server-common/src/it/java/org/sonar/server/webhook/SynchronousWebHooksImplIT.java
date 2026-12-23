@@ -81,7 +81,7 @@ public class SynchronousWebHooksImplIT {
   @Test
   public void isEnabled_returns_true_if_one_valid_global_webhook() {
     ProjectDto projectDto = componentDbTester.insertPrivateProject().getProjectDto();
-    webhookDbTester.insert(newWebhook(projectDto).setName("First").setUrl("http://url1"), projectDto.getKey(), projectDto.getName());
+    webhookDbTester.insert(newGlobalWebhook().setName("First").setUrl("http://url1"), null, null);
 
     assertThat(underTest.isEnabled(projectDto)).isTrue();
   }

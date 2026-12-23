@@ -319,6 +319,7 @@ public class GenericApplicationHttpClientTest {
 
     Response response = underTest.post(appUrl, accessToken, randomEndPoint);
 
+    assertThat(response.getCode()).isEqualTo(code);
     assertThat(response.getContent()).contains(randomBody);
   }
 

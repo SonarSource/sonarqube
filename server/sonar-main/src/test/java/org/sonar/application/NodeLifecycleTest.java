@@ -107,6 +107,7 @@ public class NodeLifecycleTest {
     verifyMoveTo(STARTING);
     verifyMoveTo(OPERATIONAL);
     verifyMoveTo(RESTARTING);
+    assertThat(underTest.tryToMoveTo(FINALIZE_STOPPING)).isFalse();
     verifyMoveTo(HARD_STOPPING);
     verifyMoveTo(FINALIZE_STOPPING);
     verifyMoveTo(STOPPED);

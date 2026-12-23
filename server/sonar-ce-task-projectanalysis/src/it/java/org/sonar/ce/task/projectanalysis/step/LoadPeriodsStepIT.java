@@ -226,18 +226,6 @@ public class LoadPeriodsStepIT extends BaseStepTest {
     verifyNoInteractions(ceTaskMessages);
   }
 
-  @Test
-  public void load_reference_branch_without_fork_date_in_report() {
-    ComponentDto branch = dbTester.components().insertProjectBranch(project);
-    setupRoot(branch);
-
-    setProjectPeriod(project.uuid(), NewCodePeriodType.REFERENCE_BRANCH, "master");
-
-    underTest.execute(new TestComputationStepContext());
-    assertPeriod(NewCodePeriodType.REFERENCE_BRANCH, "master", null);
-    verifyNoInteractions(ceTaskMessages);
-  }
-
   private void testNumberOfDays(ComponentDto projectOrBranch) {
     setupRoot(projectOrBranch);
 

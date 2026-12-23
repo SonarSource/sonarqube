@@ -86,7 +86,7 @@ public class NewCodeReferenceBranchComponentUuidsIT {
   public void should_support_key_when_looking_for_reference_component() {
     periodHolder.setPeriod(new Period(NewCodePeriodType.REFERENCE_BRANCH.name(), "branch1", null));
     db.components().insertSnapshot(newAnalysis(branch1));
-    assertThat(underTest.getComponentUuid(pr1File.getKey())).isEqualTo(branch1File.uuid());
+    assertThat(underTest.getComponentUuid(pr2File.getKey())).isEqualTo(branch1File.uuid());
   }
 
   @Test

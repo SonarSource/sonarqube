@@ -102,9 +102,9 @@ class MetricDaoIT {
     all.forEach(metricDto -> db.getDbClient().metricDao().insert(db.getSession(), metricDto));
     db.getSession().commit();
 
-    assertThat(underTest.selectEnabled(dbSession))
+    assertThat(underTest.selectAll(dbSession))
       .extracting(MetricDto::getUuid)
-      .containsOnly(enabledMetrics.stream().map(MetricDto::getUuid).toArray(String[]::new));
+      .containsOnly(all.stream().map(MetricDto::getUuid).toArray(String[]::new));
   }
 
   @Test

@@ -19,7 +19,6 @@
  */
 package org.sonar.server.platform.platformlevel;
 
-import java.util.Random;
 import java.util.stream.IntStream;
 import org.junit.After;
 import org.junit.Before;
@@ -63,7 +62,7 @@ public class PlatformLevelTest {
     underTest.add(mock(NodeInformation.class));
 
     PlatformLevel.AddIfStartupLeader addIfStartupLeader = underTest.addIfStartupLeader();
-    IntStream.range(0, 1 + new Random().nextInt(4)).forEach(i -> assertThat(underTest.addIfStartupLeader()).isSameAs(addIfStartupLeader));
+    IntStream.range(0, 3).forEach(i -> assertThat(underTest.addIfStartupLeader()).isSameAs(addIfStartupLeader));
   }
 
   @Test
@@ -78,12 +77,12 @@ public class PlatformLevelTest {
     underTest.add(mock(NodeInformation.class));
 
     PlatformLevel.AddIfCluster addIfCluster = underTest.addIfCluster();
-    IntStream.range(0, 1 + new Random().nextInt(4)).forEach(i -> assertThat(underTest.addIfCluster()).isSameAs(addIfCluster));
+    IntStream.range(0, 3).forEach(i -> assertThat(underTest.addIfCluster()).isSameAs(addIfCluster));
   }
 
   @Test
   public void addIfStandalone_throws_ISE_if_container_does_not_have_WebServer_object() {
-    assertThatThrownBy(underTest::addIfCluster)
+    assertThatThrownBy(underTest::addIfStandalone)
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("WebServer not available in the container");
   }
@@ -92,7 +91,7 @@ public class PlatformLevelTest {
   public void addIfStandalone_always_returns_the_same_instance() {
     underTest.add(mock(NodeInformation.class));
 
-    PlatformLevel.AddIfCluster addIfCluster = underTest.addIfCluster();
-    IntStream.range(0, 1 + new Random().nextInt(4)).forEach(i -> assertThat(underTest.addIfCluster()).isSameAs(addIfCluster));
+    PlatformLevel.AddIfStandalone addIfStandalone = underTest.addIfStandalone();
+    IntStream.range(0, 3).forEach(i -> assertThat(underTest.addIfStandalone()).isSameAs(addIfStandalone));
   }
 }

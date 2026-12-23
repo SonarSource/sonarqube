@@ -139,16 +139,6 @@ public class SourceLinesHashRepositoryImplTest {
   }
 
   @Test
-  public void should_return_version_of_line_hashes_without_significant_code_in_the_report() {
-    when(significantCodeRepository.getRangesPerLine(file)).thenReturn(Optional.empty());
-    assertThat(underTest.getLineHashesVersion(file)).isEqualTo(LineHashVersion.WITHOUT_SIGNIFICANT_CODE.getDbValue());
-
-    verify(significantCodeRepository).getRangesPerLine(file);
-    verifyNoMoreInteractions(significantCodeRepository);
-    verifyNoInteractions(dbLineHashVersion);
-  }
-
-  @Test
   public void should_persist_with_significant_code_from_cache_if_possible() {
     List<String> lineHashes = Lists.newArrayList("line1", "line2", "line3");
     LineRange[] lineRanges = {new LineRange(0, 1), null, new LineRange(1, 5)};

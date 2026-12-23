@@ -225,7 +225,7 @@ public class FileUtils2Test {
     assertThat(childFile2).isRegularFile();
     assertThat(childDir2).isDirectory();
 
-    FileUtils2.deleteQuietly(target.toFile());
+    FileUtils2.deleteDirectory(target.toFile());
 
     assertThat(target).doesNotExist();
     assertThat(childFile1).doesNotExist();

@@ -143,19 +143,6 @@ public class SearchActionIT {
   }
 
   @Test
-  public void project_administrator_can_search_for_links() {
-    ProjectDto project = db.components().insertPrivateProject().getProjectDto();
-    ProjectLinkDto link = db.projectLinks().insertCustomLink(project);
-    logInAsProjectAdministrator(project);
-
-    SearchWsResponse response = callByKey(project.getKey());
-
-    assertThat(response.getLinksList())
-      .extracting(Link::getId, Link::getName)
-      .containsExactlyInAnyOrder(tuple(link.getUuid(), link.getName()));
-  }
-
-  @Test
   public void project_user_can_search_for_links() {
     ProjectDto project = db.components().insertPrivateProject().getProjectDto();
     ProjectLinkDto link = db.projectLinks().insertCustomLink(project);

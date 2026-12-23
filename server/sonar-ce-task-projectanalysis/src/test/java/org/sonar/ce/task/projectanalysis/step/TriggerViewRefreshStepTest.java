@@ -25,6 +25,7 @@ import org.sonar.ce.task.projectanalysis.view.TriggerViewRefreshDelegate;
 import org.sonar.ce.task.step.TestComputationStepContext;
 import org.sonar.server.project.Project;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -43,10 +44,12 @@ public class TriggerViewRefreshStepTest {
   }
 
   @Test
-  public void execute_has_no_effect_if_constructor_with_null_delegate() {
-    TriggerViewRefreshStep underTest = new TriggerViewRefreshStep(analysisMetadataHolder);
+  public void execute_throws_NPE_if_constructor_with_null_delegate() {
+    TriggerViewRefreshStep underTest = new TriggerViewRefreshStep(analysisMetadataHolder, null);
+    TestComputationStepContext context = new TestComputationStepContext();
 
-    underTest.execute(new TestComputationStepContext());
+    assertThatThrownBy(() -> underTest.execute(context))
+      .isInstanceOf(NullPointerException.class);
 
     verifyNoInteractions(analysisMetadataHolder);
   }

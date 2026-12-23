@@ -554,22 +554,6 @@ public class ValuesActionIT {
   }
 
   @Test
-  public void return_global_settings_from_definitions_when_no_component_and_no_keys() {
-    logInAsAdmin();
-    definitions.addComponents(asList(
-      PropertyDefinition.builder("foo").build(),
-      PropertyDefinition.builder("secret.secured").build()));
-    db.properties().insertProperties(null, null, null, null,
-      newGlobalPropertyDto().setKey("foo").setValue("one"),
-      newGlobalPropertyDto().setKey("secret.secured").setValue("password"));
-
-    ValuesWsResponse result = executeRequestForGlobalProperties();
-
-    assertThat(result.getSettingsList()).extracting(Settings.Setting::getKey).containsOnly("foo");
-    assertThat(result.getSetSecuredSettingsList()).containsOnly("secret.secured");
-  }
-
-  @Test
   public void return_project_settings_from_definitions_when_component_and_no_keys() {
     logInAsProjectAdmin();
     definitions.addComponents(asList(

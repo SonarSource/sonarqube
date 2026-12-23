@@ -33,6 +33,6 @@ public class ConstantTimeoutConfiguration implements TimeoutConfiguration {
 
   @Override
   public long getReadTimeout() {
-    return timeout;
+    return getConnectTimeout();
   }
 }

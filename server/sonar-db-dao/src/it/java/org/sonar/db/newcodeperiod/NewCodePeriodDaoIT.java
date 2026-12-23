@@ -167,16 +167,22 @@ class NewCodePeriodDaoIT {
 
   @Test
   void insert_with_upsert() {
-    insert("1", "proj-uuid", "branch-uuid", NUMBER_OF_DAYS, "5", null);
+    NewCodePeriodDto dto = new NewCodePeriodDto()
+      .setProjectUuid("proj-uuid")
+      .setBranchUuid("branch-uuid")
+      .setType(NUMBER_OF_DAYS)
+      .setValue("5");
+    underTest.upsert(dbSession, dto);
 
-    Optional<NewCodePeriodDto> resultOpt = underTest.selectByUuid(dbSession, "1");
+    assertThat(dto.getUuid()).isNotNull();
+    Optional<NewCodePeriodDto> resultOpt = underTest.selectByUuid(dbSession, dto.getUuid());
 
     assertThat(resultOpt)
       .isNotNull()
       .isNotEmpty();
 
     NewCodePeriodDto result = resultOpt.get();
-    assertThat(result.getUuid()).isEqualTo("1");
+    assertThat(result.getUuid()).isEqualTo(dto.getUuid());
     assertThat(result.getProjectUuid()).isEqualTo("proj-uuid");
     assertThat(result.getBranchUuid()).isEqualTo("branch-uuid");
     assertThat(result.getType()).isEqualTo(NUMBER_OF_DAYS);

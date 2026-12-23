@@ -338,8 +338,9 @@ public class TaskActionIT {
   @Test
   public void get_project_queue_task_on_public_project() {
     UserDto user = db.users().insertUser();
-    loginAndAddProjectPermission(user, ProjectPermission.SCAN);
-    CeQueueDto task = createAndPersistQueueTask(privateProjectMainBranch, user);
+    userSession.logIn(user).addProjectPermission(ProjectPermission.SCAN, publicProject)
+      .addProjectBranchMapping(publicProject.getUuid(), publicProjectMainBranch);
+    CeQueueDto task = createAndPersistQueueTask(publicProjectMainBranch, user);
 
     call(task.getUuid());
   }
