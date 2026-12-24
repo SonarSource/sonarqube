@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -63,6 +64,7 @@ import org.sonar.ce.task.projectanalysis.qualityprofile.ActiveRulesHolderRule;
 import org.sonar.ce.task.projectanalysis.qualityprofile.AlwaysActiveRulesHolderImpl;
 import org.sonar.ce.task.projectanalysis.source.NewLinesRepository;
 import org.sonar.ce.task.projectanalysis.source.SourceLinesHashRepository;
+import org.sonar.ce.task.projectanalysis.source.SourceLinesRepository;
 import org.sonar.core.issue.DefaultIssue;
 import org.sonar.core.issue.FieldDiffs;
 import org.sonar.core.issue.IssueChangeContext;
@@ -75,10 +77,13 @@ import org.sonar.db.component.ComponentDto;
 import org.sonar.db.component.ComponentTesting;
 import org.sonar.db.issue.IssueDto;
 import org.sonar.db.issue.IssueTesting;
+import org.sonar.db.protobuf.DbIssues;
 import org.sonar.db.rule.RuleDto;
 import org.sonar.db.rule.RuleTesting;
+import org.sonar.scanner.protobuf.utils.CloseableIterator;
 import org.sonar.scanner.protocol.Constants;
 import org.sonar.scanner.protocol.output.ScannerReport;
+import org.sonar.scanner.protocol.output.ScannerReport.TextRange;
 import org.sonar.server.issue.IssueFieldsSetter;
 import org.sonar.server.issue.TaintChecker;
 import org.sonar.server.issue.workflow.IssueWorkflow;
@@ -97,6 +102,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
@@ -210,7 +216,7 @@ class IntegrateIssuesVisitorIT {
     assertThat(issues.get(0).internalTags()).containsExactlyInAnyOrder("internalTag1", "internalTag2");
     assertThat(issues.get(0).codeVariants()).containsExactlyInAnyOrder("foo", "bar");
     assertThat(issues.get(0).severity()).isEqualTo(Severity.MAJOR);
-    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), anyCollection(), eq(FILE));
+    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), eq(FILE));
   }
 
   @Test
@@ -227,7 +233,7 @@ class IntegrateIssuesVisitorIT {
     assertThat(issues).hasSize(1);
     assertThat(issues.get(0).codeVariants()).containsExactlyInAnyOrder("foo", "bar");
     assertThat(issues.get(0).severity()).isEqualTo(Severity.BLOCKER);
-    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), anyCollection(), eq(FILE));
+    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), eq(FILE));
   }
 
   @Test
@@ -245,7 +251,7 @@ class IntegrateIssuesVisitorIT {
     List<DefaultIssue> issues = newArrayList(protoIssueCache.traverse());
     assertThat(issues).hasSize(1);
     assertThat(issues.get(0).severity()).isEqualTo(Severity.MAJOR);
-    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), anyCollection(), eq(FILE));
+    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), eq(FILE));
   }
 
   @Test
@@ -260,7 +266,7 @@ class IntegrateIssuesVisitorIT {
     verify(issueVisitor).afterComponent(FILE);
     verify(issueVisitor).onIssue(eq(FILE), defaultIssueCaptor.capture());
     assertThat(defaultIssueCaptor.getValue().ruleKey().rule()).isEqualTo("x1");
-    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), anyCollection(), eq(FILE));
+    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), eq(FILE));
   }
 
   @Test
@@ -282,7 +288,7 @@ class IntegrateIssuesVisitorIT {
     verify(issueVisitor).onRawIssues(eq(FILE), rawInputCaptor.capture(), targetInputCaptor.capture());
     assertThat(rawInputCaptor.getValue().getIssues()).extracting(i -> i.ruleKey().rule()).containsExactly("x1");
     assertThat(targetInputCaptor.getValue().getIssues()).extracting(DefaultIssue::key).containsExactly(otherBranchIssueDto.getKee());
-    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), anyCollection(), eq(FILE));
+    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), eq(FILE));
   }
 
   @Test
@@ -295,7 +301,7 @@ class IntegrateIssuesVisitorIT {
 
     List<DefaultIssue> issues = newArrayList(protoIssueCache.traverse());
     assertThat(issues).isEmpty();
-    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), anyCollection(), eq(FILE));
+    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), eq(FILE));
   }
 
   // Issue tracking of findings migrated from Security Hotspots (MMF-5734 / USER-2694): the next analysis must match them
@@ -550,7 +556,49 @@ class IntegrateIssuesVisitorIT {
     assertThat(issues.get(0).isCopied()).isTrue();
     assertThat(issues.get(0).changes()).hasSize(1);
     assertThat(issues.get(0).changes().get(0).diffs()).contains(entry(IssueFieldsSetter.FROM_BRANCH, new FieldDiffs.Diff<>("master", null)));
-    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), anyCollection(), eq(FILE));
+    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), eq(FILE));
+  }
+
+  @Test
+  void copied_taint_vulnerabilities_have_flow_location_hashes_on_first_branch_analysis() {
+    when(mergeBranchComponentsUuids.getComponentUuid(FILE_KEY)).thenReturn(FILE_UUID_ON_BRANCH);
+    when(referenceBranchComponentUuids.getReferenceBranchName()).thenReturn("master");
+    when(analysisMetadataHolder.isBranch()).thenReturn(true);
+    when(analysisMetadataHolder.isFirstAnalysis()).thenReturn(true);
+    Branch branch = mock(Branch.class);
+    when(branch.isMain()).thenReturn(false);
+    when(branch.getType()).thenReturn(BranchType.BRANCH);
+    when(analysisMetadataHolder.getBranch()).thenReturn(branch);
+    computeRealLocationHashes("source(); sink();");
+
+    RuleKey ruleKey = RuleKey.of("javasecurity", "S3649");
+    IssueDto base = addBaseIssueOnBranch(ruleKey).setLine(1).setMessage("the message");
+    dbTester.getDbClient().issueDao().update(dbTester.getSession(), base);
+    dbTester.getSession().commit();
+    TextRange range = TextRange.newBuilder().setStartLine(1).setStartOffset(0).setEndLine(1).setEndOffset(8).build();
+    reportReader.putIssues(FILE_REF, singletonList(ScannerReport.Issue.newBuilder(getReportIssue(ruleKey))
+      .setTextRange(range)
+      .addFlow(ScannerReport.Flow.newBuilder().addLocation(ScannerReport.IssueLocation.newBuilder().setComponentRef(FILE_REF).setTextRange(range)))
+      .build()));
+
+    underTest.visitAny(FILE);
+
+    assertThat(newArrayList(protoIssueCache.traverse())).singleElement().satisfies(issue -> {
+      assertThat(issue.isCopied()).isTrue();
+      DbIssues.Locations locations = issue.getLocations();
+      assertThat(locations.getChecksum()).isEqualTo(DigestUtils.md5Hex("source()"));
+      assertThat(locations.getFlow(0).getLocation(0).getChecksum()).isEqualTo(DigestUtils.md5Hex("source()"));
+    });
+  }
+
+  private void computeRealLocationHashes(String... lines) {
+    SourceLinesRepository sourceLinesRepository = mock(SourceLinesRepository.class);
+    when(sourceLinesRepository.readLines(FILE)).thenAnswer(i -> CloseableIterator.from(List.of(lines).iterator()));
+    LocationHashesService realService = new LocationHashesService(new TaintChecker(new MapSettings().asConfig()), sourceLinesRepository, treeRootHolder);
+    doAnswer(i -> {
+      realService.computeHashesAndUpdateIssues(i.getArgument(0), i.getArgument(1));
+      return null;
+    }).when(locationHashesService).computeHashesAndUpdateIssues(any(), any());
   }
 
   @Test
@@ -575,7 +623,7 @@ class IntegrateIssuesVisitorIT {
     underTest.visitAny(FILE);
 
     verify(rawInputFactory).create(FILE);
-    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), anyCollection(), eq(FILE));
+    verify(locationHashesService).computeHashesAndUpdateIssues(anyCollection(), eq(FILE));
   }
 
   @Test

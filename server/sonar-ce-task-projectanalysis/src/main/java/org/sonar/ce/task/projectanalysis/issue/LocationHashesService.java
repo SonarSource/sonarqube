@@ -63,11 +63,6 @@ public class LocationHashesService {
       && locations != null;
   };
 
-  private static final Predicate<DefaultIssue> shouldComputePrimaryHashesForIssues = issue -> {
-    DbIssues.Locations locations = issue.getLocations();
-    return locations.hasTextRange() && !locations.hasChecksum();
-  };
-
   private final SourceLinesRepository sourceLinesRepository;
   private final TreeRootHolder treeRootHolder;
   private final TaintChecker taintChecker;
@@ -78,26 +73,21 @@ public class LocationHashesService {
     this.treeRootHolder = treeRootHolder;
   }
 
-  public void computeHashesAndUpdateIssues(Collection<DefaultIssue> newIssuesOrLocationsUpdated, Collection<DefaultIssue> otherIssues, Component component) {
-    if (newIssuesOrLocationsUpdated.isEmpty() && otherIssues.isEmpty()) {
+  public void computeHashesAndUpdateIssues(Collection<DefaultIssue> issues, Component component) {
+    if (issues.isEmpty()) {
       return;
     }
 
     List<DefaultIssue> issuesForAllLocations = new ArrayList<>();
     List<DefaultIssue> issuesForPrimaryLocation = new ArrayList<>();
 
-    newIssuesOrLocationsUpdated.stream().filter(issueNeedsLocationHashes).forEach(issue -> {
+    issues.stream().filter(issueNeedsLocationHashes).forEach(issue -> {
       if (taintChecker.isTaintVulnerability(issue)) {
         issuesForAllLocations.add(issue);
       } else {
         issuesForPrimaryLocation.add(issue);
       }
     });
-
-    issuesForPrimaryLocation.addAll(otherIssues.stream().filter(issueNeedsLocationHashes).filter(shouldComputePrimaryHashesForIssues)
-      // Issues in this situation are not necessarily marked as changed, so we do it to ensure persistence
-      .map(issue -> issue.setChanged(true))
-      .toList());
 
     computeAndUpdateLocationHashes(component, issuesForAllLocations, issuesForPrimaryLocation);
   }

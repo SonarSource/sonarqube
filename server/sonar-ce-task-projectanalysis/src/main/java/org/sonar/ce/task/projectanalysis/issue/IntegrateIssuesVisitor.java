@@ -184,7 +184,7 @@ public class IntegrateIssuesVisitor extends TypeAwareVisitorAdapter {
 
   private void updateIssueLocationHashes(Collection<DefaultIssue> existingOpenIssues, Collection<DefaultIssue> newIssues, Collection<DefaultIssue> issuesToCopy,
     Component component) {
-    computeLocationHashesService.computeHashesAndUpdateIssues(Stream.of(existingOpenIssues, newIssues).flatMap(Collection::stream).toList(), issuesToCopy, component);
+    computeLocationHashesService.computeHashesAndUpdateIssues(Stream.of(existingOpenIssues, newIssues, issuesToCopy).flatMap(Collection::stream).toList(), component);
   }
 
   private void processHunterAgentIssuesForMeasures(Component component) {

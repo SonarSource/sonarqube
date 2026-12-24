@@ -19,7 +19,6 @@
  */
 package org.sonar.ce.task.projectanalysis.issue;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -93,27 +92,10 @@ class LocationHashesServiceTest {
   }
 
   @Test
-  void beforeCaching_whenIssueUnchangedAndHasChecksum_shouldDoNothing() {
-    DefaultIssue notTaintedIssue = createNotTaintedIssue()
-      .setLocationsChanged(false)
-      .setNew(false)
-      .setLocations(DbIssues.Locations.newBuilder()
-        .setChecksum(CHECKSUM)
-        .setTextRange(EXAMPLE_TEXT_RANGE)
-        .build());
-
-    underTest.computeHashesAndUpdateIssues(Collections.emptyList(), List.of(notTaintedIssue), FILE_1);
-
-    DbIssues.Locations locations = notTaintedIssue.getLocations();
-    assertThat(locations.getChecksum()).isEqualTo(CHECKSUM);
-    verifyNoInteractions(sourceLinesRepository);
-  }
-
-  @Test
   void beforeCaching_whenIssueHasNoLocation_shouldDoNothing() {
     DefaultIssue notTaintedIssue = createNotTaintedIssue();
 
-    underTest.computeHashesAndUpdateIssues(List.of(notTaintedIssue), Collections.emptyList(), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(notTaintedIssue), FILE_1);
 
     DbIssues.Locations locations = notTaintedIssue.getLocations();
     assertThat(locations).isNull();
@@ -129,7 +111,7 @@ class LocationHashesServiceTest {
         .setTextRange(EXAMPLE_TEXT_RANGE)
         .build());
 
-    underTest.computeHashesAndUpdateIssues(List.of(notTaintedIssue), Collections.emptyList(), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(notTaintedIssue), FILE_1);
 
     DbIssues.Locations locations = notTaintedIssue.getLocations();
     assertThat(locations.getChecksum()).isEqualTo(CHECKSUM);
@@ -145,7 +127,7 @@ class LocationHashesServiceTest {
         .setTextRange(EXAMPLE_TEXT_RANGE)
         .build());
 
-    underTest.computeHashesAndUpdateIssues(List.of(notTaintedIssue), Collections.emptyList(), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(notTaintedIssue), FILE_1);
 
     DbIssues.Locations locations = notTaintedIssue.getLocations();
     assertThat(locations.getChecksum()).isEqualTo(CHECKSUM);
@@ -163,7 +145,7 @@ class LocationHashesServiceTest {
           .build())
         .build());
 
-    underTest.computeHashesAndUpdateIssues(List.of(notTaintedIssue), Collections.emptyList(), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(notTaintedIssue), FILE_1);
 
     assertThat(logTester.logs(Level.DEBUG)).contains("Try to compute issue location hash from 0 to 38 on line (36 chars): " + String.format(EXAMPLE_LINE_OF_CODE_FORMAT, 1));
   }
@@ -177,7 +159,7 @@ class LocationHashesServiceTest {
         .setTextRange(EXAMPLE_TEXT_RANGE)
         .build());
 
-    underTest.computeHashesAndUpdateIssues(Collections.emptyList(), List.of(notTaintedIssue), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(notTaintedIssue), FILE_1);
 
     assertLocationHashIsMadeOf(notTaintedIssue, "intexample=line+of+code+1;intexample=line+of+code+2;intexample=line+of+code+3;");
     verify(sourceLinesRepository).readLines(FILE_1);
@@ -188,7 +170,7 @@ class LocationHashesServiceTest {
     DefaultIssue taintedIssue = createTaintedIssue()
       .setLocations(DbIssues.Locations.newBuilder().setTextRange(EXAMPLE_TEXT_RANGE).build());
 
-    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), Collections.emptyList(), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), FILE_1);
 
     assertLocationHashIsMadeOf(taintedIssue, "intexample=line+of+code+1;intexample=line+of+code+2;intexample=line+of+code+3;");
   }
@@ -200,8 +182,8 @@ class LocationHashesServiceTest {
     DefaultIssue taintedIssue2 = createTaintedIssue()
       .setLocations(DbIssues.Locations.newBuilder().setTextRange(createRange(1, 0, 1, LINE_IN_ANOTHER_FILE.length())).build());
 
-    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue1), Collections.emptyList(), FILE_1);
-    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue2), Collections.emptyList(), FILE_2);
+    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue1), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue2), FILE_2);
 
     assertLocationHashIsMadeOf(taintedIssue1, "intexample=line+of+code+1;intexample=line+of+code+2;intexample=line+of+code+3;");
     assertLocationHashIsMadeOf(taintedIssue2, "Stringstring='line-in-the-another-file';");
@@ -212,7 +194,7 @@ class LocationHashesServiceTest {
     DefaultIssue taintedIssue = createTaintedIssue()
       .setLocations(DbIssues.Locations.newBuilder().setTextRange(createRange(1, 13, 1, EXAMPLE_LINE_OF_CODE_FORMAT.length() - 1)).build());
 
-    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), Collections.emptyList(), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), FILE_1);
 
     assertLocationHashIsMadeOf(taintedIssue, "line+of+code+1;");
   }
@@ -222,7 +204,7 @@ class LocationHashesServiceTest {
     DefaultIssue taintedIssue = createTaintedIssue()
       .setLocations(DbIssues.Locations.newBuilder().setTextRange(createRange(1, 13, 3, 11)).build());
 
-    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), Collections.emptyList(), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), FILE_1);
 
     assertLocationHashIsMadeOf(taintedIssue, "line+of+code+1;intexample=line+of+code+2;intexample");
   }
@@ -245,7 +227,7 @@ class LocationHashesServiceTest {
 
     when(sourceLinesRepository.readLines(FILE_1)).thenReturn(newOneLineIterator(LINE_IN_THE_MAIN_FILE));
 
-    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), Collections.emptyList(), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), FILE_1);
 
     verify(sourceLinesRepository).readLines(FILE_1);
     verifyNoMoreInteractions(sourceLinesRepository);
@@ -274,7 +256,7 @@ class LocationHashesServiceTest {
     when(sourceLinesRepository.readLines(FILE_1)).thenReturn(newOneLineIterator(LINE_IN_THE_MAIN_FILE));
     when(sourceLinesRepository.readLines(FILE_2)).thenReturn(newOneLineIterator(LINE_IN_ANOTHER_FILE));
 
-    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), Collections.emptyList(), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), FILE_1);
 
     DbIssues.Locations locations = taintedIssue.getLocations();
 
@@ -302,7 +284,7 @@ class LocationHashesServiceTest {
 
     when(sourceLinesRepository.readLines(FILE_1)).thenReturn(manyLinesIterator(LINE_IN_THE_MAIN_FILE, ANOTHER_LINE_IN_THE_MAIN_FILE));
 
-    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), Collections.emptyList(), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), FILE_1);
 
     DbIssues.Locations locations = taintedIssue.getLocations();
 
@@ -329,7 +311,7 @@ class LocationHashesServiceTest {
     when(sourceLinesRepository.readLines(FILE_1)).thenReturn(newOneLineIterator(LINE_IN_THE_MAIN_FILE));
     when(sourceLinesRepository.readLines(FILE_2)).thenReturn(newOneLineIterator(LINE_IN_ANOTHER_FILE));
 
-    underTest.computeHashesAndUpdateIssues(List.of(notTaintedIssue), Collections.emptyList(), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(notTaintedIssue), FILE_1);
 
     DbIssues.Locations locations = notTaintedIssue.getLocations();
     assertLocationHashIsMadeOf(notTaintedIssue, "Stringstring='line-in-the-main-file';");
@@ -523,7 +505,7 @@ class LocationHashesServiceTest {
         .build());
     when(sourceLinesRepository.readLines(FILE_1)).thenReturn(newOneLineIterator(line));
 
-    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), Collections.emptyList(), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), FILE_1);
 
     DbIssues.Locations locations = taintedIssue.getLocations();
     assertThat(locations.getChecksum()).isEqualTo(legacyHash(rawConcat(primaryRange, line)));
@@ -539,7 +521,7 @@ class LocationHashesServiceTest {
       .setLocations(DbIssues.Locations.newBuilder().setTextRange(range).build());
     when(sourceLinesRepository.readLines(FILE_1)).thenReturn(manyLinesIterator(lines));
 
-    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), Collections.emptyList(), FILE_1);
+    underTest.computeHashesAndUpdateIssues(List.of(taintedIssue), FILE_1);
 
     DbIssues.Locations locations = taintedIssue.getLocations();
     return locations.getChecksum();
