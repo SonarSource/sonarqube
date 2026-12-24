@@ -56,19 +56,19 @@ public class FakeDumpWriter implements DumpWriter {
    * @see #newStreamWriter(DumpElement)
    */
   @SuppressWarnings("unchecked")
-  public <MSG extends Message> List<MSG> getWrittenMessagesOf(DumpElement<MSG> elt) {
-    ListStreamWriter<MSG> writer = (ListStreamWriter<MSG>) writersByDumpElement.get(elt);
+  public <M extends Message> List<M> getWrittenMessagesOf(DumpElement<M> elt) {
+    ListStreamWriter<M> writer = (ListStreamWriter<M>) writersByDumpElement.get(elt);
     checkState(writer != null);
     return writer.messages;
   }
 
   @Override
-  public <MSG extends Message> StreamWriter<MSG> newStreamWriter(DumpElement<MSG> elt) {
+  public <M extends Message> StreamWriter<M> newStreamWriter(DumpElement<M> elt) {
     checkNotPublished();
     checkState(!writersByDumpElement.containsKey(elt));
 
     int failureThreshold = MoreObjects.firstNonNull(failureThresholds.get(elt), Integer.MAX_VALUE);
-    ListStreamWriter<MSG> writer = new ListStreamWriter<>(failureThreshold);
+    ListStreamWriter<M> writer = new ListStreamWriter<>(failureThreshold);
     writersByDumpElement.put(elt, writer);
     return writer;
   }
@@ -92,8 +92,8 @@ public class FakeDumpWriter implements DumpWriter {
     checkState(!published, "Dump is already published");
   }
 
-  private static class ListStreamWriter<MSG extends Message> implements StreamWriter<MSG> {
-    private final List<MSG> messages = new ArrayList<>();
+  private static class ListStreamWriter<M extends Message> implements StreamWriter<M> {
+    private final List<M> messages = new ArrayList<>();
     private final int failureThreshold;
 
     private ListStreamWriter(int failureThreshold) {
@@ -102,7 +102,7 @@ public class FakeDumpWriter implements DumpWriter {
     }
 
     @Override
-    public void write(MSG msg) {
+    public void write(M msg) {
       checkState(messages.size() < failureThreshold, "Maximum of %d written messages has been reached", failureThreshold);
       messages.add(msg);
     }
