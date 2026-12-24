@@ -42,8 +42,8 @@ import org.sonar.test.tags.ElasticsearchTest;
 
 @Category(ElasticsearchTest.class)
 public class IndexIssuesStepIT {
-  private final String ENTITY_UUID = "entity_uuid";
-  private final String BRANCH_UUID = "branch_uuid";
+  private static final String ENTITY_UUID = "entity_uuid";
+  private static final String BRANCH_UUID = "branch_uuid";
 
   @Rule
   public DbTester dbTester = DbTester.create(System2.INSTANCE);

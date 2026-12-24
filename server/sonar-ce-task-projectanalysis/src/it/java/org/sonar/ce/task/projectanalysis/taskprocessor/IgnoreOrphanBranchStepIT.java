@@ -37,8 +37,8 @@ import static org.sonar.ce.task.projectanalysis.taskprocessor.ContextUtils.EMPTY
 import static org.sonar.db.component.BranchType.BRANCH;
 
 public class IgnoreOrphanBranchStepIT {
-  private final String ENTITY_UUID = "entity_uuid";
-  private final String BRANCH_UUID = "branch_uuid";
+  private static final String ENTITY_UUID = "entity_uuid";
+  private static final String BRANCH_UUID = "branch_uuid";
 
   @Rule
   public DbTester dbTester = DbTester.create(System2.INSTANCE);

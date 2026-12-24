@@ -31,7 +31,7 @@ public class SonarLintClientTest {
   private final AsyncContext firstContext = mock(AsyncContext.class);
   private final AsyncContext secondContext = mock(AsyncContext.class);
 
-  private final String USER_UUID = "userUUID";
+  private static final String USER_UUID = "userUUID";
   private final SonarLintPushEventExecutorService sonarLintPushEventExecutorService = mock(SonarLintPushEventExecutorService.class);
 
   @Test

@@ -76,9 +76,9 @@ class InternalPropertiesDaoIT {
   private static final String VALUE_SIZE_4000 = String.format("%1$4000.4000s", "*");
   private static final String VALUE_SIZE_4001 = VALUE_SIZE_4000 + "P";
   private static final String OTHER_VALUE_SIZE_4001 = VALUE_SIZE_4000 + "D";
+  private static final String DEFAULT_PROJECT_TEMPLATE = "defaultTemplate.prj";
 
   private final System2 system2 = mock(System2.class);
-  private final String DEFAULT_PROJECT_TEMPLATE = "defaultTemplate.prj";
 
   @RegisterExtension
   private final DbTester dbTester = DbTester.create(system2);

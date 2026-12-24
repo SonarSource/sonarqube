@@ -62,7 +62,7 @@ import static org.sonar.server.issue.IssueFieldsSetter.UNUSED;
 
 class IssueFieldsSetterTest {
 
-  private final String DEFAULT_RULE_DESCRIPTION_CONTEXT_KEY = "spring";
+  private static final String DEFAULT_RULE_DESCRIPTION_CONTEXT_KEY = "spring";
 
   private final DefaultIssue issue = new DefaultIssue();
   private final IssueChangeContext context = issueChangeContextByUserBuilder(new Date(1_704_067_200_000L), "user_uuid").build();

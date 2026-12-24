@@ -46,12 +46,12 @@ import static org.sonar.test.EventAssert.assertThatEvent;
 
 public class SonarLintClientsRegistryTest {
   private static final String EVENT_NAME = "RuleSetChanged";
+  private static final String USER_UUID = "userUuid";
 
   private final AsyncContext defaultAsyncContext = mock(AsyncContext.class);
 
   private final Set<String> exampleProjectUuids = Set.of("project1", "project2", "project3");
   private final Set<String> languageKeys = Set.of("language1", "language2", "language3");
-  private final String USER_UUID = "userUuid";
   private final ServletResponse response = mock(ServletResponse.class);
   private final ServletOutputStream outputStream = mock(ServletOutputStream.class);
 

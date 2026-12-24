@@ -104,7 +104,7 @@ public class UpdateVisibilityActionIT {
 
   private final ComponentTypes componentTypes = new ComponentTypesRule().setRootQualifiers(ComponentQualifiers.PROJECT);
   private final PermissionService permissionService = new PermissionServiceImpl(componentTypes);
-  private final Set<String> PROJECT_PERMISSIONS_BUT_USER_AND_CODEVIEWER = permissionService.getAllProjectPermissions().stream()
+  private final Set<String> projectPermissionsButUserAndCodeviewer = permissionService.getAllProjectPermissions().stream()
     .filter(perm -> !perm.equals(ProjectPermission.USER) && !perm.equals(ProjectPermission.CODEVIEWER))
     .map(ProjectPermission::getKey)
     .collect(Collectors.toSet());
@@ -633,11 +633,11 @@ public class UpdateVisibilityActionIT {
     assertThat(dbClient.groupPermissionDao().selectEntityPermissionsOfGroup(dbSession, group.getUuid(), projectUuid))
       .doesNotContain(ProjectPermission.USER.getKey())
       .doesNotContain(ProjectPermission.CODEVIEWER.getKey())
-      .containsAll(PROJECT_PERMISSIONS_BUT_USER_AND_CODEVIEWER);
+      .containsAll(projectPermissionsButUserAndCodeviewer);
     assertThat(dbClient.userPermissionDao().selectEntityPermissionsOfUser(dbSession, user.getUuid(), projectUuid))
       .doesNotContain(ProjectPermission.USER.getKey())
       .doesNotContain(ProjectPermission.CODEVIEWER.getKey())
-      .containsAll(PROJECT_PERMISSIONS_BUT_USER_AND_CODEVIEWER);
+      .containsAll(projectPermissionsButUserAndCodeviewer);
   }
 
   private void verifyStillHasAllPermissions(String projectUuid, UserDto user, GroupDto group) {
