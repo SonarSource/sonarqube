@@ -80,7 +80,7 @@ public class LdapRealm {
       }
     } catch (RuntimeException e) {
       if (ignoreStartupFailure) {
-        LOG.error("IGNORED - LDAP realm failed to start: " + e.getMessage());
+        LOG.error("IGNORED - LDAP realm failed to start: {}", e.getMessage());
       } else {
         throw new LdapException("LDAP realm failed to start: " + e.getMessage(), e);
       }

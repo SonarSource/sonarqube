@@ -140,7 +140,7 @@ public class ActiveRuleIndexer implements ResilientIndexer {
       } else if (ID_TYPE_ACTIVE_RULE_UUID.equals(i.getDocIdType())) {
         activeRuleItems.put(i.getDocId(), i);
       } else {
-        LOGGER.error("Unsupported es_queue.doc_id_type. Removing row from queue: " + i);
+        LOGGER.error("Unsupported es_queue.doc_id_type. Removing row from queue: {}", i);
         deleteQueueDto(dbSession, i);
       }
     });

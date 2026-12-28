@@ -88,11 +88,11 @@ public class SonarLintClientsRegistry {
   }
 
   private static void logUnexpectedError(Exception e) {
-    LOG.error("Unable to send message to a client: " + e.getMessage());
+    LOG.error("Unable to send message to a client: {}", e.getMessage());
   }
 
   private static void logClientUnauthenticated(ForbiddenException forbiddenException) {
-    LOG.debug("Client is no longer authenticated: " + forbiddenException.getMessage());
+    LOG.debug("Client is no longer authenticated: {}", forbiddenException.getMessage());
   }
 
   class SonarLintClientEventsListener implements AsyncListener {

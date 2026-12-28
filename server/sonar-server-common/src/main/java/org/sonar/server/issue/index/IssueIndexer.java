@@ -262,7 +262,7 @@ public class IssueIndexer implements EventIndexer, AnalysisIndexer, NeedAuthoriz
       } else if (ID_TYPE_DELETE_PROJECT_UUID.equals(i.getDocIdType())) {
         itemsByDeleteProjectUuid.put(i.getDocId(), i);
       } else {
-        LOGGER.error("Unsupported es_queue.doc_id_type for issues. Manual fix is required: " + i);
+        LOGGER.error("Unsupported es_queue.doc_id_type for issues. Manual fix is required: {}", i);
       }
     });
 

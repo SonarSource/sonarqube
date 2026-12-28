@@ -239,7 +239,7 @@ public class IssueQueryFactory {
     try {
       return Optional.of(ZoneId.of(timeZone));
     } catch (DateTimeException e) {
-      LOGGER.warn("TimeZone '" + timeZone + "' cannot be parsed as a valid zone ID");
+      LOGGER.warn("TimeZone '{}' cannot be parsed as a valid zone ID", timeZone);
       return Optional.empty();
     }
   }
