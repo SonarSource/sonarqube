@@ -200,7 +200,7 @@ The webapp repository stores default English UI messages in JSON catalogs groupe
 
 - For messages specific to SonarQube Server, use the feature catalogs under [`libs/sq-server-commons/src/l10n/`](https://github.com/SonarSource/sonarqube-webapp/tree/master/libs/sq-server-commons/src/l10n).
 - For public features that use the same message in Server and Cloud, use the [public shared catalogs](https://github.com/SonarSource/sonarqube-webapp/tree/master/libs/shared/src/l10n/messages). Community Build also loads these catalogs.
-- For private features that use the same message in commercial Server and Cloud, use `private/libs/shared/src/l10n/messages/` in the full `sonarcloud-webapp` checkout. Commercial Server loads these messages through its webapp addons.
+- For private features that use the same message in commercial Server and Cloud, use `webapp/private/libs/shared/src/l10n/messages/` in [SonarSource/sonarqube-unification](https://github.com/SonarSource/sonarqube-unification). Commercial Server loads these messages through its webapp addons.
 
 A product catalog can override a shared message when the wording needs to differ. See the [webapp translation catalog guide](https://github.com/SonarSource/sonarqube-webapp/blob/master/config/vite/README.md) for catalog groups and loading order.
 
@@ -209,7 +209,7 @@ A product catalog can override a shared message when the wording needs to differ
 Run these commands in the webapp checkout for the version you want to translate.
 
 ```bash
-cd /path/to/sonarcloud-webapp/apps/sq-server
+cd /path/to/sonarqube-unification/webapp/apps/sq-server
 
 # Install dependencies the first time.
 yarn
