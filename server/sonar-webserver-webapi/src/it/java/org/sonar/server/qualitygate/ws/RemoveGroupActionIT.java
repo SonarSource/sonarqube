@@ -147,7 +147,7 @@ public class RemoveGroupActionIT {
       .setParam(PARAM_GROUP_NAME, group.getName())
       .execute())
       .isInstanceOf(NotFoundException.class)
-      .hasMessageContaining(String.format("No quality gate has been found for name unknown"));
+      .hasMessageContaining("No quality gate has been found for name unknown");
   }
 
   @Test

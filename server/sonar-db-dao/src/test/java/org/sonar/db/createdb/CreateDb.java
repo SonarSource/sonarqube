@@ -42,7 +42,7 @@ public class CreateDb {
   private static void logJdbcSettings(Settings settings) {
     Logger logger = LoggerFactory.getLogger(CreateDb.class);
     for (String key : settings.getKeysStartingWith("sonar.jdbc")) {
-      logger.info(key + ": " + settings.getString(key));
+      logger.info("{}: {}", key, settings.getString(key));
     }
   }
 }
