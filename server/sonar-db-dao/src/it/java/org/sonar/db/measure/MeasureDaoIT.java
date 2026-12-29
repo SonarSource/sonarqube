@@ -509,6 +509,33 @@ class MeasureDaoIT {
   }
 
   @Test
+  void selectTreeByQuery_return_leaves_filtered_by_path() {
+    List<MeasureDto> results = new ArrayList<>();
+    MetricDto metric1 = db.measures().insertMetric();
+
+    ComponentDto branch = db.components().insertPrivateProject(project -> project.setName("someProject")).getMainBranchComponent();
+    newMeasureForMetrics(branch, metric1);
+
+    ComponentDto fileWithMatchingPath = db.components().insertComponent(
+      newFileDto(branch).setName("Foo.hpp").setKey("key1").setPath("rem/src/include/Foo.hpp"));
+    ComponentDto fileWithOtherPath = db.components().insertComponent(
+      newFileDto(branch).setName("Foo.hpp").setKey("key2").setPath("other/src/Foo.hpp"));
+    MeasureDto measureOnMatchingPath = newMeasureForMetrics(fileWithMatchingPath, metric1);
+    newMeasureForMetrics(fileWithOtherPath, metric1);
+
+    underTest.selectTreeByQuery(db.getSession(), branch,
+      MeasureTreeQuery.builder()
+        .setNameOrKeyQuery("rem/src/include/Foo.hpp")
+        .setStrategy(MeasureTreeQuery.Strategy.LEAVES).build(),
+      context -> results.add(context.getResultObject()));
+
+    assertThat(results)
+      .extracting(MeasureDto::getComponentUuid, measureDto -> measureDto.getMetricValues().get(metric1.getKey()))
+      .containsExactly(
+        tuple(fileWithMatchingPath.uuid(), measureOnMatchingPath.getDouble(metric1.getKey())));
+  }
+
+  @Test
   void selectTreeByQuery_with_empty_results() {
     List<MeasureDto> results = new ArrayList<>();
     underTest.selectTreeByQuery(db.getSession(), newPrivateProjectDto(),

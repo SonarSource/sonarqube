@@ -389,6 +389,8 @@
         p.kee = #{query.nameOrKeyQuery,jdbcType=VARCHAR}
         or
         upper(p.name) like #{query.nameOrKeyUpperLikeQuery,jdbcType=VARCHAR} escape '/'
+        or
+        upper(p.path) like #{query.nameOrKeyUpperLikeQuery,jdbcType=VARCHAR} escape '/'
       )
     </if>
   </sql>

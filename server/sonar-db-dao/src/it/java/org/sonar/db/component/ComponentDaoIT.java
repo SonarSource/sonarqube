@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
@@ -1559,6 +1560,18 @@ class ComponentDaoIT {
     // test children of root, matching key
     query = newTreeQuery(PROJECT_UUID).setNameOrKeyQuery("file-key-1").build();
     assertThat(underTest.selectDescendants(dbSession, query)).extracting("uuid").containsOnly(FILE_1_UUID);
+
+    // test children of root, matching path
+    query = newTreeQuery(PROJECT_UUID).setNameOrKeyQuery(fileInProject.path()).build();
+    assertThat(underTest.selectDescendants(dbSession, query)).extracting("uuid").containsOnly(FILE_1_UUID);
+
+    // test children of intermediate component (dir here), matching case-insensitive path
+    query = newTreeQuery(DIR_UUID).setNameOrKeyQuery(file1InDir.path().toLowerCase(Locale.ENGLISH)).build();
+    assertThat(underTest.selectDescendants(dbSession, query)).extracting("uuid").containsOnly(FILE_2_UUID);
+
+    // test children of intermediate component (dir here), matching partial path (not part of the name)
+    query = newTreeQuery(DIR_UUID).setNameOrKeyQuery(file1InDir.path().substring(1)).build();
+    assertThat(underTest.selectDescendants(dbSession, query)).extracting("uuid").containsOnly(FILE_2_UUID);
 
     // test children of root, without matching name nor key
     query = newTreeQuery(PROJECT_UUID).setNameOrKeyQuery("does-not-exist").build();
