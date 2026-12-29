@@ -96,7 +96,6 @@ public class PermissionIndexerTest {
   public void deletion_resilience_will_deindex_projects() {
     ProjectDto project1 = createUnindexedPublicProject();
     createUnindexedPublicProject();
-    // UserDto user1 = db.users().insertUser();
     indexOnStartup();
     assertThat(es.countDocuments(INDEX_TYPE_FOO_AUTH)).isEqualTo(2);
 

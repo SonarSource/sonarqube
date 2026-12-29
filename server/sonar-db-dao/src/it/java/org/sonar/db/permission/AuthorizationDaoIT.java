@@ -1192,7 +1192,6 @@ class AuthorizationDaoIT {
 
     // user5 is only project level administer
     UserDto user5 = db.users().insertUser(withEmail("user5"));
-    // db.users().insertPermissionOnUser(user5, ADMINISTER);
     db.users().insertProjectPermissionOnUser(user5, "admin", project);
     // user6 has other global permission
     UserDto user6 = db.users().insertUser(withEmail("user6"));

@@ -57,8 +57,7 @@ public class ServerPluginJarExploderTest {
 
     ExplodedPlugin exploded = underTest.explode(info);
 
-    // all the files loaded by classloaders (JAR + META-INF/libs/*.jar) are copied to the dedicated directory
-    // web/deploy/{pluginKey}
+    // all the files loaded by classloaders (JAR + META-INF/libs/*.jar) are copied to the plugin deployment directory
     File pluginDeployDir = new File(deployDir, "testlibs");
 
     assertThat(exploded.getKey()).isEqualTo("testlibs");

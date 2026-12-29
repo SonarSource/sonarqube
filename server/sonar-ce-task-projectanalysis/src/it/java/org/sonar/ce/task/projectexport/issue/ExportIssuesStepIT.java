@@ -411,15 +411,6 @@ public class ExportIssuesStepIT {
     return dumpWriter.getWrittenMessagesOf(DumpElement.ISSUES).get(0);
   }
 
-  // private void expectExportFailure() {
-  // expectExportFailure(0);
-  // }
-
-  // private void expectExportFailure(int i) {
-  // expectedException.expect(IllegalStateException.class);
-  // expectedException.expectMessage("Issue export failed after processing " + i + " issues successfully");
-  // }
-
   private int issueUuidGenerator = 1;
 
   private IssueDto insertIssue(RuleDto ruleDto, String componentUuid, String status) {

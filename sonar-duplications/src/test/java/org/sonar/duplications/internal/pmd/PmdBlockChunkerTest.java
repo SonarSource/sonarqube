@@ -41,13 +41,11 @@ public class PmdBlockChunkerTest {
     assertThat(blocks.size(), is(2));
 
     Block block = blocks.get(0);
-    // assertThat(block.getLengthInUnits(), is(11));
     assertThat(block.getStartLine(), is(1));
     assertThat(block.getEndLine(), is(2));
     assertThat(block.getBlockHash(), is(new ByteArray(1L * 31 + 2)));
 
     block = blocks.get(1);
-    // assertThat(block.getLengthInUnits(), is(33));
     assertThat(block.getStartLine(), is(2));
     assertThat(block.getEndLine(), is(3));
     assertThat(block.getBlockHash(), is(new ByteArray(2L * 31 + 3)));

@@ -199,11 +199,6 @@ public class ReportFormulaExecutorComponentVisitorTest {
     treeRootHolder.setRoot(root);
     measureRepository.addRawMeasure(FILE_1_REF, NCLOC_KEY, newMeasureBuilder().create(2));
 
-    //    expectedException.expectCause(
-    //      hasType(UnsupportedOperationException.class)
-    //      .andMessage(String.format("A measure can only be set once for Component (ref=%s), Metric (key=%s)", FILE_1_REF, NCLOC_KEY))
-    //    );
-
     assertThatThrownBy(() -> new PathAwareCrawler<>(formulaExecutorComponentVisitor(new FakeFormula())).visit(root))
       .hasCause(new UnsupportedOperationException(String.format("A measure can only be set once for Component (ref=%s), Metric (key=%s)", FILE_1_REF, NCLOC_KEY)));
   }
@@ -213,9 +208,6 @@ public class ReportFormulaExecutorComponentVisitorTest {
     ReportComponent root = builder(PROJECT, ROOT_REF).build();
     treeRootHolder.setRoot(root);
     measureRepository.addRawMeasure(ROOT_REF, NCLOC_KEY, newMeasureBuilder().create(10));
-
-    //    expectedException.expectCause(hasType(UnsupportedOperationException.class)
-    //      .andMessage(String.format("A measure can only be set once for Component (ref=%s), Metric (key=%s)", ROOT_REF, NCLOC_KEY)));
 
     assertThatThrownBy(() -> {
       new PathAwareCrawler<>(formulaExecutorComponentVisitor(new FakeFormula()))
