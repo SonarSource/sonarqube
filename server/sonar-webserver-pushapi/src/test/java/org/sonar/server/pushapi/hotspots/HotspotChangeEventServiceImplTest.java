@@ -20,7 +20,6 @@
 package org.sonar.server.pushapi.hotspots;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Date;
 import java.util.Deque;
 import java.util.Set;
 import org.junit.Rule;
@@ -44,7 +43,7 @@ public class HotspotChangeEventServiceImplTest {
     HotspotChangedEvent hotspotChangedEvent = new HotspotChangedEvent.Builder()
       .setKey("key")
       .setProjectKey("project-key")
-      .setUpdateDate(new Date(1L))
+      .setUpdateDate(1L)
       .setStatus("REVIEWED")
       .setResolution("ACKNOWLEDGED")
       .setAssignee("assignee")

@@ -20,12 +20,11 @@
 package org.sonar.ce.task.projectanalysis.step;
 
 import com.google.common.collect.ImmutableSortedMap;
+import java.time.Instant;
 import java.util.Collections;
-import java.util.Date;
 import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
-import org.apache.commons.lang3.time.DateUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.sonar.api.measures.CoreMetrics;
@@ -183,8 +182,8 @@ public class QualityProfileEventsStep implements ComputationStep {
   /**
    * This hack must be done because date precision is millisecond in db/es and date format is select only
    */
-  private static Date fixDate(Date date) {
-    return DateUtils.addSeconds(date, 1);
+  private static long fixDate(Instant date) {
+    return date.plusSeconds(1).toEpochMilli();
   }
 
   @Override

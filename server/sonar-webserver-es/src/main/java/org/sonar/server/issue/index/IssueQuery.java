@@ -22,7 +22,6 @@ package org.sonar.server.issue.index;
 import java.time.ZoneId;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Date;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -103,9 +102,9 @@ public class IssueQuery {
   private final Boolean prioritizedRule;
   private final Collection<String> linkedTicketStatuses;
   private final Boolean fromSonarQubeUpdate;
-  private final Date createdAt;
+  private final Long createdAt;
   private final PeriodStart createdAfter;
-  private final Date createdBefore;
+  private final Long createdBefore;
   private final String sort;
   private final Boolean asc;
   private final String facetMode;
@@ -345,13 +344,13 @@ public class IssueQuery {
   }
 
   @CheckForNull
-  public Date createdAt() {
-    return createdAt == null ? null : new Date(createdAt.getTime());
+  public Long createdAt() {
+    return createdAt;
   }
 
   @CheckForNull
-  public Date createdBefore() {
-    return createdBefore == null ? null : new Date(createdBefore.getTime());
+  public Long createdBefore() {
+    return createdBefore;
   }
 
   @CheckForNull
@@ -453,9 +452,9 @@ public class IssueQuery {
     private Boolean prioritizedRule = null;
     private Collection<String> linkedTicketStatuses;
     private Boolean fromSonarQubeUpdate = null;
-    private Date createdAt;
+    private Long createdAt;
     private PeriodStart createdAfter;
-    private Date createdBefore;
+    private Long createdBefore;
     private String sort;
     private Boolean asc = false;
     private String facetMode;
@@ -684,23 +683,23 @@ public class IssueQuery {
     }
 
 
-    public Builder createdAt(@Nullable Date d) {
-      this.createdAt = d == null ? null : new Date(d.getTime());
+    public Builder createdAt(@Nullable Long epochMilliseconds) {
+      this.createdAt = epochMilliseconds;
       return this;
     }
 
-    public Builder createdAfter(@Nullable Date d) {
-      this.createdAfter(d, true);
+    public Builder createdAfter(@Nullable Long epochMilliseconds) {
+      this.createdAfter(epochMilliseconds, true);
       return this;
     }
 
-    public Builder createdAfter(@Nullable Date d, boolean inclusive) {
-      this.createdAfter = d == null ? null : new PeriodStart(new Date(d.getTime()), inclusive);
+    public Builder createdAfter(@Nullable Long epochMilliseconds, boolean inclusive) {
+      this.createdAfter = epochMilliseconds == null ? null : new PeriodStart(epochMilliseconds, inclusive);
       return this;
     }
 
-    public Builder createdBefore(@Nullable Date d) {
-      this.createdBefore = d == null ? null : new Date(d.getTime());
+    public Builder createdBefore(@Nullable Long epochMilliseconds) {
+      this.createdBefore = epochMilliseconds;
       return this;
     }
 
@@ -780,16 +779,16 @@ public class IssueQuery {
   }
 
   public static class PeriodStart {
-    private final Date date;
+    private final long date;
     private final boolean inclusive;
 
-    public PeriodStart(Date date, boolean inclusive) {
+    public PeriodStart(long date, boolean inclusive) {
       this.date = date;
       this.inclusive = inclusive;
 
     }
 
-    public Date date() {
+    public long date() {
       return date;
     }
 

@@ -20,10 +20,10 @@
 package org.sonar.server.issue;
 
 import com.google.common.base.Joiner;
+import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +54,7 @@ import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.base.Strings.isNullOrEmpty;
 import static java.util.Objects.requireNonNull;
 import static org.sonar.api.server.rule.internal.ImpactMapper.convertToSoftwareQuality;
+import static org.sonar.api.utils.DateUtils.longToDate;
 import static org.sonar.core.rule.RuleTypeMapper.toApiRuleType;
 
 /**
@@ -494,9 +495,9 @@ public class IssueFieldsSetter {
     }
   }
 
-  public void setCloseDate(DefaultIssue issue, @Nullable Date d, IssueChangeContext context) {
-    if (relevantDateDifference(d, issue.closeDate())) {
-      issue.setCloseDate(d);
+  public void setCloseDate(DefaultIssue issue, @Nullable Instant d, IssueChangeContext context) {
+    if (relevantDateDifference(d, issue.closeDate() == null ? null : issue.closeDate().toInstant())) {
+      issue.setCloseDate(longToDate(toEpochMillis(d)));
       issue.setUpdateDate(context.date());
       issue.setChanged(true);
     }
@@ -510,9 +511,9 @@ public class IssueFieldsSetter {
     }
   }
 
-  public void setCreationDate(DefaultIssue issue, Date d, IssueChangeContext context) {
-    if (relevantDateDifference(d, issue.creationDate())) {
-      issue.setCreationDate(d);
+  public void setCreationDate(DefaultIssue issue, Instant d, IssueChangeContext context) {
+    if (relevantDateDifference(d, issue.creationDate() == null ? null : issue.creationDate().toInstant())) {
+      issue.setCreationDate(requireNonNull(longToDate(d.toEpochMilli())));
       issue.setUpdateDate(context.date());
       issue.setChanged(true);
     }
@@ -666,10 +667,10 @@ public class IssueFieldsSetter {
       .collect(Collectors.toSet());
   }
 
-  public void setIssueComponent(DefaultIssue issue, String newComponentUuid, String newComponentKey, Date updateDate) {
+  public void setIssueComponent(DefaultIssue issue, String newComponentUuid, String newComponentKey, Instant updateDate) {
     if (!Objects.equals(newComponentUuid, issue.componentUuid())) {
       issue.setComponentUuid(newComponentUuid);
-      issue.setUpdateDate(updateDate);
+      issue.setUpdateDate(longToDate(updateDate.toEpochMilli()));
       issue.setChanged(true);
     }
 
@@ -677,14 +678,23 @@ public class IssueFieldsSetter {
     issue.setComponentKey(newComponentKey);
   }
 
-  private static boolean relevantDateDifference(@Nullable Date left, @Nullable Date right) {
-    return !Objects.equals(truncateMillis(left), truncateMillis(right));
+  private static boolean relevantDateDifference(@Nullable Instant left, @Nullable Instant right) {
+    return !Objects.equals(truncateToSeconds(left), truncateToSeconds(right));
   }
 
-  private static Date truncateMillis(@Nullable Date d) {
-    if (d == null) {
+  @Nullable
+  private static Instant truncateToSeconds(@Nullable Instant instant) {
+    if (instant == null) {
       return null;
     }
-    return Date.from(d.toInstant().truncatedTo(ChronoUnit.SECONDS));
+    return instant.truncatedTo(ChronoUnit.SECONDS);
+  }
+
+  @Nullable
+  private static Long toEpochMillis(@Nullable Instant instant) {
+    if (instant == null) {
+      return null;
+    }
+    return instant.toEpochMilli();
   }
 }

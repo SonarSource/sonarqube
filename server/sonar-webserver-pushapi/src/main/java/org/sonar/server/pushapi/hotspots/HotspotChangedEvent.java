@@ -20,7 +20,6 @@
 package org.sonar.server.pushapi.hotspots;
 
 import java.io.Serializable;
-import java.util.Date;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
 
@@ -37,7 +36,7 @@ public class HotspotChangedEvent implements Serializable {
   private HotspotChangedEvent(Builder builder) {
     this.key = builder.getKey();
     this.projectKey = builder.getProjectKey();
-    this.updateDate = builder.getUpdateDate() == null ? null : builder.getUpdateDate().getTime();
+    this.updateDate = builder.getUpdateDate();
     this.status = builder.getStatus();
     this.filePath = builder.getFilePath();
     this.resolution = builder.getResolution();
@@ -77,7 +76,7 @@ public class HotspotChangedEvent implements Serializable {
   public static class Builder {
     private String key;
     private String projectKey;
-    private Date updateDate;
+    private Long updateDate;
     private String status;
     private String assignee;
     private String resolution;
@@ -93,7 +92,7 @@ public class HotspotChangedEvent implements Serializable {
       return this;
     }
 
-    public Builder setUpdateDate(@Nullable Date updateDate) {
+    public Builder setUpdateDate(@Nullable Long updateDate) {
       this.updateDate = updateDate;
       return this;
     }
@@ -126,7 +125,7 @@ public class HotspotChangedEvent implements Serializable {
       return projectKey;
     }
 
-    public Date getUpdateDate() {
+    public Long getUpdateDate() {
       return updateDate;
     }
 

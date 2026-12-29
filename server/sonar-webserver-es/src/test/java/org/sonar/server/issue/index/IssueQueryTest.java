@@ -20,7 +20,6 @@
 package org.sonar.server.issue.index;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Date;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.sonar.api.issue.Issue;
@@ -40,7 +39,7 @@ class IssueQueryTest {
   @Test
   void build_query() {
     RuleDto rule = new RuleDto().setUuid(Uuids.createFast());
-    PeriodStart filterDate = new IssueQuery.PeriodStart(new Date(10_000_000_000L), false);
+    PeriodStart filterDate = new IssueQuery.PeriodStart(10_000_000_000L, false);
     IssueQuery query = IssueQuery.builder()
       .issueKeys(List.of("ABCDE"))
       .severities(List.of(Severity.BLOCKER))
@@ -58,9 +57,9 @@ class IssueQueryTest {
       .branchUuid("my_branch")
       .createdAfterByProjectUuids(ImmutableMap.of("PROJECT", filterDate))
       .assigned(true)
-      .createdAfter(new Date(NOW))
-      .createdBefore(new Date(NOW))
-      .createdAt(new Date(NOW))
+      .createdAfter(NOW)
+      .createdBefore(NOW)
+      .createdAt(NOW)
       .resolved(true)
       .newCodeOnReference(true)
       .newCodeOnReferenceByProjectUuids(List.of("PROJECT"))
@@ -89,8 +88,9 @@ class IssueQueryTest {
     assertThat(query.assigned()).isTrue();
     assertThat(query.rules()).containsOnly(rule);
     assertThat(query.createdAfter()).isNotNull();
-    assertThat(query.createdBefore()).isNotNull();
-    assertThat(query.createdAt()).isNotNull();
+    assertThat(query.createdAfter().date()).isEqualTo(NOW);
+    assertThat(query.createdBefore()).isEqualTo(NOW);
+    assertThat(query.createdAt()).isEqualTo(NOW);
     assertThat(query.resolved()).isTrue();
     assertThat(query.newCodeOnReference()).isTrue();
     assertThat(query.newCodeOnReferenceByProjectUuids()).containsOnly("PROJECT");

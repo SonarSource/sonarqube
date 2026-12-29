@@ -19,7 +19,6 @@
  */
 package org.sonar.server.platform;
 
-import java.util.Date;
 import org.sonar.api.CoreProperties;
 import org.sonar.api.Startable;
 import org.sonar.api.server.ServerSide;
@@ -49,7 +48,7 @@ public class StartupMetadataPersister implements Startable {
 
   @Override
   public void start() {
-    String startedAt = DateUtils.formatDateTime(new Date(metadata.getStartedAt()));
+    String startedAt = DateUtils.formatDateTime(metadata.getStartedAt());
     save(CoreProperties.SERVER_STARTTIME, startedAt);
   }
 

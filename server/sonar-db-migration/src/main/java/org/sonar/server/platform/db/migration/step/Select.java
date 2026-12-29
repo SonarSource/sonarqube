@@ -23,7 +23,6 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Timestamp;
-import java.util.Date;
 import java.util.List;
 import javax.annotation.CheckForNull;
 
@@ -87,12 +86,12 @@ public interface Select extends SqlStatement<Select> {
     }
 
     @CheckForNull
-    public Date getNullableDate(int columnIndex) throws SQLException {
+    public Timestamp getNullableDate(int columnIndex) throws SQLException {
       Timestamp t = rs.getTimestamp(columnIndex);
       return rs.wasNull() ? null : t;
     }
 
-    public Date getDate(int columnIndex) throws SQLException {
+    public Timestamp getDate(int columnIndex) throws SQLException {
       return rs.getTimestamp(columnIndex);
     }
 

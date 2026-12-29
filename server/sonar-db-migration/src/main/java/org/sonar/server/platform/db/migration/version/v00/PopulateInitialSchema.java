@@ -23,8 +23,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -227,7 +227,7 @@ public class PopulateInitialSchema extends DataChange {
   private Groups insertGroups(Context context) throws SQLException {
     truncateTable(context, "groups");
 
-    Date now = new Date(system2.now());
+    Timestamp now = new Timestamp(system2.now());
     Upsert upsert = context.prepareUpsert(createInsertStatement(
       "groups",
       "uuid", "name", "description", "created_at", "updated_at"));
@@ -263,7 +263,7 @@ public class PopulateInitialSchema extends DataChange {
     truncateTable(context, "quality_gates");
 
     String uuid = uuidFactory.create();
-    Date now = new Date(system2.now());
+    Timestamp now = new Timestamp(system2.now());
     context.prepareUpsert(createInsertStatement("quality_gates", "uuid", "name", "is_built_in", "created_at", "updated_at"))
       .setString(1, uuid)
       .setString(2, "Sonar way")

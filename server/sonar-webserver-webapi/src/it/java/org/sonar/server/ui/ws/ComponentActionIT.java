@@ -20,8 +20,8 @@
 package org.sonar.server.ui.ws;
 
 import com.google.common.collect.ImmutableSet;
+import java.time.Instant;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Rule;
@@ -375,8 +375,8 @@ public class ComponentActionIT {
     QProfileDto qp1 = db.qualityProfiles().insert(t -> t.setKee("qp1").setName("Sonar Way Java").setLanguage("java"));
     QProfileDto qp2 = db.qualityProfiles().insert(t -> t.setKee("qp2").setName("Sonar Way Xoo").setLanguage("xoo"));
     addQualityProfiles(project.getMainBranchComponent(),
-      new QualityProfile(qp1.getKee(), qp1.getName(), qp1.getLanguage(), new Date(NOW)),
-      new QualityProfile(qp2.getKee(), qp2.getName(), qp2.getLanguage(), new Date(NOW)));
+      new QualityProfile(qp1.getKee(), qp1.getName(), qp1.getLanguage(), Instant.ofEpochMilli(NOW)),
+      new QualityProfile(qp2.getKee(), qp2.getName(), qp2.getLanguage(), Instant.ofEpochMilli(NOW)));
     userSession.addProjectPermission(ProjectPermission.USER, project.getProjectDto())
       .registerBranches(project.getMainBranchDto());
     init();
@@ -395,8 +395,8 @@ public class ComponentActionIT {
     QProfileDto builtIn = db.qualityProfiles().insert(t -> t.setKee("qp1").setName("Sonar way").setLanguage("java").setIsBuiltIn(true));
     QProfileDto custom = db.qualityProfiles().insert(t -> t.setKee("qp2").setName("Sonar way").setLanguage("xoo").setIsBuiltIn(false));
     addQualityProfiles(project.getMainBranchComponent(),
-      new QualityProfile(builtIn.getKee(), builtIn.getName(), builtIn.getLanguage(), new Date(NOW)),
-      new QualityProfile(custom.getKee(), custom.getName(), custom.getLanguage(), new Date(NOW)));
+      new QualityProfile(builtIn.getKee(), builtIn.getName(), builtIn.getLanguage(), Instant.ofEpochMilli(NOW)),
+      new QualityProfile(custom.getKee(), custom.getName(), custom.getLanguage(), Instant.ofEpochMilli(NOW)));
     userSession.addProjectPermission(ProjectPermission.USER, project.getProjectDto())
       .registerBranches(project.getMainBranchDto());
     init();
@@ -1007,7 +1007,7 @@ public class ComponentActionIT {
   }
 
   private static QualityProfile createQProfile(String qpKey, String qpName, String languageKey) {
-    return new QualityProfile(qpKey, qpName, languageKey, new Date(NOW));
+    return new QualityProfile(qpKey, qpName, languageKey, Instant.ofEpochMilli(NOW));
   }
 
   private static String qualityProfilesToJson(QualityProfile... qps) {

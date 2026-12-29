@@ -130,7 +130,7 @@ public class NewIssuesNotificationIT {
   public void set_date() {
     Date date = new Date(NOW);
 
-    underTest.setAnalysisDate(date);
+    underTest.setAnalysisDate(date.getTime());
 
     assertThat(underTest.getFieldValue(NewIssuesEmailTemplate.FIELD_PROJECT_DATE)).isEqualTo(DateUtils.formatDateTime(date));
   }

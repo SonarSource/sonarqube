@@ -66,7 +66,7 @@ public class DefaultIssueWorkflowActions implements CodeQualityIssueWorkflowActi
 
   @Override
   public void setCloseDate() {
-    updater.setCloseDate(issue, changeContext.date(), changeContext);
+    updater.setCloseDate(issue, changeContext.date().toInstant(), changeContext);
   }
 
   @Override

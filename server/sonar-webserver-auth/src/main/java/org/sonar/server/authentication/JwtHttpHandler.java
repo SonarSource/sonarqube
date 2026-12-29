@@ -22,8 +22,8 @@ package org.sonar.server.authentication;
 import com.google.common.collect.ImmutableMap;
 import io.jsonwebtoken.Claims;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Collections;
-import java.util.Date;
 import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
@@ -41,7 +41,6 @@ import org.sonar.db.user.UserDto;
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isEmpty;
-import static org.apache.commons.lang3.time.DateUtils.addSeconds;
 import static org.sonar.process.ProcessProperties.Property.WEB_INACTIVE_SESSION_TIMEOUT_IN_MIN;
 import static org.sonar.server.authentication.Cookies.SAMESITE_LAX;
 import static org.sonar.server.authentication.Cookies.SET_COOKIE;
@@ -158,18 +157,18 @@ public class JwtHttpHandler {
       return Optional.empty();
     }
     // Check on expiration is already done when decoding the JWT token, but here is done a double check with the expiration date from DB.
-    Date now = new Date(system2.now());
-    if (now.getTime() > sessionToken.get().getExpirationDate()) {
+    Instant now = Instant.ofEpochMilli(system2.now());
+    if (now.toEpochMilli() > sessionToken.get().getExpirationDate()) {
       return Optional.empty();
     }
-    if (now.after(addSeconds(token.getIssuedAt(), (int) activeSessionTimeout.toSeconds()))) {
+    if (now.isAfter(token.getIssuedAt().toInstant().plusSeconds(activeSessionTimeout.toSeconds()))) {
       return Optional.empty();
     }
     String csrfState = (String) token.get(CSRF_JWT_PARAM);
     jwtCsrfVerifier.verifyState(request, csrfState, token.getSubject());
     jwtCsrfVerifier.setCsrfHeader(response, csrfState);
 
-    if (now.after(addSeconds(getLastRefreshDate(token), (int) SESSION_REFRESH.toSeconds()))) {
+    if (now.isAfter(getLastRefreshDate(token).plusSeconds(SESSION_REFRESH.toSeconds()))) {
       refreshToken(dbSession, sessionToken.get(), token, request, response);
     }
 
@@ -177,10 +176,10 @@ public class JwtHttpHandler {
     return user.map(userDto -> new Token(userDto, claims.get()));
   }
 
-  private static Date getLastRefreshDate(Claims token) {
+  private static Instant getLastRefreshDate(Claims token) {
     Long lastFreshTime = (Long) token.get(LAST_REFRESH_TIME_PARAM);
     requireNonNull(lastFreshTime, "last refresh time is missing in token");
-    return new Date(lastFreshTime);
+    return Instant.ofEpochMilli(lastFreshTime);
   }
 
   private void refreshToken(DbSession dbSession, SessionTokenDto tokenFromDb, Claims tokenFromCookie, HttpRequest request, HttpResponse response) {

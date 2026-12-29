@@ -19,8 +19,8 @@
  */
 package org.sonar.ce.task.projectanalysis.step;
 
+import java.time.Instant;
 import java.util.Arrays;
-import java.util.Date;
 import javax.annotation.CheckForNull;
 import org.junit.Rule;
 import org.junit.Test;
@@ -163,7 +163,7 @@ public class UpdateQualityProfilesLastUsedDateStepIT {
   private static String toJson(String... keys) {
     return QPMeasureData.toJson(new QPMeasureData(
       Arrays.stream(keys)
-        .map(key -> new QualityProfile(key, key, key, new Date(NOW)))
+        .map(key -> new QualityProfile(key, key, key, Instant.ofEpochMilli(NOW)))
         .toList()));
   }
 }

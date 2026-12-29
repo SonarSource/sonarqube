@@ -1083,7 +1083,7 @@ class IssueFieldsSetterTest {
     issue.setComponentUuid(componentUuid);
     issue.setComponentKey(componentKey);
 
-    underTest.setIssueComponent(issue, componentUuid, componentKey, context.date());
+    underTest.setIssueComponent(issue, componentUuid, componentKey, context.date().toInstant());
 
     assertThat(issue.componentUuid()).isEqualTo(componentUuid);
     assertThat(issue.componentKey()).isEqualTo(componentKey);
@@ -1100,7 +1100,7 @@ class IssueFieldsSetterTest {
 
     issue.setComponentUuid(oldComponentUuid);
 
-    underTest.setIssueComponent(issue, newComponentUuid, componentKey, context.date());
+    underTest.setIssueComponent(issue, newComponentUuid, componentKey, context.date().toInstant());
 
     assertThat(issue.componentUuid()).isEqualTo(newComponentUuid);
     assertThat(issue.componentKey()).isEqualTo(componentKey);

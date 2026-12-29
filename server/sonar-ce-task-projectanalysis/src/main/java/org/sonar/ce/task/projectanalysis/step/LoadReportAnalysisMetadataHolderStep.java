@@ -19,7 +19,7 @@
  */
 package org.sonar.ce.task.projectanalysis.step;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.Optional;
 import javax.annotation.CheckForNull;
 import org.sonar.api.utils.MessageException;
@@ -129,7 +129,7 @@ public class LoadReportAnalysisMetadataHolderStep implements ComputationStep {
     analysisMetadata.setQProfilesByLanguage(reportMetadata.getQprofilesPerLanguageMap().values().stream()
       .collect(toMap(
         QProfile::getLanguage,
-        qp -> new QualityProfile(qp.getKey(), qp.getName(), qp.getLanguage(), new Date(qp.getRulesUpdatedAt())))));
+        qp -> new QualityProfile(qp.getKey(), qp.getName(), qp.getLanguage(), Instant.ofEpochMilli(qp.getRulesUpdatedAt())))));
     analysisMetadata.setScannerPluginsByKey(reportMetadata.getPluginsByKeyMap().values().stream()
       .collect(toMap(
         Plugin::getKey,

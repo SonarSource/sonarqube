@@ -20,8 +20,8 @@
 package org.sonar.ce.task.projectanalysis.step;
 
 import com.google.common.collect.ImmutableMap;
+import java.time.Instant;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import org.junit.Rule;
 import org.junit.Test;
@@ -122,7 +122,7 @@ public class ComputeQProfileMeasureStepTest {
   }
 
   private static QualityProfile createQProfile(String qpName, String languageKey) {
-    return new QualityProfile(qpName + "-" + languageKey, qpName, languageKey, new Date(1_704_067_200_000L));
+    return new QualityProfile(qpName + "-" + languageKey, qpName, languageKey, Instant.ofEpochMilli(1_704_067_200_000L));
   }
 
   private static String toJson(QualityProfile... qps) {

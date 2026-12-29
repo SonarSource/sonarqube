@@ -21,7 +21,6 @@ package org.sonar.server.measure.index;
 
 import com.google.common.collect.Sets;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -1924,7 +1923,7 @@ class ProjectMeasuresIndexTest {
     es.putDocuments(TYPE_PROJECT_MEASURES,
       newDoc("lines", 10, "coverage", 80)
         .setLanguages(Arrays.asList("java"))
-        .setAnalysedAt(new Date(1_000_000L)),
+        .setAnalysedAt(1_000_000L),
       newDoc("lines", 20, "coverage", 80)
         .setLanguages(Arrays.asList("python"))
       // No analysedAt set - project not analyzed
@@ -1941,10 +1940,10 @@ class ProjectMeasuresIndexTest {
     es.putDocuments(TYPE_PROJECT_MEASURES,
       newDoc("lines", 10, "coverage", 80)
         .setLanguages(Arrays.asList("java"))
-        .setAnalysedAt(new Date(1_000_000L)),
+        .setAnalysedAt(1_000_000L),
       newDoc("lines", 20, "coverage", 80)
         .setLanguages(Arrays.asList("python"))
-        .setAnalysedAt(new Date(2_000_000L))
+        .setAnalysedAt(2_000_000L)
     );
 
     ProjectMeasuresStatistics result = underTest.searchSupportStatisticsV2();

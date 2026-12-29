@@ -23,6 +23,7 @@ import com.google.common.collect.ImmutableSortedSet;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.StringWriter;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.SortedSet;
@@ -55,7 +56,7 @@ public class QPMeasureData {
           jsonProfile.get("key").getAsString(),
           jsonProfile.get("name").getAsString(),
           jsonProfile.get("language").getAsString(),
-          UtcDateUtils.parseDateTime(jsonProfile.get("rulesUpdatedAt").getAsString()));
+          Instant.ofEpochMilli(UtcDateUtils.parseDateTime(jsonProfile.get("rulesUpdatedAt").getAsString()).getTime()));
       }).toList());
   }
 
@@ -69,7 +70,7 @@ public class QPMeasureData {
           .prop("key", profile.getQpKey())
           .prop("language", profile.getLanguageKey())
           .prop("name", profile.getQpName())
-          .prop("rulesUpdatedAt", UtcDateUtils.formatDateTime(profile.getRulesUpdatedAt()))
+          .prop("rulesUpdatedAt", UtcDateUtils.formatDateTime(profile.getRulesUpdatedAt().toEpochMilli()))
           .endObject();
       }
       writer.endArray();

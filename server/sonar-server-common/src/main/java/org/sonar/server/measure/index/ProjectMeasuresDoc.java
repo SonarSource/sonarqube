@@ -20,12 +20,12 @@
 package org.sonar.server.measure.index;
 
 import java.util.Collection;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
+import org.sonar.api.utils.DateUtils;
 import org.sonar.server.es.BaseDoc;
 import org.sonar.server.permission.index.AuthorizationDoc;
 
@@ -94,23 +94,35 @@ public class ProjectMeasuresDoc extends BaseDoc {
     return this;
   }
 
+  /**
+   * @return the analysis date in epoch milliseconds, or {@code null} if the project has never been analysed
+   */
   @CheckForNull
-  public Date getAnalysedAt() {
-    return getNullableField(FIELD_ANALYSED_AT);
+  public Long getAnalysedAt() {
+    return DateUtils.dateToLong(getNullableField(FIELD_ANALYSED_AT));
   }
 
-  public ProjectMeasuresDoc setAnalysedAt(@Nullable Date d) {
-    setField(FIELD_ANALYSED_AT, d);
+  /**
+   * @param epochMillis the analysis date in epoch milliseconds
+   */
+  public ProjectMeasuresDoc setAnalysedAt(@Nullable Long epochMillis) {
+    setField(FIELD_ANALYSED_AT, DateUtils.longToDate(epochMillis));
     return this;
   }
 
-  public ProjectMeasuresDoc setCreatedAt(Date d) {
-    setField(FIELD_CREATED_AT, d);
+  /**
+   * @param epochMillis the creation date in epoch milliseconds
+   */
+  public ProjectMeasuresDoc setCreatedAt(long epochMillis) {
+    setField(FIELD_CREATED_AT, DateUtils.longToDate(epochMillis));
     return this;
   }
 
-  public Date getCreatedAt() {
-    return getField(FIELD_CREATED_AT);
+  /**
+   * @return the creation date in epoch milliseconds
+   */
+  public long getCreatedAt() {
+    return DateUtils.dateToLong(getField(FIELD_CREATED_AT));
   }
 
   public Collection<Map<String, Object>> getMeasures() {

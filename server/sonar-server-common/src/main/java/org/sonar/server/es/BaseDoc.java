@@ -20,7 +20,7 @@
 package org.sonar.server.es;
 
 import co.elastic.clients.elasticsearch.core.bulk.BulkOperation;
-import java.util.Date;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -99,16 +99,10 @@ public abstract class BaseDoc {
   }
 
   @CheckForNull
-  public Date getNullableFieldAsDate(String key) {
+  public Instant getNullableFieldAsDate(String key) {
     Object val = getNullableField(key);
     if (val != null) {
-      if (val instanceof Date date) {
-        return date;
-      }
-      if (val instanceof Number number) {
-        return epochSecondsToDate(number);
-      }
-      return EsUtils.parseDateTime((String) val);
+      return toInstant(key, val);
     }
     return null;
   }
@@ -130,15 +124,23 @@ public abstract class BaseDoc {
     return value;
   }
 
-  public Date getFieldAsDate(String key) {
+  public Instant getFieldAsDate(String key) {
     Object value = getField(key);
-    if (value instanceof Date date) {
-      return date;
-    }
+    return toInstant(key, value);
+  }
+
+  /**
+   * Date fields are expected to hold either an ISO-8601 string (see {@link EsUtils#formatDateTime(Instant)}) or a number of epoch seconds.
+   */
+  @CheckForNull
+  private static Instant toInstant(String key, Object value) {
     if (value instanceof Number number) {
-      return epochSecondsToDate(number);
+      return Instant.ofEpochSecond(number.longValue());
     }
-    return EsUtils.parseDateTime((String) value);
+    if (value instanceof String string) {
+      return EsUtils.parseDateTime(string);
+    }
+    throw new IllegalArgumentException(String.format("Value of index field %s is not a date: %s", key, value.getClass().getName()));
   }
 
   public void setField(String key, @Nullable Object value) {
@@ -164,10 +166,6 @@ public abstract class BaseDoc {
       .id(getId())
       .routing(routing)
       .document(getFields())));
-  }
-
-  private static Date epochSecondsToDate(Number value) {
-    return new Date(value.longValue() * 1000L);
   }
 
 }

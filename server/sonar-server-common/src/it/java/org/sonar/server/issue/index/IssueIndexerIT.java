@@ -20,6 +20,8 @@
 package org.sonar.server.issue.index;
 
 import com.google.common.collect.Iterables;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
@@ -195,15 +197,15 @@ public class IssueIndexerIT {
     assertThat(doc.projectUuid()).isEqualTo(projectData.projectUuid());
     assertThat(doc.branchUuid()).isEqualTo(project.uuid());
     assertThat(doc.isMainBranch()).isTrue();
-    assertThat(doc.closeDate()).isEqualTo(issue.getIssueCloseDate());
-    assertThat(doc.creationDate()).isEqualToIgnoringMillis(issue.getIssueCreationDate());
+    assertThat(doc.closeDate()).isEqualTo(issue.getIssueCloseDate() == null ? null : issue.getIssueCloseDate().toInstant());
+    assertThat(doc.creationDate().truncatedTo(ChronoUnit.SECONDS)).isEqualTo(issue.getIssueCreationDate().toInstant().truncatedTo(ChronoUnit.SECONDS));
     assertThat(doc.directoryPath()).isEqualTo(dir.path());
     assertThat(doc.filePath()).isEqualTo(file.path());
     assertThat(doc.scope()).isEqualTo(IssueScope.MAIN);
     assertThat(doc.language()).isEqualTo(issue.getLanguage());
     assertThat(doc.line()).isEqualTo(issue.getLine());
     // functional date
-    assertThat(doc.updateDate()).isEqualToIgnoringMillis(new Date(issue.getIssueUpdateTime()));
+    assertThat(doc.updateDate().truncatedTo(ChronoUnit.SECONDS)).isEqualTo(Instant.ofEpochMilli(issue.getIssueUpdateTime()).truncatedTo(ChronoUnit.SECONDS));
     assertThat(doc.getCwe()).containsExactlyInAnyOrder(SecurityStandards.UNKNOWN_STANDARD);
     assertThat(doc.getOwaspTop10()).isEmpty();
     assertThat(doc.getStigAsdV5R3()).isEmpty();

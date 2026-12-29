@@ -199,7 +199,7 @@ public class ChangeStatusAction implements HotspotsWsAction {
       .setStatus(defaultIssue.status())
       .setFilePath(issueDto.getFilePath());
     ofNullable(defaultIssue.resolution()).ifPresent(builder::setResolution);
-    ofNullable(defaultIssue.updateDate()).ifPresent(builder::setUpdateDate);
+    ofNullable(defaultIssue.updateDate()).ifPresent(date -> builder.setUpdateDate(date.getTime()));
     ofNullable(issueDto.getAssigneeLogin()).ifPresent(builder::setAssignee);
     return builder.build();
   }

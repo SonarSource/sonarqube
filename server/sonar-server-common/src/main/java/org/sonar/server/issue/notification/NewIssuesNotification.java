@@ -20,7 +20,6 @@
 package org.sonar.server.issue.notification;
 
 import java.util.Comparator;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -90,7 +89,7 @@ public class NewIssuesNotification extends Notification {
     }
   }
 
-  public NewIssuesNotification setAnalysisDate(Date d) {
+  public NewIssuesNotification setAnalysisDate(long d) {
     setFieldValue(FIELD_PROJECT_DATE, DateUtils.formatDateTime(d));
     return this;
   }

@@ -23,7 +23,6 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.sql.Types;
-import java.util.Date;
 import javax.annotation.Nullable;
 import org.sonar.db.DatabaseUtils;
 
@@ -104,11 +103,11 @@ class BaseSqlStatement<CHILD extends SqlStatement> implements SqlStatement<CHILD
 
   @Override
   @SuppressWarnings("unchecked")
-  public CHILD setDate(int columnIndex, @Nullable Date value) throws SQLException {
+  public CHILD setDate(int columnIndex, @Nullable Timestamp value) throws SQLException {
     if (value == null) {
       pstmt.setNull(columnIndex, Types.TIMESTAMP);
     } else {
-      pstmt.setTimestamp(columnIndex, new Timestamp(value.getTime()));
+      pstmt.setTimestamp(columnIndex, value);
     }
     return (CHILD) this;
   }

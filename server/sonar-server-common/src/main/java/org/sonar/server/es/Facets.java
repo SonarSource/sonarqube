@@ -44,7 +44,6 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -251,8 +250,7 @@ public class Facets {
   }
 
   static String dateTimeToDate(String timestamp, ZoneId timeZone) {
-    Date date = parseDateTime(timestamp);
-    return date.toInstant().atZone(timeZone).toLocalDate().toString();
+    return parseDateTime(timestamp).toInstant().atZone(timeZone).toLocalDate().toString();
   }
 
   static String epochMillisToDate(long epochMillis, ZoneId timeZone) {

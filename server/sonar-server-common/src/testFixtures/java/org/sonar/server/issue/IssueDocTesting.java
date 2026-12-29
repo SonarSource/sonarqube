@@ -22,7 +22,6 @@ package org.sonar.server.issue;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Random;
 import org.sonar.db.component.ComponentScopes;
@@ -66,7 +65,7 @@ public class IssueDocTesting {
       // File path make no sens on modules and projects
       .setFilePath(!componentDto.scope().equals(ComponentScopes.PROJECT) ? componentDto.path() : null)
       .setIsMainBranch(isMainBranch)
-      .setFuncCreationDate(Date.from(LocalDateTime.of(1970, 1, 1, 1, 1).toInstant(ZoneOffset.UTC)));
+      .setFuncCreationDate(LocalDateTime.of(1970, 1, 1, 1, 1).toInstant(ZoneOffset.UTC).toEpochMilli());
   }
 
   public static IssueDoc newDocForProject(String key, ComponentDto project) {
@@ -78,7 +77,7 @@ public class IssueDocTesting {
       // File path make no sens on modules and projects
       .setFilePath(!project.scope().equals(ComponentScopes.PROJECT) ? project.path() : null)
       .setIsMainBranch(true)
-      .setFuncCreationDate(Date.from(LocalDateTime.of(1970, 1, 1, 1, 1).toInstant(ZoneOffset.UTC)));
+      .setFuncCreationDate(LocalDateTime.of(1970, 1, 1, 1, 1).toInstant(ZoneOffset.UTC).toEpochMilli());
   }
 
   public static IssueDoc newDoc() {
@@ -99,8 +98,8 @@ public class IssueDocTesting {
     doc.setResolution(null);
     doc.setSeverity(Severity.ALL.get(RANDOM.nextInt(Severity.ALL.size())));
     doc.setEffort((long) RANDOM.nextInt(10));
-    doc.setFuncCreationDate(new Date(System.currentTimeMillis() - 2_000));
-    doc.setFuncUpdateDate(new Date(System.currentTimeMillis() - 1_000));
+    doc.setFuncCreationDate(System.currentTimeMillis() - 2_000);
+    doc.setFuncUpdateDate(System.currentTimeMillis() - 1_000);
     doc.setFuncCloseDate(null);
     return doc;
   }

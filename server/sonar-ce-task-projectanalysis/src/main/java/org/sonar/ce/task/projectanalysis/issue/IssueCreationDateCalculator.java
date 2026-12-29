@@ -87,6 +87,6 @@ public class IssueCreationDateCalculator extends IssueVisitor {
   }
 
   private void updateDate(DefaultIssue issue, Date scmDate) {
-    issueUpdater.setCreationDate(issue, scmDate, changeContext);
+    issueUpdater.setCreationDate(issue, scmDate.toInstant(), changeContext);
   }
 }

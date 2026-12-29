@@ -20,8 +20,8 @@
 package org.sonar.server.issue.index;
 
 import com.google.common.collect.Maps;
+import java.time.Instant;
 import java.util.Collection;
-import java.util.Date;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +34,7 @@ import org.sonar.api.rule.Severity;
 import org.sonar.core.rule.RuleType;
 import org.sonar.api.utils.Duration;
 import org.sonar.server.es.BaseDoc;
+import org.sonar.server.es.EsUtils;
 import org.sonar.server.permission.index.AuthorizationDoc;
 import org.sonar.server.security.SecurityStandards;
 import org.sonar.server.security.SecurityStandards.VulnerabilityProbability;
@@ -163,19 +164,19 @@ public class IssueDoc extends BaseDoc {
   /**
    * Functional date
    */
-  public Date creationDate() {
+  public Instant creationDate() {
     return getFieldAsDate(IssueIndexDefinition.FIELD_ISSUE_FUNC_CREATED_AT);
   }
 
   /**
    * Functional date
    */
-  public Date updateDate() {
+  public Instant updateDate() {
     return getFieldAsDate(IssueIndexDefinition.FIELD_ISSUE_FUNC_UPDATED_AT);
   }
 
   @CheckForNull
-  public Date closeDate() {
+  public Instant closeDate() {
     return getNullableFieldAsDate(IssueIndexDefinition.FIELD_ISSUE_FUNC_CLOSED_AT);
   }
 
@@ -272,7 +273,7 @@ public class IssueDoc extends BaseDoc {
     return this;
   }
 
-  public IssueDoc setIssueStatus(String s) {
+  public IssueDoc setIssueStatus(@Nullable String s) {
     setField(IssueIndexDefinition.FIELD_ISSUE_NEW_STATUS, s);
     return this;
   }
@@ -282,18 +283,18 @@ public class IssueDoc extends BaseDoc {
     return this;
   }
 
-  public IssueDoc setFuncUpdateDate(@Nullable Date d) {
-    setField(IssueIndexDefinition.FIELD_ISSUE_FUNC_UPDATED_AT, d);
+  public IssueDoc setFuncUpdateDate(@Nullable Long epochMillis) {
+    setField(IssueIndexDefinition.FIELD_ISSUE_FUNC_UPDATED_AT, toEsDate(epochMillis));
     return this;
   }
 
-  public IssueDoc setFuncCreationDate(@Nullable Date d) {
-    setField(IssueIndexDefinition.FIELD_ISSUE_FUNC_CREATED_AT, d);
+  public IssueDoc setFuncCreationDate(@Nullable Long epochMillis) {
+    setField(IssueIndexDefinition.FIELD_ISSUE_FUNC_CREATED_AT, toEsDate(epochMillis));
     return this;
   }
 
-  public IssueDoc setFuncCloseDate(@Nullable Date d) {
-    setField(IssueIndexDefinition.FIELD_ISSUE_FUNC_CLOSED_AT, d);
+  public IssueDoc setFuncCloseDate(@Nullable Long epochMillis) {
+    setField(IssueIndexDefinition.FIELD_ISSUE_FUNC_CLOSED_AT, toEsDate(epochMillis));
     return this;
   }
 
@@ -552,5 +553,10 @@ public class IssueDoc extends BaseDoc {
   public IssueDoc setFromSonarQubeUpdate(boolean fromSonarQubeUpdate) {
     setField(IssueIndexDefinition.FIELD_FROM_SONAR_QUBE_UPDATE, fromSonarQubeUpdate);
     return this;
+  }
+
+  @CheckForNull
+  private static String toEsDate(@Nullable Long epochMillis) {
+    return epochMillis == null ? null : EsUtils.formatDateTime(Instant.ofEpochMilli(epochMillis));
   }
 }

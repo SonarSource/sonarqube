@@ -43,7 +43,6 @@ import org.sonar.db.issue.IndexedIssueDto;
 import org.sonar.server.security.SecurityStandards;
 
 import static com.google.common.base.Preconditions.checkArgument;
-import static org.sonar.api.utils.DateUtils.longToDate;
 import static org.sonar.db.rule.RuleDto.deserializeSecurityStandardsString;
 import static org.sonar.server.security.SecurityStandards.fromSecurityStandards;
 
@@ -107,9 +106,9 @@ final class IssueIteratorForSingleChunk implements IssueIterator {
     doc.setEffort(indexedIssueDto.getEffort());
     doc.setAuthorLogin(indexedIssueDto.getAuthorLogin());
 
-    doc.setFuncCloseDate(longToDate(indexedIssueDto.getIssueCloseDate()));
-    doc.setFuncCreationDate(longToDate(indexedIssueDto.getIssueCreationDate()));
-    doc.setFuncUpdateDate(longToDate(indexedIssueDto.getIssueUpdateDate()));
+    doc.setFuncCloseDate(indexedIssueDto.getIssueCloseDate());
+    doc.setFuncCreationDate(indexedIssueDto.getIssueCreationDate());
+    doc.setFuncUpdateDate(indexedIssueDto.getIssueUpdateDate());
 
     doc.setRuleUuid(indexedIssueDto.getRuleUuid());
     doc.setLanguage(indexedIssueDto.getLanguage());

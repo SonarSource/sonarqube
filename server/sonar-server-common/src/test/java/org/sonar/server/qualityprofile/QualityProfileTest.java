@@ -19,7 +19,7 @@
  */
 package org.sonar.server.qualityprofile;
 
-import java.util.Date;
+import java.time.Instant;
 import org.junit.Test;
 import org.sonar.api.utils.DateUtils;
 
@@ -31,7 +31,7 @@ public class QualityProfileTest {
   private static final String SOME_QP_KEY = "qpKey";
   private static final String SOME_QP_NAME = "qpName";
   private static final String SOME_LANGUAGE_KEY = "languageKey";
-  private static final Date SOME_DATE = DateUtils.parseDateTimeQuietly("2010-05-18T15:50:45+0100");
+  private static final Instant SOME_DATE = Instant.ofEpochMilli(DateUtils.parseDateTimeQuietly("2010-05-18T15:50:45+0100").getTime());
   private static final QualityProfile QUALITY_PROFILE = new QualityProfile(SOME_QP_KEY, SOME_QP_NAME, SOME_LANGUAGE_KEY, SOME_DATE);
 
   @Test
@@ -74,8 +74,8 @@ public class QualityProfileTest {
   }
 
   @Test
-  public void verify_getRulesUpdatedAt_keeps_object_immutable() {
-    assertThat(QUALITY_PROFILE.getRulesUpdatedAt()).isNotSameAs(SOME_DATE);
+  public void verify_getRulesUpdatedAt_returns_the_instant_given_in_constructor() {
+    assertThat(QUALITY_PROFILE.getRulesUpdatedAt()).isEqualTo(SOME_DATE);
   }
 
   @Test

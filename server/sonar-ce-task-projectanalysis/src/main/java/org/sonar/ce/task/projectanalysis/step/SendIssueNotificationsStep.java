@@ -234,7 +234,7 @@ public class SendIssueNotificationsStep implements ComputationStep {
       .newNewIssuesNotification(assigneesByUuid)
       .setProject(project.getKey(), project.getName(), getBranchName(), getPullRequest())
       .setProjectVersion(project.getProjectAttributes().getProjectVersion())
-      .setAnalysisDate(new Date(analysisDate))
+      .setAnalysisDate(analysisDate)
       .setStatistics(project.getName(), globalStatistics);
     notification.setIssueFilter(issueFilters.global.getIssueFilter());
     notificationStatistics.newIssuesDeliveries += service.deliverEmails(singleton(notification));
@@ -259,7 +259,7 @@ public class SendIssueNotificationsStep implements ComputationStep {
         myNewIssuesNotification
           .setProject(project.getKey(), project.getName(), getBranchName(), getPullRequest())
           .setProjectVersion(project.getProjectAttributes().getProjectVersion())
-          .setAnalysisDate(new Date(analysisDate))
+          .setAnalysisDate(analysisDate)
           .setStatistics(project.getName(), assigneeStatistics);
         myNewIssuesNotification.setIssueFilter(issueFilters.byAssignee.get(assigneeUuid).getIssueFilter());
 

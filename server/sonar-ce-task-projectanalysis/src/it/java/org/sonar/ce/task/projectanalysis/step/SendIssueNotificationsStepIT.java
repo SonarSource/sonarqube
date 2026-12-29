@@ -81,6 +81,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.groups.Tuple.tuple;
 import static org.mockito.ArgumentCaptor.forClass;
 import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.ArgumentMatchers.eq;
@@ -191,7 +192,7 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
 
     verify(notificationService).deliver(newIssuesNotificationMock);
     verify(newIssuesNotificationMock).setProject(PROJECT.getKey(), PROJECT.getName(), null, null);
-    verify(newIssuesNotificationMock).setAnalysisDate(new Date(ANALYSE_DATE));
+    verify(newIssuesNotificationMock).setAnalysisDate(ANALYSE_DATE);
     verify(newIssuesNotificationMock).setStatistics(eq(PROJECT.getName()), any());
     verifyStatistics(context, 1, 0, 0);
   }
@@ -261,7 +262,7 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
 
     verify(notificationService).deliver(newIssuesNotificationMock);
     verify(newIssuesNotificationMock).setProject(branch.getKey(), branch.longName(), BRANCH_NAME, null);
-    verify(newIssuesNotificationMock).setAnalysisDate(new Date(ANALYSE_DATE));
+    verify(newIssuesNotificationMock).setAnalysisDate(ANALYSE_DATE);
     verify(newIssuesNotificationMock).setStatistics(eq(branch.longName()), any(NewIssuesStatistics.Stats.class));
     verifyStatistics(context, 1, 0, 0);
   }
@@ -325,7 +326,7 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
     verify(notificationService).deliver(myNewIssuesNotificationMock);
     verify(myNewIssuesNotificationMock).setAssignee(any(UserDto.class));
     verify(myNewIssuesNotificationMock).setProject(PROJECT.getKey(), PROJECT.getName(), null, null);
-    verify(myNewIssuesNotificationMock).setAnalysisDate(new Date(ANALYSE_DATE));
+    verify(myNewIssuesNotificationMock).setAnalysisDate(ANALYSE_DATE);
     verify(myNewIssuesNotificationMock).setStatistics(eq(PROJECT.getName()), any(NewIssuesStatistics.Stats.class));
     verifyStatistics(context, 1, 1, 0);
   }
@@ -653,7 +654,7 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
     NewIssuesNotification notification = mock(NewIssuesNotification.class);
     when(notification.setProject(any(), any(), any(), any())).thenReturn(notification);
     when(notification.setProjectVersion(any())).thenReturn(notification);
-    when(notification.setAnalysisDate(any())).thenReturn(notification);
+    when(notification.setAnalysisDate(anyLong())).thenReturn(notification);
     when(notification.setStatistics(any(), any())).thenReturn(notification);
     return notification;
   }
@@ -663,7 +664,7 @@ public class SendIssueNotificationsStepIT extends BaseStepTest {
     when(notification.setAssignee(any(UserDto.class))).thenReturn(notification);
     when(notification.setProject(any(), any(), any(), any())).thenReturn(notification);
     when(notification.setProjectVersion(any())).thenReturn(notification);
-    when(notification.setAnalysisDate(any())).thenReturn(notification);
+    when(notification.setAnalysisDate(anyLong())).thenReturn(notification);
     when(notification.setStatistics(any(), any())).thenReturn(notification);
     return notification;
   }

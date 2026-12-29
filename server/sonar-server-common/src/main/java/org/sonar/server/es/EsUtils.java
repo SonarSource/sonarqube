@@ -26,8 +26,8 @@ import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.SearchRequest;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.elasticsearch.core.search.Hit;
+import java.time.Instant;
 import java.util.ArrayDeque;
-import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -52,17 +52,17 @@ public class EsUtils {
   }
 
   @CheckForNull
-  public static Date parseDateTime(@Nullable String s) {
+  public static Instant parseDateTime(@Nullable String s) {
     if (s == null) {
       return null;
     }
-    return ISODateTimeFormat.dateTime().parseDateTime(s).toDate();
+    return Instant.ofEpochMilli(ISODateTimeFormat.dateTime().parseDateTime(s).getMillis());
   }
 
   @CheckForNull
-  public static String formatDateTime(@Nullable Date date) {
+  public static String formatDateTime(@Nullable Instant date) {
     if (date != null) {
-      return ISODateTimeFormat.dateTime().print(date.getTime());
+      return ISODateTimeFormat.dateTime().print(date.toEpochMilli());
     }
     return null;
   }

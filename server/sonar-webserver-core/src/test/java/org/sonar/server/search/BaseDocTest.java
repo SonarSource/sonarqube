@@ -20,8 +20,8 @@
 package org.sonar.server.search;
 
 import com.google.common.collect.ImmutableMap;
+import java.time.Instant;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.Test;
@@ -84,12 +84,29 @@ public class BaseDocTest {
       }
 
     };
-    Date now = new Date(1_704_067_200_000L);
-    doc.setField("javaDate", now);
-    assertThat(doc.getFieldAsDate("javaDate")).isEqualToIgnoringMillis(now);
+    Instant now = Instant.ofEpochMilli(1_704_067_200_123L);
 
     doc.setField("stringDate", EsUtils.formatDateTime(now));
-    assertThat(doc.getFieldAsDate("stringDate")).isEqualToIgnoringMillis(now);
+    assertThat(doc.getFieldAsDate("stringDate")).isEqualTo(now);
+
+    doc.setField("epochSecondsDate", 1_704_067_200L);
+    assertThat(doc.getFieldAsDate("epochSecondsDate")).isEqualTo(Instant.ofEpochSecond(1_704_067_200L));
+  }
+
+  @Test
+  public void getFieldAsDate_fails_with_IAE_if_value_is_not_a_date() {
+    BaseDoc doc = new BaseDoc(someType, new HashMap<>()) {
+      @Override
+      public String getId() {
+        return null;
+      }
+
+    };
+    doc.setField("notADate", Boolean.TRUE);
+
+    assertThatThrownBy(() -> doc.getFieldAsDate("notADate"))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessage("Value of index field notADate is not a date: java.lang.Boolean");
   }
 
   @Test
@@ -101,12 +118,13 @@ public class BaseDocTest {
       }
 
     };
-    Date now = new Date(1_704_067_200_000L);
-    doc.setField("javaDate", now);
-    assertThat(doc.getNullableFieldAsDate("javaDate")).isEqualToIgnoringMillis(now);
+    Instant now = Instant.ofEpochMilli(1_704_067_200_123L);
 
     doc.setField("stringDate", EsUtils.formatDateTime(now));
-    assertThat(doc.getNullableFieldAsDate("stringDate")).isEqualToIgnoringMillis(now);
+    assertThat(doc.getNullableFieldAsDate("stringDate")).isEqualTo(now);
+
+    doc.setField("epochSecondsDate", 1_704_067_200L);
+    assertThat(doc.getNullableFieldAsDate("epochSecondsDate")).isEqualTo(Instant.ofEpochSecond(1_704_067_200L));
 
     doc.setField("noValue", null);
     assertThat(doc.getNullableFieldAsDate("noValue")).isNull();

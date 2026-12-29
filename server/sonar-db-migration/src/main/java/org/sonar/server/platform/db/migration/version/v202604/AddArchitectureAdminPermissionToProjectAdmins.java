@@ -20,7 +20,7 @@
 package org.sonar.server.platform.db.migration.version.v202604;
 
 import java.sql.SQLException;
-import java.util.Date;
+import java.sql.Timestamp;
 import java.util.UUID;
 import org.sonar.db.Database;
 import org.sonar.server.platform.db.migration.step.DataChange;
@@ -110,7 +110,7 @@ public class AddArchitectureAdminPermissionToProjectAdmins extends DataChange {
       .setString(1, ADMIN_PERMISSION)
       .setString(2, ARCHITECTURE_ADMIN_PERMISSION);
     massUpdate.update("INSERT INTO perm_templates_groups (uuid, template_uuid, group_uuid, permission_reference, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)");
-    Date now = new Date();
+    Timestamp now = new Timestamp(System.currentTimeMillis());
     massUpdate.execute((row, update) -> {
       update
         .setString(1, UUID.randomUUID().toString())
@@ -138,7 +138,7 @@ public class AddArchitectureAdminPermissionToProjectAdmins extends DataChange {
       .setString(1, ADMIN_PERMISSION)
       .setString(2, ARCHITECTURE_ADMIN_PERMISSION);
     massUpdate.update("INSERT INTO perm_templates_users (uuid, template_uuid, user_uuid, permission_reference, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)");
-    Date now = new Date();
+    Timestamp now = new Timestamp(System.currentTimeMillis());
     massUpdate.execute((row, update) -> {
       update
         .setString(1, UUID.randomUUID().toString())

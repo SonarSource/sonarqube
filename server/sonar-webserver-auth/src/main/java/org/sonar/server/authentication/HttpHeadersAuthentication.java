@@ -20,8 +20,9 @@
 package org.sonar.server.authentication;
 
 import com.google.common.base.Splitter;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
-import java.util.Date;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -46,7 +47,6 @@ import org.sonar.server.authentication.event.AuthenticationEvent.Source;
 import org.sonar.server.authentication.event.AuthenticationException;
 import org.sonar.server.exceptions.BadRequestException;
 
-import static org.apache.commons.lang3.time.DateUtils.addMinutes;
 import static org.sonar.process.ProcessProperties.Property.SONAR_WEB_SSO_EMAIL_HEADER;
 import static org.sonar.process.ProcessProperties.Property.SONAR_WEB_SSO_ENABLE;
 import static org.sonar.process.ProcessProperties.Property.SONAR_WEB_SSO_GROUPS_HEADER;
@@ -152,10 +152,10 @@ public class HttpHeadersAuthentication implements Startable {
   }
 
   private Optional<UserDto> getUserFromToken(JwtHttpHandler.Token token) {
-    Date now = new Date(system2.now());
+    Instant now = Instant.ofEpochMilli(system2.now());
     int refreshIntervalInMinutes = Integer.parseInt(settingsByKey.get(SONAR_WEB_SSO_REFRESH_INTERVAL_IN_MINUTES.getKey()));
     Long lastFreshTime = (Long) token.getProperties().get(LAST_REFRESH_TIME_TOKEN_PARAM);
-    if (lastFreshTime == null || now.after(addMinutes(new Date(lastFreshTime), refreshIntervalInMinutes))) {
+    if (lastFreshTime == null || now.isAfter(Instant.ofEpochMilli(lastFreshTime).plus(refreshIntervalInMinutes, ChronoUnit.MINUTES))) {
       return Optional.empty();
     }
     return Optional.of(token.getUserDto());

@@ -20,7 +20,7 @@
 package org.sonar.server.qualityprofile;
 
 import com.google.common.base.MoreObjects;
-import java.util.Date;
+import java.time.Instant;
 import javax.annotation.Nullable;
 import javax.annotation.concurrent.Immutable;
 
@@ -35,9 +35,9 @@ public class QualityProfile {
   private final String qpKey;
   private final String qpName;
   private final String languageKey;
-  private final Date rulesUpdatedAt;
+  private final Instant rulesUpdatedAt;
 
-  public QualityProfile(String qpKey, String qpName, String languageKey, Date rulesUpdatedAt) {
+  public QualityProfile(String qpKey, String qpName, String languageKey, Instant rulesUpdatedAt) {
     this.qpKey = requireNonNull(qpKey);
     this.qpName = requireNonNull(qpName);
     this.languageKey = requireNonNull(languageKey);
@@ -56,8 +56,8 @@ public class QualityProfile {
     return languageKey;
   }
 
-  public Date getRulesUpdatedAt() {
-    return new Date(rulesUpdatedAt.getTime());
+  public Instant getRulesUpdatedAt() {
+    return rulesUpdatedAt;
   }
 
   @Override
@@ -84,7 +84,7 @@ public class QualityProfile {
       .add("key", qpKey)
       .add("name", qpName)
       .add("language", languageKey)
-      .add("rulesUpdatedAt", rulesUpdatedAt.getTime())
+      .add("rulesUpdatedAt", rulesUpdatedAt.toEpochMilli())
       .toString();
   }
 }

@@ -39,7 +39,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -350,10 +349,10 @@ public class IssueIndex {
       }).collect(Collectors.toSet());
   }
 
-  private void validateCreationDateBounds(@Nullable Date createdBefore, @Nullable Date createdAfter) {
-    Preconditions.checkArgument(createdAfter == null || createdAfter.compareTo(new Date(system.now())) <= 0,
+  private void validateCreationDateBounds(@Nullable Long createdBefore, @Nullable Long createdAfter) {
+    Preconditions.checkArgument(createdAfter == null || createdAfter <= system.now(),
       "Start bound cannot be in the future");
-    Preconditions.checkArgument(createdAfter == null || createdBefore == null || createdAfter.before(createdBefore),
+    Preconditions.checkArgument(createdAfter == null || createdBefore == null || createdAfter < createdBefore,
       "Start bound cannot be larger or equal to end bound");
   }
 
@@ -692,12 +691,12 @@ public class IssueIndex {
 
   private void addDatesFilter(AllFilters filters, IssueQuery query) {
     PeriodStart createdAfter = query.createdAfter();
-    Date createdBefore = query.createdBefore();
+    Long createdBefore = query.createdBefore();
 
     validateCreationDateBounds(createdBefore, createdAfter != null ? createdAfter.date() : null);
 
     if (createdAfter != null) {
-      long after = createdAfter.date().getTime();
+      long after = createdAfter.date();
       Query q = createdAfter.inclusive()
         ? ES8QueryHelper.untypedRangeQueryGte(FIELD_ISSUE_FUNC_CREATED_AT, after)
         : ES8QueryHelper.untypedRangeQueryGt(FIELD_ISSUE_FUNC_CREATED_AT, after);
@@ -705,12 +704,12 @@ public class IssueIndex {
     }
     if (createdBefore != null) {
       filters.addFilterV2("__createdBefore", CREATED_AT.getFilterScope(),
-        ES8QueryHelper.untypedRangeQueryLt(FIELD_ISSUE_FUNC_CREATED_AT, createdBefore.getTime()));
+        ES8QueryHelper.untypedRangeQueryLt(FIELD_ISSUE_FUNC_CREATED_AT, createdBefore));
     }
-    Date createdAt = query.createdAt();
+    Long createdAt = query.createdAt();
     if (createdAt != null) {
       filters.addFilterV2("__createdAt", CREATED_AT.getFilterScope(),
-        ES8QueryHelper.termQuery(FIELD_ISSUE_FUNC_CREATED_AT, createdAt.getTime()));
+        ES8QueryHelper.termQuery(FIELD_ISSUE_FUNC_CREATED_AT, createdAt));
     }
   }
 
@@ -728,7 +727,7 @@ public class IssueIndex {
     Query boolQ = ES8QueryHelper.boolQuery(b -> {
       createdAfterByProjectUuids.forEach((projectOrProjectBranchUuid, createdAfterDate) -> b.should(ES8QueryHelper.boolQuery(bb -> {
         bb.filter(ES8QueryHelper.termQuery(FIELD_ISSUE_BRANCH_UUID, projectOrProjectBranchUuid));
-        long after = createdAfterDate.date().getTime();
+        long after = createdAfterDate.date();
         bb.filter(createdAfterDate.inclusive()
           ? ES8QueryHelper.untypedRangeQueryGte(FIELD_ISSUE_FUNC_CREATED_AT, after)
           : ES8QueryHelper.untypedRangeQueryGt(FIELD_ISSUE_FUNC_CREATED_AT, after));
@@ -985,11 +984,11 @@ public class IssueIndex {
       startTime = minDate.getAsLong();
       startInclusive = true;
     } else {
-      startTime = createdAfter.date().getTime();
+      startTime = createdAfter.date();
       startInclusive = createdAfter.inclusive();
     }
-    Date createdBefore = query.createdBefore();
-    long endTime = createdBefore == null ? system.now() : createdBefore.getTime();
+    Long createdBefore = query.createdBefore();
+    long endTime = createdBefore == null ? system.now() : createdBefore;
 
     Duration timeSpan = new Duration(startTime, endTime);
     CalendarInterval bucketSize = computeDateHistogramBucketSize(timeSpan);

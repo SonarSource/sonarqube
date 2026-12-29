@@ -19,7 +19,6 @@
  */
 package org.sonar.server.issue.index;
 
-import java.util.Date;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.sonar.api.issue.Issue;
@@ -58,7 +57,7 @@ class IssueIndexProjectStatisticsTest extends IssueIndexTestCommon {
     String user1Uuid = secure().nextAlphanumeric(40);
     String user2Uuid = secure().nextAlphanumeric(40);
     long from = 1_111_234_567_890L;
-    indexIssues(newDocForProject("issue1", project).setAssigneeUuid(user1Uuid).setFuncCreationDate(new Date(from + 1L)));
+    indexIssues(newDocForProject("issue1", project).setAssigneeUuid(user1Uuid).setFuncCreationDate(from + 1L));
 
     List<ProjectStatistics> result = underTest.searchProjectStatistics(singletonList(project.uuid()), singletonList(from), user2Uuid);
 
@@ -70,7 +69,7 @@ class IssueIndexProjectStatisticsTest extends IssueIndexTestCommon {
     ComponentDto project = newPrivateProjectDto();
     String user1Uuid = secure().nextAlphanumeric(40);
     long from = 1_111_234_567_890L;
-    indexIssues(newDocForProject("issue1", project).setAssigneeUuid(user1Uuid).setFuncCreationDate(new Date(from + 1L)));
+    indexIssues(newDocForProject("issue1", project).setAssigneeUuid(user1Uuid).setFuncCreationDate(from + 1L));
 
     List<ProjectStatistics> result = underTest.searchProjectStatistics(singletonList(project.uuid()), singletonList(from), user1Uuid);
 
@@ -82,7 +81,7 @@ class IssueIndexProjectStatisticsTest extends IssueIndexTestCommon {
     ComponentDto project = newPrivateProjectDto();
     String userUuid = secure().nextAlphanumeric(40);
     long from = 1_111_234_567_890L;
-    indexIssues(newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)));
+    indexIssues(newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L));
 
     List<ProjectStatistics> result = underTest.searchProjectStatistics(singletonList(project.uuid()), singletonList(from), userUuid);
 
@@ -94,7 +93,7 @@ class IssueIndexProjectStatisticsTest extends IssueIndexTestCommon {
     ComponentDto project = newPrivateProjectDto();
     String userUuid = secure().nextAlphanumeric(40);
     long from = 1_111_234_567_890L;
-    indexIssues(newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from)));
+    indexIssues(newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(from));
 
     List<ProjectStatistics> result = underTest.searchProjectStatistics(singletonList(project.uuid()), singletonList(from), userUuid);
 
@@ -107,10 +106,10 @@ class IssueIndexProjectStatisticsTest extends IssueIndexTestCommon {
     String userUuid = secure().nextAlphanumeric(40);
     long from = 1_111_234_567_890L;
     indexIssues(
-      newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)).setResolution(Issue.RESOLUTION_FALSE_POSITIVE),
-      newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)).setResolution(Issue.RESOLUTION_FIXED),
-      newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)).setResolution(Issue.RESOLUTION_REMOVED),
-      newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)).setResolution(Issue.RESOLUTION_WONT_FIX));
+      newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L).setResolution(Issue.RESOLUTION_FALSE_POSITIVE),
+      newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L).setResolution(Issue.RESOLUTION_FIXED),
+      newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L).setResolution(Issue.RESOLUTION_REMOVED),
+      newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L).setResolution(Issue.RESOLUTION_WONT_FIX));
 
     List<ProjectStatistics> result = underTest.searchProjectStatistics(singletonList(project.uuid()), singletonList(from), userUuid);
 
@@ -122,7 +121,7 @@ class IssueIndexProjectStatisticsTest extends IssueIndexTestCommon {
     ComponentDto project = newPrivateProjectDto();
     String userUuid = secure().nextAlphanumeric(40);
     long from = 1_111_234_567_890L;
-    indexIssues(newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from - 1000L)));
+    indexIssues(newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(from - 1000L));
 
     List<ProjectStatistics> result = underTest.searchProjectStatistics(singletonList(project.uuid()), singletonList(from), userUuid);
 
@@ -135,9 +134,9 @@ class IssueIndexProjectStatisticsTest extends IssueIndexTestCommon {
     String userUuid = secure().nextAlphanumeric(40);
     long from = 1_111_234_567_890L;
     indexIssues(
-      newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)),
-      newDocForProject("issue2", project).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)),
-      newDocForProject("issue3", project).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)));
+      newDocForProject("issue1", project).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L),
+      newDocForProject("issue2", project).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L),
+      newDocForProject("issue3", project).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L));
 
     List<ProjectStatistics> result = underTest.searchProjectStatistics(singletonList(project.uuid()), singletonList(from), userUuid);
 
@@ -152,12 +151,12 @@ class IssueIndexProjectStatisticsTest extends IssueIndexTestCommon {
     String userUuid = secure().nextAlphanumeric(40);
     long from = 1_111_234_567_890L;
     indexIssues(
-      newDocForProject("issue1", project1).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)),
-      newDocForProject("issue2", project1).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)),
-      newDocForProject("issue3", project1).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)),
+      newDocForProject("issue1", project1).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L),
+      newDocForProject("issue2", project1).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L),
+      newDocForProject("issue3", project1).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L),
 
-      newDocForProject("issue4", project3).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)),
-      newDocForProject("issue5", project3).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)));
+      newDocForProject("issue4", project3).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L),
+      newDocForProject("issue5", project3).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L));
 
     List<ProjectStatistics> result = underTest.searchProjectStatistics(
       asList(project1.uuid(), project2.uuid(), project3.uuid()),
@@ -179,12 +178,12 @@ class IssueIndexProjectStatisticsTest extends IssueIndexTestCommon {
     String userUuid = secure().nextAlphanumeric(40);
     long from = 1_111_234_567_000L;
     indexIssues(
-      newDocForProject("issue1", project1).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1_000L)),
-      newDocForProject("issue2", project1).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 2_000L)),
-      newDocForProject("issue3", project1).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 3_000L)),
+      newDocForProject("issue1", project1).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1_000L),
+      newDocForProject("issue2", project1).setAssigneeUuid(userUuid).setFuncCreationDate(from + 2_000L),
+      newDocForProject("issue3", project1).setAssigneeUuid(userUuid).setFuncCreationDate(from + 3_000L),
 
-      newDocForProject("issue4", project3).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 4_000L)),
-      newDocForProject("issue5", project3).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 5_000L)));
+      newDocForProject("issue4", project3).setAssigneeUuid(userUuid).setFuncCreationDate(from + 4_000L),
+      newDocForProject("issue5", project3).setAssigneeUuid(userUuid).setFuncCreationDate(from + 5_000L));
 
     List<ProjectStatistics> result = underTest.searchProjectStatistics(
       asList(project1.uuid(), project2.uuid(), project3.uuid()),
@@ -205,9 +204,9 @@ class IssueIndexProjectStatisticsTest extends IssueIndexTestCommon {
     String userUuid = secure().nextAlphanumeric(40);
     long from = 1_111_234_567_890L;
     indexIssues(
-      newDoc("issue1", project.uuid(), branch).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)),
-      newDoc("issue2", project.uuid(), branch).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 2L)),
-      newDocForProject("issue3", project).setAssigneeUuid(userUuid).setFuncCreationDate(new Date(from + 1L)));
+      newDoc("issue1", project.uuid(), branch).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L),
+      newDoc("issue2", project.uuid(), branch).setAssigneeUuid(userUuid).setFuncCreationDate(from + 2L),
+      newDocForProject("issue3", project).setAssigneeUuid(userUuid).setFuncCreationDate(from + 1L));
 
     List<ProjectStatistics> result = underTest.searchProjectStatistics(singletonList(project.uuid()), singletonList(from), userUuid);
 

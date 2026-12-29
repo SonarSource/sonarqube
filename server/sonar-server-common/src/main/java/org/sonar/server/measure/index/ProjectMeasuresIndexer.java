@@ -22,7 +22,6 @@ package org.sonar.server.measure.index;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -209,8 +208,8 @@ public class ProjectMeasuresIndexer implements EventIndexer, AnalysisIndexer, Ne
       .setQualifier(project.getQualifier())
       .setQualityGateStatus(projectMeasures.getMeasures().getQualityGateStatus())
       .setTags(project.getTags())
-      .setAnalysedAt(analysisDate == null ? null : new Date(analysisDate))
-      .setCreatedAt(new Date(project.getCreationDate()))
+      .setAnalysedAt(analysisDate)
+      .setCreatedAt(project.getCreationDate())
       .setMeasuresFromMap(ProjectMeasuresSoftwareQualityRatingsInitializer.initializeSoftwareQualityRatings(projectMeasures.getMeasures().getNumericMeasures()))
       .setLanguages(new ArrayList<>(projectMeasures.getMeasures().getNclocByLanguages().keySet()))
       .setNclocLanguageDistributionFromMap(projectMeasures.getMeasures().getNclocByLanguages());

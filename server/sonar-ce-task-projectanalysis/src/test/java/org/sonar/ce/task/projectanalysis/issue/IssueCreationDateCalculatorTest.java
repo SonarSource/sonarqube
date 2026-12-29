@@ -19,6 +19,7 @@
  */
 package org.sonar.ce.task.projectanalysis.issue;
 
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.Optional;
@@ -237,6 +238,6 @@ public class IssueCreationDateCalculatorTest {
 
   private void assertChangeOfCreationDateTo(long createdAt) {
     verify(issueUpdater, atLeastOnce())
-      .setCreationDate(same(issue), eq(new Date(createdAt)), any());
+      .setCreationDate(same(issue), eq(Instant.ofEpochMilli(createdAt)), any());
   }
 }

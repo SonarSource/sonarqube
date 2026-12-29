@@ -19,9 +19,9 @@
  */
 package org.sonar.ce.task.projectanalysis.step;
 
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -117,7 +117,7 @@ public class IssueDetectionEventsStepTest {
 
   @Test
   public void execute_whenAnalyzerChangedAndLanguageNotSupported_shouldSkipRaisingEvent() {
-    QualityProfile qp1 = qp(QP_NAME_1, LANGUAGE_KEY_1, new Date(NOW));
+    QualityProfile qp1 = qp(QP_NAME_1, LANGUAGE_KEY_1, Instant.ofEpochMilli(NOW));
 
     mockLanguageInRepository(LANGUAGE_KEY_1);
     when(measureRepository.getBaseMeasure(treeRootHolder.getRoot(), qualityProfileMetric)).thenReturn(Optional.of(newMeasure()));
@@ -133,8 +133,8 @@ public class IssueDetectionEventsStepTest {
 
   @Test
   public void execute_whenAnalyzerChanged_shouldRaiseEventForAllLanguages() {
-    QualityProfile qp1 = qp(QP_NAME_1, LANGUAGE_KEY_1, new Date(NOW));
-    QualityProfile qp2 = qp(QP_NAME_2, LANGUAGE_KEY_2, new Date(NOW));
+    QualityProfile qp1 = qp(QP_NAME_1, LANGUAGE_KEY_1, Instant.ofEpochMilli(NOW));
+    QualityProfile qp2 = qp(QP_NAME_2, LANGUAGE_KEY_2, Instant.ofEpochMilli(NOW));
 
     mockLanguageInRepository(LANGUAGE_KEY_1);
     mockLanguageInRepository(LANGUAGE_KEY_2);
@@ -161,7 +161,7 @@ public class IssueDetectionEventsStepTest {
 
   @Test
   public void execute_whenAnalyzerChangedAndAnalyzerUpdateDateBeforeAnalysis_shouldNotRaiseEvent() {
-    QualityProfile qp1 = qp(QP_NAME_1, LANGUAGE_KEY_1, new Date(NOW));
+    QualityProfile qp1 = qp(QP_NAME_1, LANGUAGE_KEY_1, Instant.ofEpochMilli(NOW));
 
     mockLanguageInRepository(LANGUAGE_KEY_1);
 
@@ -180,7 +180,7 @@ public class IssueDetectionEventsStepTest {
 
   @Test
   public void execute_whenAnalyzerDidNotChange_shouldNotRaiseEvent() {
-    QualityProfile qp = qp(QP_NAME_1, LANGUAGE_KEY_1, new Date(NOW));
+    QualityProfile qp = qp(QP_NAME_1, LANGUAGE_KEY_1, Instant.ofEpochMilli(NOW));
 
     mockLanguage1AsNotInRepository();
 
@@ -208,7 +208,7 @@ public class IssueDetectionEventsStepTest {
     when(languageRepository.find(LANGUAGE_KEY_1)).thenReturn(Optional.empty());
   }
 
-  private static QualityProfile qp(String qpName, String languageKey, Date date) {
+  private static QualityProfile qp(String qpName, String languageKey, Instant date) {
     return new QualityProfile(qpName + "-" + languageKey, qpName, languageKey, date);
   }
 

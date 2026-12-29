@@ -21,15 +21,13 @@ package org.sonar.server.util;
 
 import javax.annotation.Nullable;
 
-import java.util.Date;
-
 public class DateCollector {
 
   private long maxDate = 0L;
 
-  public void add(@Nullable Date d) {
-    if (d != null) {
-      add(d.getTime());
+  public void add(@Nullable Long date) {
+    if (date != null) {
+      add(date.longValue());
     }
   }
 
