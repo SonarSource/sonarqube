@@ -19,6 +19,7 @@
  */
 package org.sonar.ce.task.projectanalysis.issue;
 
+import java.time.Instant;
 import java.util.Date;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
@@ -93,8 +94,8 @@ public class SiblingIssue implements Trackable {
   }
 
   @Override
-  public Date getUpdateDate() {
-    return updateDate;
+  public Instant getUpdateDate() {
+    return updateDate == null ? null : updateDate.toInstant();
   }
 
   @Override

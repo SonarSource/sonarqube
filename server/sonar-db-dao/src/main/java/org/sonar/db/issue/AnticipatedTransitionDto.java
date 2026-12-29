@@ -159,6 +159,6 @@ public class AnticipatedTransitionDto {
       anticipatedTransition.getLineHash(),
       anticipatedTransition.getRuleKey().toString(),
       anticipatedTransition.getFilePath(),
-      anticipatedTransition.getUpdateDate().getTime());
+      anticipatedTransition.getUpdateDate().toEpochMilli());
   }
 }

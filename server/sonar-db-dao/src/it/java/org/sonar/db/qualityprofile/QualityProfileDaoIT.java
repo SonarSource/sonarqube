@@ -63,7 +63,7 @@ class QualityProfileDaoIT {
 
   @BeforeEach
   void before() {
-    when(system.now()).thenReturn(UtcDateUtils.parseDateTime("2014-01-20T12:00:00+0000").getTime());
+    when(system.now()).thenReturn(UtcDateUtils.parseDateTime("2014-01-20T12:00:00+0000").toEpochMilli());
   }
 
   @AfterEach

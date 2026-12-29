@@ -20,7 +20,7 @@
 package org.sonar.server.l18n;
 
 import java.text.MessageFormat;
-import java.util.Date;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -98,22 +98,22 @@ public class I18nRule implements TestRule, I18n {
   }
 
   @Override
-  public String age(Locale locale, Date fromDate, Date toDate) {
+  public String age(Locale locale, Instant fromDate, Instant toDate) {
     throw new UnsupportedOperationException();
   }
 
   @Override
-  public String ageFromNow(Locale locale, Date date) {
+  public String ageFromNow(Locale locale, Instant date) {
     throw new UnsupportedOperationException();
   }
 
   @Override
-  public String formatDateTime(Locale locale, Date date) {
+  public String formatDateTime(Locale locale, Instant date) {
     throw new UnsupportedOperationException();
   }
 
   @Override
-  public String formatDate(Locale locale, Date date) {
+  public String formatDate(Locale locale, Instant date) {
     throw new UnsupportedOperationException();
   }
 

@@ -21,7 +21,6 @@ package org.sonar.server.source.ws;
 
 import com.google.common.base.Strings;
 import com.google.common.io.Resources;
-import java.util.Date;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.sonar.api.server.ws.Request;
@@ -124,7 +123,7 @@ public class ScmAction implements SourcesWsAction {
         json.beginArray()
           .value(lineDoc.getLine());
         json.value(userSession.isLoggedIn() ? lineDoc.getScmAuthor() : "");
-        json.value(lineDoc.hasScmDate() ? DateUtils.formatDateTime(new Date(lineDoc.getScmDate())) : null);
+        json.value(lineDoc.hasScmDate() ? DateUtils.formatDateTime(lineDoc.getScmDate()) : null);
         json.value(lineDoc.getScmRevision());
         json.endArray();
         started = true;

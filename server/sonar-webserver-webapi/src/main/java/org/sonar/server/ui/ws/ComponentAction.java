@@ -20,7 +20,6 @@
 package org.sonar.server.ui.ws;
 
 import com.google.common.collect.Lists;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -237,7 +236,7 @@ public class ComponentAction implements NavigationWsAction {
     writeExtensions(json, component, pages);
     if (analysis != null) {
       json.prop("version", analysis.getProjectVersion())
-        .prop("analysisDate", formatDateTime(new Date(analysis.getCreatedAt())));
+        .prop("analysisDate", formatDateTime(analysis.getCreatedAt()));
     }
   }
 

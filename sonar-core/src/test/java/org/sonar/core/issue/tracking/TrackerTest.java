@@ -22,6 +22,7 @@ package org.sonar.core.issue.tracking;
 import com.tngtech.java.junit.dataprovider.DataProvider;
 import com.tngtech.java.junit.dataprovider.DataProviderRunner;
 import com.tngtech.java.junit.dataprovider.UseDataProvider;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
@@ -512,8 +513,8 @@ public class TrackerTest {
     }
 
     @Override
-    public Date getUpdateDate() {
-      return updateDate;
+    public Instant getUpdateDate() {
+      return updateDate == null ? null : updateDate.toInstant();
     }
   }
 

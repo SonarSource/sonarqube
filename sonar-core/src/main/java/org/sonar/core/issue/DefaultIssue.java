@@ -24,6 +24,7 @@ import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import java.io.Serializable;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -850,7 +851,7 @@ public class DefaultIssue implements Issue, Trackable {
   }
 
   @Override
-  public Date getUpdateDate() {
-    return updateDate;
+  public Instant getUpdateDate() {
+    return updateDate == null ? null : updateDate.toInstant();
   }
 }

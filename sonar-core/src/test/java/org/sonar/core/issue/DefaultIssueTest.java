@@ -19,6 +19,8 @@
  */
 package org.sonar.core.issue;
 
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
@@ -50,6 +52,20 @@ class DefaultIssueTest {
     assertThat(issue.updateDate()).isNull();
     assertThat(issue.closeDate()).isNull();
     assertThat(issue.selectedAt()).isNull();
+  }
+
+  @Test
+  void getUpdateDate_whenUpdateDateIsNull_returnsNull() {
+    issue.setUpdateDate(null);
+
+    assertThat(issue.getUpdateDate()).isNull();
+  }
+
+  @Test
+  void getUpdateDate_whenUpdateDateIsSet_returnsItAsInstant() {
+    issue.setUpdateDate(new Date(1_500_000_000_000L));
+
+    assertThat(issue.getUpdateDate()).isEqualTo(Instant.ofEpochMilli(1_500_000_000_000L));
   }
 
   @Test

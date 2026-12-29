@@ -19,7 +19,7 @@
  */
 package org.sonar.core.util;
 
-import java.util.Date;
+import java.time.Instant;
 import org.junit.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -29,8 +29,8 @@ public class UtcDateUtilsTest {
 
   @Test
   public void parse_then_format() {
-    Date date = UtcDateUtils.parseDateTime("2014-01-14T14:00:00+0200");
-    assertThat(UtcDateUtils.formatDateTime(date)).isEqualTo("2014-01-14T12:00:00+0000");
+    Instant instant = UtcDateUtils.parseDateTime("2014-01-14T14:00:00+0200");
+    assertThat(UtcDateUtils.formatDateTime(instant)).isEqualTo("2014-01-14T12:00:00+0000");
   }
 
   @Test

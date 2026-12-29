@@ -19,7 +19,7 @@
  */
 package org.sonar.core.i18n;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import org.sonar.api.ce.ComputeEngineSide;
@@ -69,36 +69,36 @@ public interface I18n {
    * @see I18n#age(java.util.Locale, long durationInMillis)
    * @since 4.2
    */
-  String age(Locale locale, Date fromDate, Date toDate);
+  String age(Locale locale, Instant fromDate, Instant toDate);
 
   /**
    * Reports the distance in time a date and now.
    *
-   * @see I18n#age(java.util.Locale, java.util.Date, java.util.Date)
+   * @see I18n#age(java.util.Locale, java.time.Instant, java.time.Instant)
    * @since 4.2
    */
-  String ageFromNow(Locale locale, Date date);
+  String ageFromNow(Locale locale, Instant date);
 
   /**
    * Return the formatted datetime.
    * <p>
-   * Example: {@code formatDateTime(Locale.ENGLISH, DateUtils.parseDateTime("2014-01-22T19:10:03+0100"))}
+   * Example: {@code formatDateTime(Locale.ENGLISH, DateUtils.parseDateTime("2014-01-22T19:10:03+0100").toInstant())}
    * returns {@code "Jan 22, 2014 7:10 PM"}.
    * </p>
    *
    * @since 4.2
    */
-  String formatDateTime(Locale locale, Date date);
+  String formatDateTime(Locale locale, Instant date);
 
   /**
    * Return the formatted date.
    * <br>
-   * Example: {@code formatDateTime(Locale.ENGLISH, DateUtils.parseDateTime("2014-01-22"))}
+   * Example: {@code formatDate(Locale.ENGLISH, DateUtils.parseDate("2014-01-22").toInstant())}
    * returns {@code "Jan 22, 2014"}.
    *
    * @since 4.2
    */
-  String formatDate(Locale locale, Date date);
+  String formatDate(Locale locale, Instant date);
 
   /**
    * Return the formatted decimal, with always one fraction digit.

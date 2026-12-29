@@ -19,6 +19,7 @@
  */
 package org.sonar.core.issue;
 
+import java.time.Instant;
 import org.assertj.core.api.Assertions;
 import org.junit.Test;
 import org.sonar.api.rule.RuleKey;
@@ -41,6 +42,17 @@ public class AnticipatedTransitionTest {
 
     assertFieldsAreTheSame(anticipatedTransition, anticipatedTransition2);
     Assertions.assertThat(anticipatedTransition).hasSameHashCodeAs(anticipatedTransition2);
+  }
+
+  @Test
+  public void getUpdateDate_shouldReturnCurrentInstant() {
+    AnticipatedTransition anticipatedTransition = getAnticipatedTransition();
+
+    Instant before = Instant.now();
+    Instant updateDate = anticipatedTransition.getUpdateDate();
+    Instant after = Instant.now();
+
+    Assertions.assertThat(updateDate).isBetween(before, after);
   }
 
   private void assertFieldsAreTheSame(AnticipatedTransition anticipatedTransition, AnticipatedTransition anticipatedTransition2) {

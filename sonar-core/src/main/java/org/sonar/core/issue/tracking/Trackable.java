@@ -19,7 +19,7 @@
  */
 package org.sonar.core.issue.tracking;
 
-import java.util.Date;
+import java.time.Instant;
 import javax.annotation.CheckForNull;
 import org.sonar.api.rule.RuleKey;
 import org.sonar.core.issue.DefaultIssue;
@@ -49,5 +49,5 @@ public interface Trackable {
   /**
    * Functional update date for the issue. See {@link DefaultIssue#updateDate()}
    */
-  Date getUpdateDate();
+  Instant getUpdateDate();
 }

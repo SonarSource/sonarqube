@@ -24,12 +24,14 @@ import com.google.common.base.Preconditions;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
-import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.MessageFormat;
 import java.text.NumberFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.Collection;
-import java.util.Date;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Locale;
@@ -150,26 +152,30 @@ public class DefaultI18n implements I18n, Startable {
   }
 
   @Override
-  public String age(Locale locale, Date fromDate, Date toDate) {
-    return age(locale, toDate.getTime() - fromDate.getTime());
+  public String age(Locale locale, Instant fromDate, Instant toDate) {
+    return age(locale, toDate.toEpochMilli() - fromDate.toEpochMilli());
   }
 
   @Override
-  public String ageFromNow(Locale locale, Date date) {
-    return age(locale, system2.now() - date.getTime());
+  public String ageFromNow(Locale locale, Instant date) {
+    return age(locale, system2.now() - date.toEpochMilli());
   }
 
   /**
    * Format date for the given locale. JVM timezone is used.
    */
   @Override
-  public String formatDateTime(Locale locale, Date date) {
-    return DateFormat.getDateTimeInstance(DateFormat.DEFAULT, DateFormat.SHORT, locale).format(date);
+  public String formatDateTime(Locale locale, Instant date) {
+    return DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+      .withLocale(locale)
+      .format(date.atZone(ZoneId.systemDefault()));
   }
 
   @Override
-  public String formatDate(Locale locale, Date date) {
-    return DateFormat.getDateInstance(DateFormat.DEFAULT, locale).format(date);
+  public String formatDate(Locale locale, Instant date) {
+    return DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+      .withLocale(locale)
+      .format(date.atZone(ZoneId.systemDefault()));
   }
 
   @Override

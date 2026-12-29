@@ -226,11 +226,11 @@ public class QualityProfileEventsStepTest {
     verifyNoMoreInteractions(eventRepository);
     verifyEvent(eventArgumentCaptor.getValue(),
       "\"" + qp2.getQpName() + "\" (" + language.getName() + ") updated with " + RULE_CHANGE_TEXT,
-      "from=" + UtcDateUtils.formatDateTime(BEFORE_DATE_PLUS_1_SEC) +
+      "from=" + UtcDateUtils.formatDateTime(BEFORE_DATE_PLUS_1_SEC.toInstant()) +
         ";key=" + qp1.getQpKey() +
         ";languageKey=" + qp2.getLanguageKey()+
         ";name=" + qp2.getQpName() +
-        ";to=" + UtcDateUtils.formatDateTime(AFTER_DATE_PLUS_1_SEC),
+        ";to=" + UtcDateUtils.formatDateTime(AFTER_DATE_PLUS_1_SEC.toInstant()),
       RULE_CHANGE_TEXT);
   }
 
@@ -253,11 +253,11 @@ public class QualityProfileEventsStepTest {
     verifyNoMoreInteractions(eventRepository);
     verifyEvent(eventArgumentCaptor.getValue(),
       "\"" + qp2.getQpName() + "\" (" + language.getName() + ") updated with " + RULE_CHANGE_TEXT,
-      "from=" + UtcDateUtils.formatDateTime(BEFORE_DATE_PLUS_1_SEC) +
+      "from=" + UtcDateUtils.formatDateTime(BEFORE_DATE_PLUS_1_SEC.toInstant()) +
         ";key=" + qp1.getQpKey() +
         ";languageKey=" + qp2.getLanguageKey()+
         ";name=" + qp2.getQpName() +
-        ";to=" + UtcDateUtils.formatDateTime(AFTER_DATE_PLUS_1_SEC),
+        ";to=" + UtcDateUtils.formatDateTime(AFTER_DATE_PLUS_1_SEC.toInstant()),
       RULE_CHANGE_TEXT);
   }
 

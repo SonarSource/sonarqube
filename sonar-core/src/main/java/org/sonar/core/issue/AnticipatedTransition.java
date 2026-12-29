@@ -20,7 +20,6 @@
 package org.sonar.core.issue;
 
 import java.time.Instant;
-import java.util.Date;
 import java.util.Objects;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.jetbrains.annotations.Nullable;
@@ -115,8 +114,8 @@ public class AnticipatedTransition implements Trackable {
   }
 
   @Override
-  public Date getUpdateDate() {
-    return Date.from(Instant.now());
+  public Instant getUpdateDate() {
+    return Instant.now();
   }
 
   @Override

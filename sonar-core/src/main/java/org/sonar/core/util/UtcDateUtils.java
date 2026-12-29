@@ -24,7 +24,6 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.Date;
 import org.sonar.api.utils.DateUtils;
 
 public class UtcDateUtils {
@@ -35,17 +34,17 @@ public class UtcDateUtils {
     // only static stuff
   }
 
-  public static String formatDateTime(Date date) {
-    return formatter.format(date.toInstant());
+  public static String formatDateTime(Instant instant) {
+    return formatter.format(instant);
   }
 
   public static String formatDateTime(long epochMilli) {
     return formatter.format(Instant.ofEpochMilli(epochMilli));
   }
 
-  public static Date parseDateTime(String s) {
+  public static Instant parseDateTime(String s) {
     try {
-      return Date.from(OffsetDateTime.parse(s, formatter).toInstant());
+      return OffsetDateTime.parse(s, formatter).toInstant();
     } catch (DateTimeParseException e) {
       throw new IllegalArgumentException("Fail to parse date: " + s, e);
     }
