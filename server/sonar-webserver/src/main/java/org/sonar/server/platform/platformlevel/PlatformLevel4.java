@@ -382,6 +382,7 @@ import org.sonar.telemetry.legacy.TelemetryDataLoaderImpl;
 import org.sonar.telemetry.metrics.TelemetryMetricsLoader;
 import org.sonarsource.compliancereports.ingestion.IssueIngestionService;
 import org.sonarsource.compliancereports.reports.ComplianceReportService;
+import org.sonarsource.compliancereports.reports.ComplianceReportServiceFactory;
 import org.sonarsource.compliancereports.reports.MetadataLoader;
 import org.sonarsource.compliancereports.reports.MetadataRules;
 import org.sonarsource.gessie.server.GessieProperties;
@@ -502,6 +503,7 @@ public class PlatformLevel4 extends PlatformLevel {
       MetadataRules.class,
       SqrActiveRuleDao.class,
       ComplianceReportService.class,
+      ComplianceReportServiceFactory.class,
 
       // measure
       new MetricsWsModule(),
